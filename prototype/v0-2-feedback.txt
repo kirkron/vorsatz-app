@@ -1,0 +1,1 @@
+Planning: The shifting of suggestions should move other suggestions away, you know? Like the google calendar does it, if I drag one below another, the other one shifts up.
