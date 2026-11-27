@@ -90,7 +90,8 @@ fun LockSnackbars(vm: LockViewModel, host: SnackbarHostState) {
 /** Settings tab (prototype "settings"); M5 fills the Lock section. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(vm: LockViewModel, onBlockedApps: () -> Unit, onSetup: (LockSetupStep) -> Unit, onReset: () -> Unit) {
+fun SettingsScreen(vm: LockViewModel, onBlockedApps: () -> Unit, onSetup: (LockSetupStep) -> Unit, onReset: () -> Unit, onShowCalendars: () -> Unit) {
+    var about by remember { mutableStateOf(false) }
     val rules by vm.rules.collectAsStateWithLifecycle()
     val stateRaw by vm.lockState.collectAsStateWithLifecycle()
     val status by vm.status.collectAsStateWithLifecycle()
@@ -233,6 +234,14 @@ fun SettingsScreen(vm: LockViewModel, onBlockedApps: () -> Unit, onSetup: (LockS
             }
             item {
                 ListItem(
+                    modifier = Modifier.clickable(onClick = onShowCalendars),
+                    leadingContent = { Icon(painterResource(R.drawable.ic_event), null) },
+                    headlineContent = { Text(stringResource(R.string.settings_calendars)) },
+                    supportingContent = { Text(stringResource(R.string.settings_calendars_sub)) },
+                )
+            }
+            item {
+                ListItem(
                     modifier = Modifier.clickable { vm.resetEvening() },
                     leadingContent = { Icon(painterResource(R.drawable.ic_notifications), null) },
                     headlineContent = { Text(stringResource(R.string.settings_evening)) },
@@ -242,6 +251,14 @@ fun SettingsScreen(vm: LockViewModel, onBlockedApps: () -> Unit, onSetup: (LockS
                 )
             }
             item { Section(R.string.settings_app) }
+            item {
+                ListItem(
+                    modifier = Modifier.clickable { about = true },
+                    leadingContent = { de.kronhardt.vorsatz.ui.BrandMark(28) },
+                    headlineContent = { Text(stringResource(R.string.settings_about)) },
+                    supportingContent = { Text(stringResource(R.string.tagline)) },
+                )
+            }
             item {
                 ListItem(
                     modifier = Modifier.clickable { confirmReset = true },
@@ -264,6 +281,13 @@ fun SettingsScreen(vm: LockViewModel, onBlockedApps: () -> Unit, onSetup: (LockS
         }
     }
     SettingsDialogs(vm, chooseCalendar, { chooseCalendar = false }, confirmReset, { confirmReset = false }, onReset)
+    if (about) AlertDialog(
+        onDismissRequest = { about = false },
+        icon = { de.kronhardt.vorsatz.ui.AnimatedBrandMark(72) },
+        title = { Text(stringResource(R.string.tagline)) },
+        text = { Text(stringResource(R.string.about_body, de.kronhardt.vorsatz.BuildConfig.VERSION_NAME)) },
+        confirmButton = { TextButton(onClick = { about = false }) { Text(stringResource(R.string.close)) } },
+    )
 }
 
 @Composable

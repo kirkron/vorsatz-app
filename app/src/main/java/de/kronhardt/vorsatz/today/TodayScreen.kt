@@ -5,6 +5,16 @@ import de.kronhardt.vorsatz.ui.rememberTabScroll
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.Image
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -59,19 +69,16 @@ import java.time.format.FormatStyle
 /** M1: today's agenda across all visible device calendars (Google + Exchange …). Read-only (D-40). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TodayScreen(state: TodayState, onShowCalendars: () -> Unit, onPlan: () -> Unit, onPlanTomorrow: () -> Unit, onTurnOnBlocker: () -> Unit) {
+fun TodayScreen(state: TodayState, a: TodayActions, snackbar: androidx.compose.material3.SnackbarHostState) {
     val dateText = remember(state.day) { state.day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)) }
     val scroll = rememberTabScroll()
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
         topBar = {
             // same header as every tab (D-61); the date is the first line of the content
-            TabTopBar(stringResource(R.string.today_title), scroll) {
-                IconButton(onClick = onShowCalendars) {
-                    Icon(painterResource(R.drawable.ic_calendars), contentDescription = stringResource(R.string.show_calendars))
-                }
-            }
+            TabTopBar(stringResource(R.string.today_title), scroll)
         },
+        snackbarHost = { androidx.compose.material3.SnackbarHost(snackbar) },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             when {
@@ -80,14 +87,14 @@ fun TodayScreen(state: TodayState, onShowCalendars: () -> Unit, onPlan: () -> Un
                     Text(stringResource(R.string.today_loading), modifier = Modifier.padding(top = 16.dp))
                 }
                 state.error != null -> Text(stringResource(R.string.today_error, state.error), modifier = Modifier.padding(24.dp))
-                else -> Agenda(state, dateText, onPlan, onPlanTomorrow, onTurnOnBlocker)
+                else -> Agenda(state, dateText, a)
             }
         }
     }
 }
 
 @Composable
-private fun Agenda(state: TodayState, dateText: String, onPlan: () -> Unit, onPlanTomorrow: () -> Unit, onTurnOnBlocker: () -> Unit) {
+private fun Agenda(state: TodayState, dateText: String, a: TodayActions) {
     val allDay = state.events.filter { it.allDay }
     val timed = state.events.filterNot { it.allDay }
     val time = rememberTimeFormatter(state.zone)
@@ -99,13 +106,14 @@ private fun Agenda(state: TodayState, dateText: String, onPlan: () -> Unit, onPl
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh), modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
                     Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(R.string.service_off_notice, time(since)), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                        androidx.compose.material3.TextButton(onClick = onTurnOnBlocker) { Text(stringResource(R.string.service_off_turn_on)) }
+                        androidx.compose.material3.TextButton(onClick = a.onTurnOnBlocker) { Text(stringResource(R.string.service_off_turn_on)) }
                     }
                 }
             }
         }
-        item { PlanCard(state, onPlan) }
-        if (state.eveningOffer) item { EveningCard(state, onPlanTomorrow) }
+        item { PlanCard(state, a.onPlan) }
+        if (state.eveningOffer) item { EveningCard(state, a.onPlanTomorrow) }
+        state.calibration?.let { o -> item { CalibrationCard(o, a) } }
         if (state.events.isEmpty()) item {
             Text(
                 stringResource(R.string.today_empty), style = MaterialTheme.typography.bodyLarge,
@@ -127,12 +135,20 @@ private fun Agenda(state: TodayState, dateText: String, onPlan: () -> Unit, onPl
                 }
             }
         }
-        items(timed, key = { it.instanceKey }) { e -> EventRow(e, time, planned = e.eventId in state.plannedEventIds) }
+        items(timed, key = { it.instanceKey }) { e ->
+            val block = state.blocks[e.eventId]
+            EventRow(e, time, planned = e.eventId in state.plannedEventIds, block = block,
+                onTap = { if (block != null) a.onOpenTask(block.taskId) else a.onOpenEvent(e.eventId) },
+                onCheck = { block?.let(a.onCheck) })
+        }
     }
 }
 
 @Composable
-private fun EventRow(e: EventInstance, time: (Instant) -> String, planned: Boolean) {
+private fun EventRow(
+    e: EventInstance, time: (Instant) -> String, planned: Boolean,
+    block: de.kronhardt.vorsatz.data.PlannedBlockEntity?, onTap: () -> Unit, onCheck: () -> Unit,
+) {
     // blocks written by Vorsatz are "planned": tertiary (brand/STYLEGUIDE.md, orange = planned only)
     val bg = if (planned) MaterialTheme.colorScheme.tertiaryContainer else calendarTint(e.color)
     val fg = if (planned) MaterialTheme.colorScheme.onTertiaryContainer else textOnCalendarTint(bg)
@@ -143,7 +159,8 @@ private fun EventRow(e: EventInstance, time: (Instant) -> String, planned: Boole
         if (e.declined) add(stringResource(R.string.declined))
         if (planned) add(stringResource(R.string.planned_label))
     }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    val done = block?.outcome == de.kronhardt.vorsatz.data.BlockOutcome.DONE
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
         Text(
             time(e.begin),
             style = MaterialTheme.typography.labelMedium,
@@ -151,7 +168,9 @@ private fun EventRow(e: EventInstance, time: (Instant) -> String, planned: Boole
             modifier = Modifier.width(52.dp).padding(top = 12.dp),
         )
         val box = Modifier.weight(1f)
+            .clip(shape)
             .let { if (e.blocksTime) it.background(bg, shape) else it.border(1.dp, MaterialTheme.colorScheme.outline, shape) }
+            .clickable(onClick = onTap)
             .padding(horizontal = 12.dp, vertical = 10.dp)
             .semantics(mergeDescendants = true) { contentDescription = listOfNotNull(e.title, range, notes.joinToString().ifEmpty { null }).joinToString(", ") }
         Column(box) {
@@ -159,7 +178,7 @@ private fun EventRow(e: EventInstance, time: (Instant) -> String, planned: Boole
                 e.title ?: stringResource(R.string.no_title),
                 style = MaterialTheme.typography.titleSmall,
                 color = if (e.blocksTime) fg else MaterialTheme.colorScheme.onSurface,
-                textDecoration = if (e.declined) TextDecoration.LineThrough else null,
+                textDecoration = if (e.declined || done) TextDecoration.LineThrough else null,
                 maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
             Text(
@@ -168,6 +187,45 @@ private fun EventRow(e: EventInstance, time: (Instant) -> String, planned: Boole
                 color = if (e.blocksTime) fg else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        // planned blocks can be completed right here (same as answering the check-in "Done", FR-MON-2)
+        if (block != null) {
+            val title = block.title
+            IconButton(onClick = onCheck, modifier = Modifier.padding(top = 4.dp)) {
+                Icon(
+                    painterResource(if (done) R.drawable.ic_check_circle else R.drawable.ic_circle),
+                    contentDescription = stringResource(if (done) R.string.today_undo_done_cd else R.string.complete_task, title),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+    }
+}
+
+/** Callbacks of the Today tab. */
+data class TodayActions(
+    val onPlan: () -> Unit,
+    val onPlanTomorrow: () -> Unit,
+    val onTurnOnBlocker: () -> Unit,
+    val onOpenTask: (Long) -> Unit,
+    val onOpenEvent: (Long) -> Unit,
+    val onCheck: (de.kronhardt.vorsatz.data.PlannedBlockEntity) -> Unit,
+    val onCalibrationAccept: (de.kronhardt.vorsatz.monitor.Calibration.Offer) -> Unit,
+    val onCalibrationDecline: (de.kronhardt.vorsatz.monitor.Calibration.Offer) -> Unit,
+)
+
+/** FR-MON-3: the measured ratio, offered once with a choice; never applied silently. */
+@Composable
+private fun CalibrationCard(o: de.kronhardt.vorsatz.monitor.Calibration.Offer, a: TodayActions) {
+    val (from, to) = de.kronhardt.vorsatz.monitor.CheckInRules.example(o.ratio)
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh), modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.calib_title, from, to), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.calib_body, o.samples), style = MaterialTheme.typography.bodyMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { a.onCalibrationAccept(o) }) { Text(stringResource(R.string.calib_use)) }
+                androidx.compose.material3.TextButton(onClick = { a.onCalibrationDecline(o) }) { Text(stringResource(R.string.calib_not_now)) }
+            }
+        }
     }
 }
 
@@ -175,22 +233,32 @@ private fun EventRow(e: EventInstance, time: (Instant) -> String, planned: Boole
 @Composable
 private fun PlanCard(state: TodayState, onPlan: () -> Unit) {
     val done = state.plannedToday
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp),
+    // D-64: the brand hero of the main screen: Violet → Dusk with a large, faint leap. Fixed brand colors (both
+    // dark), so the content is white in light and dark theme alike; the buttons are white with Violet text.
+    val onBrand = Color.White
+    val brandButton = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFF6A40A5))
+    Box(
+        Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp).clip(RoundedCornerShape(24.dp))
+            .background(Brush.linearGradient(listOf(Color(0xFF6A40A5), Color(0xFF4F3F68)))),
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Image(
+            painterResource(R.drawable.ic_launcher_monochrome), contentDescription = null,
+            colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(Color.White.copy(alpha = 0.12f)),
+            modifier = Modifier.align(Alignment.BottomEnd).requiredSize(220.dp).offset(x = 48.dp, y = 56.dp),
+        )
+        CompositionLocalProvider(LocalContentColor provides onBrand) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (done == null && state.locked) {
                 Text(stringResource(R.string.today_locked_title), style = MaterialTheme.typography.titleLarge)
                 Text(stringResource(R.string.today_locked_body), style = MaterialTheme.typography.bodyMedium)
-                Button(onClick = onPlan) { Text(stringResource(R.string.plan_card_start)) }
+                Button(onClick = onPlan, colors = brandButton) { Text(stringResource(R.string.plan_card_start)) }
             } else if (done == null) {
                 Text(stringResource(R.string.plan_card_title), style = MaterialTheme.typography.titleLarge)
                 Text(
                     state.usualMinutes?.let { stringResource(R.string.plan_time_usual, it) } ?: stringResource(R.string.plan_time_few),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                Button(onClick = onPlan) { Text(stringResource(R.string.plan_card_start)) }
+                Button(onClick = onPlan, colors = brandButton) { Text(stringResource(R.string.plan_card_start)) }
             } else {
                 Text(stringResource(R.string.planned_card_title), style = MaterialTheme.typography.titleLarge)
                 Text(
@@ -198,7 +266,8 @@ private fun PlanCard(state: TodayState, onPlan: () -> Unit) {
                     else stringResource(R.string.planned_card_confirmed),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                FilledTonalButton(onClick = onPlan) { Text(stringResource(R.string.plan_again)) }
+                androidx.compose.material3.OutlinedButton(onClick = onPlan, border = BorderStroke(1.dp, Color.White.copy(alpha = 0.7f)),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)) { Text(stringResource(R.string.plan_again)) }
             }
             if (!state.locked) state.nextLock?.let { t ->
                 val time = rememberTimeFormatter(state.zone)
@@ -209,6 +278,7 @@ private fun PlanCard(state: TodayState, onPlan: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
+        }
         }
     }
 }

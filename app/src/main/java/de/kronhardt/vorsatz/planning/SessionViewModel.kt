@@ -41,8 +41,8 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
-/** RECHECK = the morning after evening pre-planning (FR-PLN-10, FR-TRG-5). */
-enum class SessionStep { RECHECK, TODAY, MINIMAL, FORESIGHT, DONE }
+/** YESTERDAY = check-in leftovers (FR-PLN-2); RECHECK = the morning after evening pre-planning (FR-PLN-10, FR-TRG-5). */
+enum class SessionStep { YESTERDAY, RECHECK, TODAY, MINIMAL, FORESIGHT, DONE }
 
 /** One section of the foresight screen (FR-PLN-7). */
 data class ForesightDay(val offsetDays: Int, val date: LocalDate, val events: List<EventInstance>, val due: List<TaskEntity>)
@@ -80,7 +80,13 @@ data class SessionUi(
     val scheduledTaskIds: Set<Long> = emptySet(),
     /** Evening pre-planning: this session plans tomorrow (FR-PLN-10). */
     val evening: Boolean = false,
+    /** Yesterday card (FR-PLN-2): yesterday's blocks with their answers, and emergency uses. */
+    val yesterday: List<PlannedBlockEntity> = emptyList(),
+    val yesterdayEmergency: Int = 0,
+    val showsYesterday: Boolean = false,
 ) {
+    /** Steps in this session: (Yesterday) → today → foresight. */
+    val totalSteps: Int get() = if (showsYesterday) 3 else 2
     /** The today step may continue: something changed (here or in Calendar), or blocks are waiting to be written. */
     val canContinue: Boolean get() = changed || plan.accepted.isNotEmpty()
     fun ctx(): PlanContext = PlanContext(day, window, Engine.busy(events, window ?: Interval(now, now)), tasks.values.toList(), scheduledTaskIds, config)
@@ -128,7 +134,8 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         val zone = ZoneId.systemDefault()
         val now = Instant.now()
         val day = LocalDate.now(zone).plusDays(if (tomorrow) 1 else 0)
-        val config = EngineConfig(visualMinMin = visualMinMin)
+        // FR-MON-3: the calibration factor, only once the user accepted it
+        val config = EngineConfig(visualMinMin = visualMinMin, calibration = vapp.calibration.applied)
         startedAt = now
         // the morning after evening pre-planning starts with the re-check (FR-PLN-10)
         val recheck = !tomorrow && vapp.trigger.isPreplanned(day)
@@ -157,7 +164,14 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
                 grid = Engine.window(day, zone, day.atStartOfDay(zone).toInstant(), config),
                 plannedEventIds = plannedEventIds(), writeTargets = WriteTarget.candidates(getApplication(), cals), scheduledTaskIds = scheduled,
             )
-            _ui.value = s.copy(plan = PlanOps.initial(s.ctx()))
+            // FR-PLN-2: the Yesterday card first, in normal mode, if yesterday had blocks
+            val yesterday = if (mode == SessionMode.NORMAL) db.planning().blocksOn(day.minusDays(1)) else emptyList()
+            val emergency = if (yesterday.isNotEmpty())
+                db.lock().emergencyCount(day.minusDays(1).atStartOfDay(zone).toInstant(), day.atStartOfDay(zone).toInstant()) else 0
+            _ui.value = s.copy(
+                plan = PlanOps.initial(s.ctx()), yesterday = yesterday, yesterdayEmergency = emergency, showsYesterday = yesterday.isNotEmpty(),
+                step = if (yesterday.isNotEmpty()) SessionStep.YESTERDAY else s.step,
+            )
             watching = launch { calendarRepo.changes().collect { onCalendarChanged() } }
         }
     }
@@ -176,6 +190,8 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         val blocks = db.planning().scheduledFrom(LocalDate.now(zone).minusDays(1))
         val changed = Reconciler.reconcile(blocks, writer.lookup(blocks.map { it.eventId }), zone)
         if (changed.isNotEmpty()) db.planning().updateBlocks(changed)
+        // §7.3: deleted events lose their check-in; moved ones get it at the new end
+        changed.forEach { b -> if (b.scheduled) vapp.checkIns.schedule(b) else vapp.checkIns.cancel(b.id) }
     }
 
     /** Any provider change (sync, Google Calendar, our own writes): reload, diff against the snapshot, keep suggestions valid. */
@@ -364,10 +380,13 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
                     val title = blockTitle(item)
                     val eventId = writer.insert(calendar.id, NewEvent(title, BlockFormat.description(t.notes), item.start, item.end), s.zone, REMINDER_MIN)
                     db.withTransaction {
-                        db.planning().insertBlock(PlannedBlockEntity(
+                        val block = PlannedBlockEntity(
                             taskId = t.id, sessionId = sessionId, kind = item.kind.name, calendarId = calendar.id, eventId = eventId,
                             title = title, day = s.day, start = item.start, end = item.end,
-                        ))
+                            estimateMin = t.estimateMin.takeIf { item.kind == de.kronhardt.vorsatz.engine.BlockKind.FULL },
+                        )
+                        val id = db.planning().insertBlock(block)
+                        vapp.checkIns.schedule(block.copy(id = id))          // FR-MON-1
                         sessionId?.let { db.planning().log(SuggestionLogEntity(sessionId = it, taskId = t.id, action = SuggestionAction.ACCEPTED, at = Instant.now())) }
                     }
                     written++
@@ -379,6 +398,34 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
             if (failed != null) _snacks.emit(SessionSnack(str(R.string.s_write_failed, failed.message ?: failed.javaClass.simpleName)))
             else toForesight()
         }
+    }
+
+    // ---------------- Yesterday card (FR-PLN-2) ----------------
+
+    private val _breakdown = MutableSharedFlow<Long>(extraBufferCapacity = 2)
+    /** Task ids whose planning block was answered "Done": the UI opens the breakdown (FR-TSK-3). */
+    val breakdown: SharedFlow<Long> = _breakdown
+
+    /** Answer or change an answer; any answer can be changed (FR-PLN-2). */
+    fun answerYesterday(blockId: Long, outcome: de.kronhardt.vorsatz.data.BlockOutcome) = viewModelScope.launch {
+        val effects = vapp.checkIns.answer(blockId, outcome)
+        reloadYesterday()
+        if (de.kronhardt.vorsatz.monitor.TaskEffect.BREAKDOWN in effects) _ui.value.yesterday.find { it.id == blockId }?.let { _breakdown.emit(it.taskId) }
+    }
+
+    /** Optional "took about … min" for Done/Partly (FR-MON-2, feeds calibration and FR-TSK-9). */
+    fun yesterdayActual(blockId: Long, minutes: Int?) = viewModelScope.launch { vapp.checkIns.setActual(blockId, minutes); reloadYesterday() }
+
+    private suspend fun reloadYesterday() {
+        val u = _ui.value
+        _ui.value = u.copy(yesterday = db.planning().blocksOn(u.day.minusDays(1)))
+    }
+
+    /** On to today; answers may have completed tasks, so suggestions are recomputed. */
+    fun yesterdayContinue() = viewModelScope.launch {
+        val tasks = vapp.tasks.observeOpen().first().associateBy { it.id }
+        val s = _ui.value.copy(tasks = tasks, step = SessionStep.TODAY)
+        _ui.value = s.copy(plan = PlanOps.initial(s.ctx()))
     }
 
     // ---------------- foresight (FR-PLN-7) ----------------

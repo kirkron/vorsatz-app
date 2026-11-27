@@ -23,6 +23,36 @@ class SeedReceiver : BroadcastReceiver() {
         val app = context.applicationContext as VorsatzApp
         val today = LocalDate.now()
         val preset = intent.getStringExtra("preset") ?: "m4"
+        // M7: a task whose block ends ~70 s from now (check-in), and a "Plan: …" block from yesterday (Yesterday card)
+        if (preset == "m7") {
+            val pending = goAsync()
+            app.appScope.launch {
+                try {
+                    val zone = java.time.ZoneId.systemDefault()
+                    val cals = de.kronhardt.vorsatz.calendar.CalendarRepository(context.contentResolver).calendars()
+                    val cal = de.kronhardt.vorsatz.calendar.WriteTarget.candidates(context, cals).first()
+                    val writer = de.kronhardt.vorsatz.calendar.EventWriter(context.contentResolver)
+                    val report = app.tasks.save(TaskDraft(title = "E2E_Report", needsPlanning = false, estimateMin = 30, repeat = RepeatKind.NONE), null)
+                    val thesis = app.tasks.save(TaskDraft(title = "E2E_Thesis", needsPlanning = true, repeat = RepeatKind.NONE), null)
+                    val end = java.time.Instant.now().plusSeconds(70)
+                    val start = end.minusSeconds(30 * 60)
+                    val e1 = writer.insert(cal.id, de.kronhardt.vorsatz.calendar.NewEvent("E2E_Report", "[Vorsatz]", start, end), zone, 15)
+                    val b1 = de.kronhardt.vorsatz.data.PlannedBlockEntity(taskId = report, sessionId = null, kind = "FULL", calendarId = cal.id,
+                        eventId = e1, title = "E2E_Report", day = today, start = start, end = end, estimateMin = 30)
+                    val id1 = app.database.planning().insertBlock(b1)
+                    app.checkIns.schedule(b1.copy(id = id1))
+                    val y = today.minusDays(1)
+                    val ys = y.atTime(10, 0).atZone(zone).toInstant(); val ye = ys.plusSeconds(30 * 60)
+                    val e2 = writer.insert(cal.id, de.kronhardt.vorsatz.calendar.NewEvent("Plan: E2E_Thesis", "[Vorsatz]", ys, ye), zone, 15)
+                    app.database.planning().insertBlock(de.kronhardt.vorsatz.data.PlannedBlockEntity(taskId = thesis, sessionId = null, kind = "PLAN",
+                        calendarId = cal.id, eventId = e2, title = "Plan: E2E_Thesis", day = y, start = ys, end = ye))
+                    pending.resultData = "m7 seeded, check-in at $end"
+                } catch (t: Throwable) {
+                    pending.resultData = "failed: $t"
+                } finally { pending.finish() }
+            }
+            return
+        }
         // M6: fallback time (HH:mm, same every day, any clock app) and/or "today was planned last night"
         if (intent.hasExtra("fallback") || intent.getBooleanExtra("preplanned_today", false)) {
             if (app.lock.setupDate == null) app.lock.setupDate = today

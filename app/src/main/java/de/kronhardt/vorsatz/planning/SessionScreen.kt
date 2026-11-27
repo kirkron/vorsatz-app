@@ -103,8 +103,9 @@ private enum class WriteStage { NONE, CHOOSE, CONFIRM, NO_TARGET, DENIED }
 @Composable
 fun SessionScreen(
     s: SessionUi, vm: SessionViewModel, onClose: () -> Unit, onNewTask: (TaskDraft) -> Unit,
-    returnLabel: String? = null, onContinueTo: () -> Unit = onClose,
+    returnLabel: String? = null, onContinueTo: () -> Unit = onClose, onBreakdown: (Long) -> Unit = {},
 ) {
+    LaunchedEffect(vm) { vm.breakdown.collect { onBreakdown(it) } }
     val c = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
     var leaving by remember { mutableStateOf(false) }
@@ -139,11 +140,13 @@ fun SessionScreen(
     if (s.step == SessionStep.DONE) { DoneNote(s, onClose, returnLabel, onContinueTo); return }
 
     BackHandler { leaving = true }
+    val first = if (s.showsYesterday) 2 else 1
     val (stepNo, title) = when (s.step) {
-        SessionStep.RECHECK -> 1 to R.string.step_recheck
-        SessionStep.TODAY -> 1 to if (s.evening) R.string.step_tomorrow else R.string.step_today
-        SessionStep.MINIMAL -> 1 to R.string.step_minimal
-        else -> 2 to R.string.step_foresight
+        SessionStep.YESTERDAY -> 1 to R.string.step_yesterday
+        SessionStep.RECHECK -> first to R.string.step_recheck
+        SessionStep.TODAY -> first to if (s.evening) R.string.step_tomorrow else R.string.step_today
+        SessionStep.MINIMAL -> first to R.string.step_minimal
+        else -> s.totalSteps to R.string.step_foresight
     }
     Scaffold(
         topBar = {
@@ -152,11 +155,11 @@ fun SessionScreen(
                     title = { Text(stringResource(title)) },
                     navigationIcon = { IconButton(onClick = { leaving = true }) { Icon(painterResource(R.drawable.ic_close), stringResource(R.string.session_leave_cd)) } },
                     actions = {
-                        Text(stringResource(R.string.session_progress, stepNo, 2), style = MaterialTheme.typography.labelMedium,
+                        Text(stringResource(R.string.session_progress, stepNo, s.totalSteps), style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(end = 16.dp))
                     },
                 )
-                LinearProgressIndicator(progress = { (stepNo - 1) / 2f + 0.25f }, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+                LinearProgressIndicator(progress = { (stepNo - 0.5f) / s.totalSteps }, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
             }
         },
     ) { padding ->
@@ -165,6 +168,7 @@ fun SessionScreen(
                 s.loading -> Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                     CircularProgressIndicator(); Text(stringResource(R.string.session_loading), modifier = Modifier.padding(top = 16.dp))
                 }
+                s.step == SessionStep.YESTERDAY -> YesterdayStep(s, vm, snackbar)
                 s.step == SessionStep.RECHECK -> RecheckStep(s, vm, snackbar)
                 s.step == SessionStep.TODAY -> TodayStep(s, vm, snackbar, onContinue = { if (s.plan.accepted.isNotEmpty()) startWrite() else vm.continueChanged() })
                 s.step == SessionStep.MINIMAL -> MinimalStep(s, vm, snackbar, onWrite = ::startWrite)
@@ -537,7 +541,7 @@ private fun DoneNote(s: SessionUi, onClose: () -> Unit, returnLabel: String?, on
             Modifier.weight(1f).fillMaxWidth().padding(32.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically), horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            BrandMark(72)
+            de.kronhardt.vorsatz.ui.AnimatedBrandMark(96)
             Text(stringResource(if (s.evening) R.string.done_title_evening else R.string.done_title), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
             Text(
                 when {
@@ -593,6 +597,84 @@ private fun RecheckStep(s: SessionUi, vm: SessionViewModel, snackbar: SnackbarHo
             Spacer(Modifier.weight(1f))
             Button(onClick = vm::recheckOk) {
                 Icon(painterResource(R.drawable.ic_check), null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.recheck_ok))
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Yesterday card (FR-PLN-2, prototype "s_yesterday")
+
+@Composable
+private fun YesterdayStep(s: SessionUi, vm: SessionViewModel, snackbar: SnackbarHostState) {
+    val blocks = s.yesterday
+    val count = { o: de.kronhardt.vorsatz.data.BlockOutcome -> blocks.count { it.outcome == o } }
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.weight(1f)) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                item { Text(stringResource(R.string.yesterday_q), style = MaterialTheme.typography.headlineSmall) }
+                item {
+                    OutlinedCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            // neutral counts, no failure colors (§5.4)
+                            Text(listOfNotNull(
+                                pluralStringResource(R.plurals.yesterday_planned, blocks.size, blocks.size),
+                                stringResource(R.string.yesterday_done, count(de.kronhardt.vorsatz.data.BlockOutcome.DONE)),
+                                count(de.kronhardt.vorsatz.data.BlockOutcome.PARTIAL).takeIf { it > 0 }?.let { stringResource(R.string.yesterday_partly, it) },
+                                count(de.kronhardt.vorsatz.data.BlockOutcome.NOT_DONE).takeIf { it > 0 }?.let { stringResource(R.string.yesterday_not_done, it) },
+                                count(de.kronhardt.vorsatz.data.BlockOutcome.NONE).takeIf { it > 0 }?.let { stringResource(R.string.yesterday_open, it) },
+                            ).joinToString(" · "), style = MaterialTheme.typography.bodyLarge)
+                            if (s.yesterdayEmergency > 0) Text(stringResource(R.string.yesterday_emergency, s.yesterdayEmergency),
+                                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+                blocks.forEach { b -> item(key = b.id) { YesterdayRow(b, vm) } }
+                item {
+                    Text(stringResource(R.string.yesterday_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            StepSnackbar(snackbar)
+        }
+        HorizontalDivider()
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Spacer(Modifier.weight(1f))
+            Button(onClick = { vm.yesterdayContinue() }) { Text(stringResource(R.string.continue_)) }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun YesterdayRow(b: de.kronhardt.vorsatz.data.PlannedBlockEntity, vm: SessionViewModel) {
+    val outcomes = listOf(
+        de.kronhardt.vorsatz.data.BlockOutcome.DONE to R.string.outcome_done,
+        de.kronhardt.vorsatz.data.BlockOutcome.PARTIAL to R.string.outcome_partly,
+        de.kronhardt.vorsatz.data.BlockOutcome.NOT_DONE to R.string.outcome_not_done,
+    )
+    Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(b.title, style = MaterialTheme.typography.bodyLarge)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                outcomes.forEach { (o, label) ->
+                    androidx.compose.material3.FilterChip(
+                        selected = b.outcome == o, onClick = { vm.answerYesterday(b.id, o) },
+                        label = { Text(stringResource(label)) },
+                        leadingIcon = if (b.outcome == o) { { Icon(painterResource(R.drawable.ic_check), null, Modifier.size(18.dp)) } } else null,
+                    )
+                }
+            }
+            // optional "took about" for Done / Partly (FR-MON-2), never required
+            if (b.kind == "FULL" && (b.outcome == de.kronhardt.vorsatz.data.BlockOutcome.DONE || b.outcome == de.kronhardt.vorsatz.data.BlockOutcome.PARTIAL)) {
+                val c = LocalContext.current
+                Text(stringResource(R.string.yesterday_took), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(15, 30, 45, 60, 90, 120).forEach { m ->
+                        androidx.compose.material3.FilterChip(
+                            selected = b.actualMin == m, onClick = { vm.yesterdayActual(b.id, if (b.actualMin == m) null else m) },
+                            label = { Text(TaskFormat.duration(c, m)) },
+                        )
+                    }
+                }
             }
         }
     }

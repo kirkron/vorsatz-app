@@ -18,8 +18,8 @@ android {
         applicationId = "de.kronhardt.vorsatz"   // D-42
         minSdk = 29                               // D-21
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.7.0-m6"
+        versionCode = 8
+        versionName = "0.8.0-m7"
     }
 
     buildTypes {
@@ -48,6 +48,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.animation.graphics)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     debugImplementation(libs.androidx.compose.ui.tooling)

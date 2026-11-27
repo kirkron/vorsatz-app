@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Check-ins, Gestern-Karte, Aufteilen, Kalibrierung, Heute-Aktionen (M7). Deutsch. -->
+<resources>
+    <string name="channel_checkins">Check-ins nach Blöcken</string>
+    <string name="checkin_title">Wie lief „%1$s“?</string>
+    <string name="outcome_done">Erledigt</string>
+    <string name="outcome_partly">Teilweise</string>
+    <string name="outcome_not_done">Nicht erledigt</string>
+
+    <string name="step_yesterday">Gestern</string>
+    <string name="yesterday_q">Gestern auf einen Blick</string>
+    <plurals name="yesterday_planned">
+        <item quantity="one">%d Block geplant</item>
+        <item quantity="other">%d Blöcke geplant</item>
+    </plurals>
+    <string name="yesterday_done">%1$d erledigt</string>
+    <string name="yesterday_partly">%1$d teilweise</string>
+    <string name="yesterday_not_done">%1$d nicht erledigt</string>
+    <string name="yesterday_open">%1$d offen</string>
+    <string name="yesterday_emergency">Notfallzugang %1$d× genutzt.</string>
+    <string name="yesterday_note">Du kannst jede Antwort ändern. Was nicht passiert ist, kommt zurück auf deine Liste.</string>
+    <string name="yesterday_took">Hat ungefähr gedauert (optional)</string>
+
+    <string name="breakdown_title">Aufteilen</string>
+    <string name="breakdown_for">Aufteilen: %1$s</string>
+    <string name="breakdown_q_first">Was ist der erste Teil?</string>
+    <string name="breakdown_q_next">Teil %1$d: Was kommt als Nächstes?</string>
+    <string name="breakdown_more_q">Noch ein Teil?</string>
+    <string name="breakdown_another">Noch ein Teil</string>
+    <string name="breakdown_save">Das war’s</string>
+    <string name="breakdown_leave_title">Aufteilen verlassen?</string>
+
+    <string name="snack_checked">„%1$s“ erledigt.</string>
+    <string name="today_undo_done_cd">%1$s ist erledigt. Tippen zum Zurücknehmen.</string>
+    <string name="meta_carried">übertragen</string>
+    <string name="not_today_cd">Nicht heute: %1$s</string>
+    <string name="add_cd">%1$s eintragen</string>
+
+    <string name="calib_title">Deine %1$d Min. dauern meist %2$d</string>
+    <string name="calib_body">Gemessen über %1$d beantwortete Blöcke. Für Vorschläge verwenden?</string>
+    <string name="calib_use">Verwenden</string>
+    <string name="calib_not_now">Jetzt nicht</string>
+    <string name="calib_snack">Vorschläge planen jetzt %1$d Min. für je 30 Min.</string>
+
+    <string name="settings_calendars">Kalender</string>
+    <string name="settings_calendars_sub">Welche Kalender Vorsatz sieht</string>
+    <string name="settings_about">Über Vorsatz</string>
+    <string name="about_body">Version %1$s. Deine Daten bleiben auf diesem Telefon.</string>
+</resources>

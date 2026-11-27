@@ -94,3 +94,77 @@ tile = (HEAD + '<vector xmlns:android="http://schemas.android.com/apk/res/androi
 (OUT / "ic_tile_new_task.xml").write_text(tile, encoding="utf-8")
 print("wrote", ", ".join(p.name for p in sorted(OUT.glob("ic_launcher_*.xml"))), "+ ic_tile_new_task.xml",
       f"(mark x {left:.1f}..{right:.1f}, y {top:.1f}..{bottom:.1f}, scale {scale:.3f})")
+
+
+# --- Animated mark (D-63). Timeline (1 s, the Android 12 splash maximum):
+#   today pops out → the leap sweeps from today over its arc (the reveal edge turns around the arc's centre, so it
+#   follows the leap's angle) → the empty day pops as the leap passes over it → the planned day pops out with a
+#   bigger overshoot when the leap lands, as if the leap hit it.
+# A rotating half-plane clip reveals the leap; an inner group counter-rotates so the leap itself stays still.
+# Used for the Android 12+ splash icon and in-app (end of session, About). Timing shared with make-leap-preview.py.
+TIMING = {"today": (0, 260), "sweep": (120, 560), "middle": (360, 280), "planned": (560, 380)}
+
+cap_cx = [float(c["cx"]) for c in caps]
+cap_bottom = max(float(c["cy"]) + float(c["r"]) for c in caps)
+pcx, pcy = (min(cap_cx) + max(cap_cx)) / 2, cap_bottom + 1.0     # pivot below the arc, between its ends
+R = 60.0
+half_below = f"M{pcx - R:.2f},{pcy:.2f} H{pcx + R:.2f} V{pcy + R:.2f} H{pcx - R:.2f} Z"
+
+lines = mark(WHITE, AMBER, WHITE).splitlines()
+cell_lines, day_line, leap_lines = lines[:2], lines[2], lines[3:]
+boxes = [(float(r["x"]), float(r["y"]), float(r["width"]), float(r["height"])) for r in outlined] + \
+        [(float(filled[0]["x"]), float(filled[0]["y"]), float(filled[0]["width"]), float(filled[0]["height"]))]
+names = ["today", "middle", "planned"]
+
+
+def pop_group(name, box, body):
+    x, y, w, h = box
+    return (f'            <group android:name="{name}" android:pivotX="{x + w / 2:.2f}" android:pivotY="{y + h / 2:.2f}" '
+            f'android:scaleX="0" android:scaleY="0">\n        {body}\n            </group>')
+
+
+def pop_target(name, interp):
+    start, dur = TIMING[name]
+    anims = "\n".join(
+        f'                <objectAnimator android:propertyName="{p}" android:valueType="floatType" android:valueFrom="0" android:valueTo="1"\n'
+        f'                    android:startOffset="{start}" android:duration="{dur}" android:interpolator="{interp}"/>'
+        for p in ("scaleX", "scaleY"))
+    return (f'    <target android:name="{name}">\n        <aapt:attr name="android:animation">\n            <set>\n{anims}\n'
+            '            </set>\n        </aapt:attr>\n    </target>')
+
+
+def rot_target(name, to):
+    start, dur = TIMING["sweep"]
+    return (f'    <target android:name="{name}">\n        <aapt:attr name="android:animation">\n'
+            f'            <objectAnimator android:propertyName="rotation" android:valueType="floatType" android:valueFrom="0" android:valueTo="{to}"\n'
+            f'                android:startOffset="{start}" android:duration="{dur}" android:interpolator="@android:interpolator/accelerate_decelerate"/>\n'
+            '        </aapt:attr>\n    </target>')
+
+
+body = "\n".join([
+    pop_group("today", boxes[0], cell_lines[0]),
+    pop_group("middle", boxes[1], cell_lines[1]),
+    f'            <group android:name="sweep" android:pivotX="{pcx:.2f}" android:pivotY="{pcy:.2f}">',
+    f'                <clip-path android:pathData="{half_below}"/>',
+    f'                <group android:name="unsweep" android:pivotX="{pcx:.2f}" android:pivotY="{pcy:.2f}">',
+    "\n".join("            " + l for l in leap_lines),
+    '                </group>',
+    '            </group>',
+    pop_group("planned", boxes[2], day_line),
+])
+anim = (HEAD
+        + '<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
+        + '    xmlns:aapt="http://schemas.android.com/aapt">\n'
+        + '    <aapt:attr name="android:drawable">\n'
+        + '        <vector android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">\n'
+        + body + "\n"
+        + '        </vector>\n'
+        + '    </aapt:attr>\n'
+        + pop_target("today", "@android:interpolator/overshoot") + "\n"
+        + rot_target("sweep", 180) + "\n"
+        + rot_target("unsweep", -180) + "\n"
+        + pop_target("middle", "@android:interpolator/overshoot") + "\n"
+        + pop_target("planned", "@android:interpolator/overshoot") + "\n"
+        + '</animated-vector>\n')
+(OUT / "anim_leap.xml").write_text(anim, encoding="utf-8")
+print("wrote anim_leap.xml", f"(sweep pivot {pcx:.1f},{pcy:.1f})")

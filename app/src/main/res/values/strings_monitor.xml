@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Check-ins, Yesterday card, breakdown, calibration, Today actions (M7). English (default); every key also in values-de. -->
+<resources>
+    <!-- Check-in notification (FR-MON-1) -->
+    <string name="channel_checkins">Check-ins after blocks</string>
+    <string name="checkin_title">How did “%1$s” go?</string>
+    <string name="outcome_done">Done</string>
+    <string name="outcome_partly">Partly</string>
+    <string name="outcome_not_done">Not done</string>
+
+    <!-- Yesterday card (FR-PLN-2) -->
+    <string name="step_yesterday">Yesterday</string>
+    <string name="yesterday_q">Yesterday at a glance</string>
+    <plurals name="yesterday_planned">
+        <item quantity="one">%d block planned</item>
+        <item quantity="other">%d blocks planned</item>
+    </plurals>
+    <string name="yesterday_done">%1$d done</string>
+    <string name="yesterday_partly">%1$d partly</string>
+    <string name="yesterday_not_done">%1$d not done</string>
+    <string name="yesterday_open">%1$d open</string>
+    <string name="yesterday_emergency">Emergency access used %1$d×.</string>
+    <string name="yesterday_note">You can change any answer. Things that didn’t happen go back on your list.</string>
+    <string name="yesterday_took">Took about (optional)</string>
+
+    <!-- Breakdown (FR-TSK-3) -->
+    <string name="breakdown_title">Break it down</string>
+    <string name="breakdown_for">Breaking down: %1$s</string>
+    <string name="breakdown_q_first">What’s the first part?</string>
+    <string name="breakdown_q_next">Part %1$d: what’s next?</string>
+    <string name="breakdown_more_q">Another part?</string>
+    <string name="breakdown_another">Another part</string>
+    <string name="breakdown_save">That’s all</string>
+    <string name="breakdown_leave_title">Leave the breakdown?</string>
+
+    <!-- Today (M7 feedback) -->
+    <string name="snack_checked">“%1$s” done.</string>
+    <string name="today_undo_done_cd">%1$s is done. Tap to take it back.</string>
+    <string name="meta_carried">carried over</string>
+    <string name="not_today_cd">Not today: %1$s</string>
+    <string name="add_cd">Add %1$s</string>
+
+    <!-- Calibration (FR-MON-3) -->
+    <string name="calib_title">Your %1$d min tend to take %2$d</string>
+    <string name="calib_body">Measured over %1$d answered blocks. Use this when planning suggestions?</string>
+    <string name="calib_use">Use it</string>
+    <string name="calib_not_now">Not now</string>
+    <string name="calib_snack">Suggestions now plan %1$d min for every 30 min.</string>
+
+    <!-- Settings -->
+    <string name="settings_calendars">Calendars</string>
+    <string name="settings_calendars_sub">Which calendars Vorsatz sees</string>
+    <string name="settings_about">About Vorsatz</string>
+    <string name="about_body">Version %1$s. Your data stays on this phone.</string>
+</resources>

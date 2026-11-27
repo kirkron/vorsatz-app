@@ -125,6 +125,11 @@
             android:name=".trigger.EveningReminder$EveningReceiver"
             android:exported="false" />
 
+        <!-- M7 check-ins: the alarm at a block's end and the notification's answers (FR-MON-1). -->
+        <receiver
+            android:name=".monitor.CheckInReceiver"
+            android:exported="false" />
+
         <!-- Undo / OK on the "new app blocked" notification (D-48). -->
         <receiver
             android:name=".lock.AutoBlockReceiver"

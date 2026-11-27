@@ -75,6 +75,15 @@ interface PlanningDao {
     @Query("SELECT eventId FROM planned_blocks WHERE scheduled = 1")
     fun observeScheduledEventIds(): Flow<List<Long>>
 
+    @Query("SELECT * FROM planned_blocks WHERE id = :id") suspend fun block(id: Long): PlannedBlockEntity?
+    @Update suspend fun updateBlock(b: PlannedBlockEntity)
+    /** Check-ins still to ask (FR-MON-1): scheduled, unanswered, ended after [since]. */
+    @Query("SELECT * FROM planned_blocks WHERE scheduled = 1 AND outcome = 'NONE' AND `end` >= :since")
+    suspend fun unanswered(since: java.time.Instant): List<PlannedBlockEntity>
+    /** Calibration samples (FR-MON-3): answered Done/Partly blocks of tasks with an estimate. */
+    @Query("SELECT * FROM planned_blocks WHERE outcome IN ('DONE','PARTIAL') AND estimateMin IS NOT NULL")
+    suspend fun answeredWithEstimate(): List<PlannedBlockEntity>
+
     @Insert suspend fun log(e: SuggestionLogEntity): Long
     @Query("DELETE FROM suggestion_log WHERE id = :id") suspend fun deleteLog(id: Long)
 }
@@ -91,9 +100,13 @@ interface LockDao {
     @Query("DELETE FROM block_rules WHERE removeFrom IS NOT NULL AND removeFrom <= :today") suspend fun applyDueRemovals(today: LocalDate)
 
     @Insert suspend fun log(e: LockEventEntity): Long
+
+    @Query("SELECT COUNT(*) FROM lock_events WHERE type = 'EMERGENCY' AND at >= :from AND at < :to")
+    suspend fun emergencyCount(from: java.time.Instant, to: java.time.Instant): Int
 }
 
-// v2 (D-52): attachments; v3 (M4): planned blocks, sessions, suggestion log; v4 (M5): block rules, lock events.
+// v2 (D-52): attachments; v3 (M4): planned blocks, sessions, suggestion log; v4 (M5): block rules, lock events;
+// v5 (M7): planned_blocks.estimateMin.
 // All automatic migrations (schemas/ holds every version).
 @Database(
     entities = [
@@ -101,9 +114,9 @@ interface LockDao {
         PlannedBlockEntity::class, PlanningSessionEntity::class, SuggestionLogEntity::class,
         BlockRuleEntity::class, LockEventEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5)],
 )
 @TypeConverters(Converters::class)
 abstract class VorsatzDatabase : RoomDatabase() {

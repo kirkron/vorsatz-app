@@ -100,6 +100,8 @@ data class PlannedBlockEntity(
     val outcome: BlockOutcome = BlockOutcome.NONE,
     val actualMin: Int? = null,
     val outcomeAt: Instant? = null,
+    /** The task's estimate when the block was planned (FR-MON-3 calibration); null for planning blocks. DB v5. */
+    val estimateMin: Int? = null,
 )
 
 enum class SessionMode { NORMAL, MINIMAL, EVENING, RECHECK, VOLUNTARY }

@@ -123,7 +123,8 @@ fun DayGrid(
                 Box(Modifier.offset(x = GUTTER, y = yy).width(contentW + 8.dp).height(1.dp).background(MaterialTheme.colorScheme.outlineVariant))
                 Text(
                     time(h.toInstant()), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.offset(x = 8.dp, y = yy - 8.dp).width(GUTTER - 12.dp),
+                    maxLines = 1, softWrap = false,          // "10:00 PM" must not wrap in 12-hour format
+                    modifier = Modifier.offset(x = 4.dp, y = yy - 8.dp).width(GUTTER - 4.dp),
                 )
                 h = h.plusHours(1)
             }
@@ -336,8 +337,13 @@ private fun SuggestionCard(
                     Text(range, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text("$dur · $why", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                TextButton(onClick = onReject, contentPadding = ButtonDefaults.TextButtonContentPadding) { Text(stringResource(R.string.not_today)) }
-                Button(onClick = onAdd, contentPadding = ButtonDefaults.ContentPadding) { Text(stringResource(R.string.add)) }
+                // D-65: icon buttons (labelled for TalkBack) leave the width to the title; [Add] stays the filled, nudged default
+                androidx.compose.material3.IconButton(onClick = onReject) {
+                    Icon(painterResource(R.drawable.ic_close), stringResource(R.string.not_today_cd, title), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                androidx.compose.material3.FilledIconButton(onClick = onAdd) {
+                    Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add_cd, title))
+                }
                 Box(
                     Modifier.size(36.dp, 48.dp).then(handle)
                         .semantics { contentDescription = c.getString(R.string.drag_cd, title) },

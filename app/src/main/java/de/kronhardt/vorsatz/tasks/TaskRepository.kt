@@ -83,6 +83,44 @@ class TaskRepository(private val db: VorsatzDatabase, private val clock: Clock =
         id
     }
 
+    /** Check-in Partly / Not done (FR-MON-2): back to the pool with a "carried over" marker; [delta] -1 reverts. */
+    suspend fun carry(id: Long, delta: Int) {
+        val t = dao.get(id) ?: return
+        dao.update(t.copy(carriedOverCount = (t.carriedOverCount + delta).coerceAtLeast(0)))
+    }
+
+    /**
+     * Reverts a completion made by a check-in whose answer was changed later (FR-PLN-2): a one-off task opens again;
+     * a recurring task gets its last occurrence back (due date restored, occurrence removed).
+     */
+    suspend fun reopen(id: Long) = db.withTransaction {
+        val t = dao.get(id) ?: return@withTransaction
+        if (t.recurrence() == Recurrence.None) {
+            if (t.status == TaskStatus.DONE) dao.update(t.copy(status = TaskStatus.OPEN, lastCompletedAt = null))
+            t.parentId?.let { pid -> dao.get(pid)?.let { p -> if (p.status == TaskStatus.DONE) dao.update(p.copy(status = TaskStatus.OPEN, lastCompletedAt = null)) } }
+        } else {
+            val last = dao.occurrences(id).lastOrNull() ?: return@withTransaction
+            dao.deleteOccurrence(last.id)
+            dao.update(t.copy(nextDueDate = last.dueDate))
+        }
+    }
+
+    /**
+     * Breakdown (FR-TSK-3): the subtasks of a needs-planning task. They inherit the parent's deadline; the parent
+     * loses the needs-planning flag and completes automatically once all subtasks are done.
+     */
+    suspend fun addSubtasks(parentId: Long, parts: List<TaskDraft>) = db.withTransaction {
+        val p = dao.get(parentId) ?: return@withTransaction
+        val now = Instant.now(clock)
+        parts.forEach { d ->
+            dao.insert(TaskEntity(
+                title = d.title.trim(), estimateMin = d.estimateMin, firstStep = d.firstStep.trim(), parentId = parentId,
+                deadline = p.deadline, deadlineTime = p.deadlineTime, createdAt = now, baselineEstimateMin = d.estimateMin,
+            ))
+        }
+        if (parts.isNotEmpty()) dao.update(p.copy(needsPlanning = false))
+    }
+
     /** Complete a task (FR-TSK-8). Recurring: record the occurrence, roll the due date, adapt (FR-TSK-9). */
     suspend fun complete(id: Long, actualMin: Int? = null): CompletionOutcome = db.withTransaction {
         val today = LocalDate.now(clock)

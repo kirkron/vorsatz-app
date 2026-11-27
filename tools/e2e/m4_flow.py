@@ -116,18 +116,13 @@ expect("Today stays as it is")
 shot("m4_02_session_today")
 
 step("Not today + Undo, then set aside again + Bring back")
-n = find("E2E_Ink")
-row = [x for x in nodes() if x["text"] == "Not today" and abs(x["cy"] - n["cy"]) < 120]
-assert row, "no 'Not today' next to E2E_Ink"
-adb("shell", "input", "tap", str(row[0]["cx"]), str(row[0]["cy"])); time.sleep(0.8)
+tap("Not today: E2E_Ink")                     # icon buttons, labelled for TalkBack (D-65)
 snack("“E2E_Ink” set aside for today.")
 tap("Undo")
 expect("E2E_Ink")
 time.sleep(1)
 expect_absent("set aside for today.")
-n = find("E2E_Ink")
-row = [x for x in nodes() if x["text"] == "Not today" and abs(x["cy"] - n["cy"]) < 120]
-adb("shell", "input", "tap", str(row[0]["cx"]), str(row[0]["cy"])); time.sleep(0.8)
+tap("Not today: E2E_Ink")
 snack("“E2E_Ink” set aside for today.")
 tap("Set aside (1)")
 expect("Set aside today")
@@ -142,9 +137,7 @@ print("after drag:", [t for t in texts() if t in ("Moved.", "No free time there,
 shot("m4_04_after_drag")
 
 step("Add the seminar suggestion -> Continue -> permission -> confirm -> write")
-s = find("E2E_Seminar · Open the PDF")
-add = [x for x in nodes() if x["text"] == "Add" and abs(x["cy"] - s["cy"]) < 120]
-adb("shell", "input", "tap", str(add[0]["cx"]), str(add[0]["cy"])); time.sleep(0.8)
+tap("Add E2E_Seminar · Open the PDF")
 snack("Added “E2E_Seminar · Open the PDF”.")
 expect("1 new block")
 shot("m4_05_added")

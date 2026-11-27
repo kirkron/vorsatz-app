@@ -64,7 +64,7 @@ import de.kronhardt.vorsatz.today.TodayViewModel
 import de.kronhardt.vorsatz.ui.theme.VorsatzTheme
 
 /** "Plan now" from the block overlay (FR-LCK-2): start a session, then offer to continue to [returnPkg] (FR-PLN-12). */
-data class PlanRequest(val returnPkg: String?, val tomorrow: Boolean = false, val at: Long = System.nanoTime())
+data class PlanRequest(val returnPkg: String?, val tomorrow: Boolean = false, val breakdownBlock: Long? = null, val at: Long = System.nanoTime())
 
 class MainActivity : ComponentActivity() {
     private val planRequest = mutableStateOf<PlanRequest?>(null)
@@ -88,6 +88,12 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun readPlanRequest(i: Intent?) {
+        // a planning block's check-in "Done" (FR-TSK-3): answer it, then open the breakdown
+        i?.getLongExtra(EXTRA_BREAKDOWN_BLOCK, -1)?.takeIf { it > 0 }?.let { b ->
+            planRequest.value = PlanRequest(null, breakdownBlock = b)
+            i.removeExtra(EXTRA_BREAKDOWN_BLOCK)
+            return
+        }
         if (i?.getBooleanExtra(EXTRA_PLAN, false) == true) {
             planRequest.value = PlanRequest(i.getStringExtra(EXTRA_RETURN_PKG), tomorrow = i.getBooleanExtra(EXTRA_TOMORROW, false))
             i.removeExtra(EXTRA_PLAN)       // not again after a configuration change
@@ -99,11 +105,13 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_RETURN_PKG = "de.kronhardt.vorsatz.RETURN_PKG"
         /** From the evening reminder (FR-PLN-13): plan tomorrow. */
         const val EXTRA_TOMORROW = "de.kronhardt.vorsatz.TOMORROW"
+        /** From a check-in notification: "Done" on a planning block (FR-TSK-3). */
+        const val EXTRA_BREAKDOWN_BLOCK = "de.kronhardt.vorsatz.BREAKDOWN_BLOCK"
     }
 }
 
 private enum class Tab { TODAY, TASKS, SETTINGS }
-private enum class Overlay { NONE, CALENDARS, EDITOR, SESSION, BLOCKED_APPS, ADD_APPS, LOCK_SETUP }
+private enum class Overlay { NONE, CALENDARS, EDITOR, SESSION, BLOCKED_APPS, ADD_APPS, LOCK_SETUP, BREAKDOWN }
 
 @Composable
 private fun App(
@@ -114,6 +122,7 @@ private fun App(
     editorVm: TaskEditorViewModel = viewModel(),
     sessionVm: SessionViewModel = viewModel(),
     lockVm: LockViewModel = viewModel(),
+    breakdownVm: de.kronhardt.vorsatz.tasks.BreakdownViewModel = viewModel(),
 ) {
     var tab by rememberSaveable { mutableStateOf(Tab.TODAY) }
     var overlay by rememberSaveable { mutableStateOf(Overlay.NONE) }
@@ -126,10 +135,19 @@ private fun App(
     var returnPkg by rememberSaveable { mutableStateOf<String?>(null) }
     var setupStart by rememberSaveable { mutableStateOf(LockSetupStep.WHY) }
     val context = LocalContext.current
+    /** Where the breakdown returns to (the session's Yesterday card, or the main tabs). */
+    var breakdownFromSession by rememberSaveable { mutableStateOf(false) }
+    fun openBreakdown(taskId: Long, fromSession: Boolean) { breakdownVm.open(taskId); breakdownFromSession = fromSession; overlay = Overlay.BREAKDOWN }
     LaunchedEffect(planRequest) {
         val r = planRequest ?: return@LaunchedEffect
-        returnPkg = r.returnPkg
         consumePlanRequest()
+        r.breakdownBlock?.let { b ->
+            val app = context.applicationContext as VorsatzApp
+            app.checkIns.answer(b, de.kronhardt.vorsatz.data.BlockOutcome.DONE)
+            app.database.planning().block(b)?.let { openBreakdown(it.taskId, fromSession = false) }
+            return@LaunchedEffect
+        }
+        returnPkg = r.returnPkg
         if (r.tomorrow) androidx.core.app.NotificationManagerCompat.from(context).cancel(2001)   // the evening reminder
         startSession(r.tomorrow)
     }
@@ -140,8 +158,34 @@ private fun App(
         onPauseOrDispose { }
     }
     TaskSnackbars(tasksVm, snackbar)
+    // Today: completion snackbars with Undo, and breakdown requests (M7)
+    val todaySnackbar = remember { SnackbarHostState() }
+    LaunchedEffect(todayVm) {
+        todayVm.events.collect { e ->
+            when (e) {
+                is TodayViewModel.Event.Breakdown -> openBreakdown(e.taskId, fromSession = false)
+                is TodayViewModel.Event.Snack -> {
+                    todaySnackbar.currentSnackbarData?.dismiss()
+                    val r = todaySnackbar.showSnackbar(e.text, actionLabel = e.undo?.let { context.getString(R.string.undo) }, withDismissAction = true,
+                        duration = if (e.undo != null) SnackbarDuration.Long else SnackbarDuration.Short)
+                    if (r == SnackbarResult.ActionPerformed) e.undo?.invoke()
+                }
+            }
+        }
+    }
 
     when (overlay) {
+        Overlay.BREAKDOWN -> {
+            de.kronhardt.vorsatz.tasks.BreakdownScreen(
+                breakdownVm,
+                onClose = { overlay = if (breakdownFromSession) Overlay.SESSION else Overlay.NONE },
+                onSaved = { n ->
+                    overlay = if (breakdownFromSession) Overlay.SESSION else Overlay.NONE
+                    todayVm.refresh(); tasksVm.refreshDay()
+                },
+            )
+            return
+        }
         Overlay.CALENDARS -> {
             BackHandler { overlay = Overlay.NONE }
             val state by todayVm.state.collectAsStateWithLifecycle()
@@ -172,6 +216,7 @@ private fun App(
                 },
                 onClose = { overlay = Overlay.NONE; returnPkg = null; todayVm.refresh() },
                 onNewTask = { prefill -> editorSession++; editorFromSession = true; editorVm.open("prep-$editorSession", prefill = prefill); overlay = Overlay.EDITOR },
+                onBreakdown = { taskId -> openBreakdown(taskId, fromSession = true) },
             )
             return
         }
@@ -195,16 +240,26 @@ private fun App(
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f)) {
             when (tab) {
-                Tab.TODAY -> TodayTab(todayVm, onShowCalendars = { overlay = Overlay.CALENDARS }, onPlan = { startSession() },
+                Tab.TODAY -> TodayTab(todayVm, todaySnackbar, de.kronhardt.vorsatz.today.TodayActions(
+                    onPlan = { startSession() },
                     onPlanTomorrow = { startSession(tomorrow = true) },
-                    onTurnOnBlocker = { setupStart = LockSetupStep.ACCESSIBILITY; overlay = Overlay.LOCK_SETUP })
+                    onTurnOnBlocker = { setupStart = LockSetupStep.ACCESSIBILITY; overlay = Overlay.LOCK_SETUP },
+                    onOpenTask = { id -> editorSession++; editorFromSession = false; editorVm.open("edit-$editorSession", editId = id); overlay = Overlay.EDITOR },
+                    onOpenEvent = { id ->
+                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, android.content.ContentUris.withAppendedId(android.provider.CalendarContract.Events.CONTENT_URI, id))) }
+                    },
+                    onCheck = todayVm::check,
+                    onCalibrationAccept = todayVm::acceptCalibration,
+                    onCalibrationDecline = todayVm::declineCalibration,
+                ))
                 Tab.SETTINGS -> SettingsScreen(lockVm, onBlockedApps = { overlay = Overlay.BLOCKED_APPS },
                     onSetup = { step -> setupStart = step; overlay = Overlay.LOCK_SETUP },
                     onReset = {
                         // D-60: start fresh (all in-memory state goes with the process)
                         context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
                         Runtime.getRuntime().exit(0)
-                    })
+                    },
+                    onShowCalendars = { overlay = Overlay.CALENDARS })
                 Tab.TASKS -> {
                     val groups by tasksVm.groups.collectAsStateWithLifecycle()
                     TasksScreen(
@@ -236,7 +291,7 @@ private fun App(
 
 /** Today tab: asks for READ_CALENDAR first (one onboarding step, FR-SET-1), then the agenda (M1). */
 @Composable
-private fun TodayTab(vm: TodayViewModel, onShowCalendars: () -> Unit, onPlan: () -> Unit, onPlanTomorrow: () -> Unit, onTurnOnBlocker: () -> Unit) {
+private fun TodayTab(vm: TodayViewModel, snackbar: SnackbarHostState, actions: de.kronhardt.vorsatz.today.TodayActions) {
     val context = LocalContext.current
     fun granted() = ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED
     var hasCalendar by rememberSaveable { mutableStateOf(granted()) }
@@ -254,7 +309,7 @@ private fun TodayTab(vm: TodayViewModel, onShowCalendars: () -> Unit, onPlan: ()
         return
     }
     val state by vm.state.collectAsStateWithLifecycle()
-    TodayScreen(state, onShowCalendars = onShowCalendars, onPlan = onPlan, onPlanTomorrow = onPlanTomorrow, onTurnOnBlocker = onTurnOnBlocker)
+    TodayScreen(state, actions, snackbar)
 }
 
 /** Undo snackbars for task actions (D-30, FR-UI-9), incl. the adaptation notice (FR-TSK-9). */

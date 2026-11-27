@@ -94,7 +94,7 @@ Rules:
 1. **Orange means "planned".** Use it only for things the user has committed to. Never for warnings, errors, promotions or decoration.
 2. **No red failure states** (§5.4 of the spec). `error` is for system problems and destructive actions, never for "you didn't do it". Not-done items stay neutral.
 3. **One filled primary button per screen** (M3). Secondary actions are tonal, outlined or text buttons. "Not today" is a text button, "Add" is filled.
-4. **Gradient and brand surfaces stay outside the working UI.** In the app they appear only on the onboarding welcome screen and the end-of-session screen, as a small mark. Planning, tasks and settings use plain M3 surfaces.
+4. **Gradient and brand surfaces stay outside the working UI.** In the app they appear on the onboarding welcome screen, the end-of-session screen (the animated mark, D-63), About, and one place in the working UI: the **plan status card at the top of Today** (D-64), a Violet → Dusk gradient with a large leap watermark at 12 % white and white content. Planning, tasks and settings otherwise use plain M3 surfaces.
 5. **Contrast:** text ≥ 4.5:1 and non-text UI ≥ 3:1 (`FR-UI-5`). The generated M3 roles meet this when used as pairs (`onX` on `X`). Don't mix roles from different pairs.
 
 ### 3.3 Typography (for completeness)

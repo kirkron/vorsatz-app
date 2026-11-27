@@ -27,7 +27,7 @@ Built milestone by milestone (full list in [CONCEPT.md §9](CONCEPT.md#9-milesto
 | M4 | Planning session: day calendar with suggestions, writing blocks to the calendar, look-ahead screen | ✅ implemented, phone check pending |
 | M5 | Lock: pausing distracting apps until the day is planned | ✅ implemented, phone check pending |
 | M6 | Trigger: lock at the real alarm; evening pre-planning | ✅ implemented, 7-day field test pending |
-| M7 | Check-ins after blocks, "Yesterday" review, estimate calibration | planned |
+| M7 | Check-ins after blocks, "Yesterday" review, estimate calibration | ✅ implemented, phone check pending |
 | M8 | Look-up browser for research while locked | planned |
 | M9 | Two-week self-test and revision | planned |
 
@@ -59,7 +59,7 @@ export JAVA_HOME="C:/Program Files/Android/Android Studio/jbr"
 
 ## Brand
 
-The mark (top of this page) shows a leap (*Satz*) from today across an empty day onto a planned one, in amber, the app's color for "planned". It always stands alone: there's no wordmark (D-46).
+The mark (top of this page) shows a leap (*Satz*) from today across an empty day onto a planned one, in amber, the app's color for "planned". It always stands alone: there's no wordmark (D-46). In the app it animates: open [brand/leap-animation.html](brand/leap-animation.html) for a preview.
 
 | | Name | Hex | Used for |
 |---|---|---|---|

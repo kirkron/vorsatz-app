@@ -25,7 +25,10 @@ cd tools/e2e && python m2_flow.py               # SERIAL=<device> to target anot
 - `m6_flow.py`: the trigger. Seeds a fallback time two minutes ahead and checks the lock engages on time (and sends
   Chrome home, D-59), a catch-up after a missed trigger (blocker switched off so the app really stays stopped),
   evening pre-planning via the reminder's intent, and the morning re-check. Takes about 5 minutes (it waits for real time).
+- `m7_flow.py`: check-ins. Seeds a task with a block ending ~70 s from now and yesterday's "Plan: …" block
+  (preset m7), waits for the silent check-in, answers "Done" from the notification (M7 exit criterion), checks the
+  Today check button (take back, re-complete) and the Yesterday card → breakdown → subtask.
 - All run `pm clear` first, so **never run them against the user's phone with real data** (they refuse unless
   `E2E_ALLOW_DEVICE=1`).
 - Run them from `tools/e2e` with plain `python` (not `python -I`), so `ui.py` is importable.
-- Animations are switched off by `m4_flow.py`, `m5_flow.py` and `m6_flow.py`; for `m2_flow.py` do it yourself (`settings put global *_animation_scale 0`).
+- Animations are switched off by `m4_flow.py` … `m7_flow.py`; for `m2_flow.py` do it yourself (`settings put global *_animation_scale 0`).

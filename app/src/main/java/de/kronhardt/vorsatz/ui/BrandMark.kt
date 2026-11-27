@@ -6,7 +6,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.animation.graphics.res.animatedVectorResource
+import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
+import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,6 +43,31 @@ fun BrandMark(size: Int, modifier: Modifier = Modifier) {
         // constraints and squeeze the whole 108 dp canvas into the tile.
         Image(
             painter = painterResource(R.drawable.ic_launcher_foreground),
+            contentDescription = stringResource(R.string.logo_description),
+            modifier = Modifier.requiredSize((size * 1.5f).dp),
+        )
+    }
+}
+
+/**
+ * The mark with its animation (D-63): today pops, the leap sweeps along its arc, the planned day pops when it lands.
+ * Plays once when shown; respects the system "remove animations" setting by showing the end state (FR-UI-6).
+ */
+@OptIn(androidx.compose.animation.graphics.ExperimentalAnimationGraphicsApi::class)
+@Composable
+fun AnimatedBrandMark(size: Int, modifier: Modifier = Modifier) {
+    val image = AnimatedImageVector.animatedVectorResource(R.drawable.anim_leap)
+    var atEnd by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { atEnd = true }
+    Box(
+        modifier = modifier
+            .size(size.dp)
+            .clip(CircleShape)
+            .background(Brush.verticalGradient(listOf(Color(0xFFC49AFF), Color(0xFF4F3F68)))),
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(
+            painter = rememberAnimatedVectorPainter(image, atEnd),
             contentDescription = stringResource(R.string.logo_description),
             modifier = Modifier.requiredSize((size * 1.5f).dp),
         )

@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import de.kronhardt.vorsatz.VorsatzApp
+import de.kronhardt.vorsatz.R
 import de.kronhardt.vorsatz.data.PlanningSessionEntity
 import java.time.LocalDate
 import java.time.ZoneId
@@ -40,6 +41,10 @@ data class TodayState(
     /** Evening (from 17:00, FR-PLN-10): offer to plan tomorrow. */
     val eveningOffer: Boolean = false,
     val tomorrowPlanned: Boolean = false,
+    /** Vorsatz's blocks of today by calendar event id: tappable to the task, completable here. */
+    val blocks: Map<Long, de.kronhardt.vorsatz.data.PlannedBlockEntity> = emptyMap(),
+    /** FR-MON-3: a calibration factor to offer, if any. */
+    val calibration: de.kronhardt.vorsatz.monitor.Calibration.Offer? = null,
 ) {
     private val byId by lazy { calendars.associateBy { it.id } }
     fun calendarOf(e: EventInstance): DeviceCalendar? = byId[e.calendarId]
@@ -52,6 +57,39 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
     private val _state = MutableStateFlow(TodayState())
     val state: StateFlow<TodayState> = _state.asStateFlow()
     private var watching: Job? = null
+
+    /** Snackbars (with Undo) and breakdown requests from the Today tab. */
+    sealed interface Event {
+        data class Snack(val text: String, val undo: (() -> Unit)?) : Event
+        data class Breakdown(val taskId: Long) : Event
+    }
+    private val _events = kotlinx.coroutines.flow.MutableSharedFlow<Event>(extraBufferCapacity = 4)
+    val events: kotlinx.coroutines.flow.SharedFlow<Event> = _events
+
+    /**
+     * The check button on a planned block: the same as answering its check-in "Done" (FR-MON-2), or taking that back.
+     * A planning block's Done opens the breakdown (FR-TSK-3).
+     */
+    fun check(block: de.kronhardt.vorsatz.data.PlannedBlockEntity) = viewModelScope.launch {
+        val app = getApplication<VorsatzApp>()
+        val before = block.outcome
+        val after = if (before == de.kronhardt.vorsatz.data.BlockOutcome.DONE) de.kronhardt.vorsatz.data.BlockOutcome.NONE else de.kronhardt.vorsatz.data.BlockOutcome.DONE
+        val effects = app.checkIns.answer(block.id, after)
+        reload()
+        if (de.kronhardt.vorsatz.monitor.TaskEffect.BREAKDOWN in effects) _events.emit(Event.Breakdown(block.taskId))
+        else if (after == de.kronhardt.vorsatz.data.BlockOutcome.DONE) _events.emit(Event.Snack(app.getString(R.string.snack_checked, block.title)) {
+            viewModelScope.launch { app.checkIns.answer(block.id, before); reload() }
+        })
+    }
+
+    fun acceptCalibration(o: de.kronhardt.vorsatz.monitor.Calibration.Offer) = viewModelScope.launch {
+        val app = getApplication<VorsatzApp>()
+        app.calibration.accept(o)
+        _events.emit(Event.Snack(app.getString(R.string.calib_snack, de.kronhardt.vorsatz.monitor.CheckInRules.example(o.ratio).second), null))
+        reload()
+    }
+
+    fun declineCalibration(o: de.kronhardt.vorsatz.monitor.Calibration.Offer) = viewModelScope.launch { getApplication<VorsatzApp>().calibration.decline(o); reload() }
 
     /** Start watching once READ_CALENDAR is granted; reloads on every provider change. */
     fun start() {
@@ -66,7 +104,7 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
         if (watching != null) viewModelScope.launch { reload() }
     }
 
-    private suspend fun reload() {
+    suspend fun reload() {
         val zone = ZoneId.systemDefault()
         val day = LocalDate.now(zone)
         runCatching {
@@ -83,6 +121,8 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
                 nextLock = (getApplication<VorsatzApp>()).trigger.scheduled,
                 eveningOffer = !java.time.LocalTime.now(zone).isBefore(EVENING_FROM),
                 tomorrowPlanned = (getApplication<VorsatzApp>()).trigger.isPreplanned(day.plusDays(1)),
+                blocks = planning.blocksOn(day).associateBy { it.eventId },
+                calibration = (getApplication<VorsatzApp>()).calibration.offer(),
                 serviceOffSince = _state.value.serviceOffSince ?: (getApplication<VorsatzApp>()).lock.takeServiceOffNotice(),
             )
         }.onFailure { e ->

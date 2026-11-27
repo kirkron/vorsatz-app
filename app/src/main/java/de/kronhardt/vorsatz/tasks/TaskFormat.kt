@@ -68,6 +68,7 @@ object TaskFormat {
             t.nextDueDate?.let { add(c.getString(R.string.meta_next, relative(c, it, today))) }
             if (t.leadDays > 0) add(c.getString(R.string.meta_early, c.resources.getQuantityString(R.plurals.days, t.leadDays, t.leadDays)))
         }
+        if (t.carriedOverCount > 0) add(c.getString(R.string.meta_carried))
     }.joinToString(" · ")
 
     fun adaptationChanges(c: Context, r: Adaptation.Result): String = joinAnd(c, r.changes.map {
