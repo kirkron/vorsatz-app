@@ -157,4 +157,12 @@
 
     <string name="tile_label">Neue Aufgabe</string>
     <string name="share_label">Als Aufgabe hinzufügen</string>
+
+    <!-- attachments (D-52) -->
+    <string name="attachment_open">Bild öffnen</string>
+    <string name="attachment_remove">Bild entfernen</string>
+    <plurals name="images_count">
+        <item quantity="one">%d Bild</item>
+        <item quantity="other">%d Bilder</item>
+    </plurals>
 </resources>

@@ -1,6 +1,6 @@
 package de.kronhardt.vorsatz.tasks
 
-import de.kronhardt.vorsatz.capture.CaptureActivity
+import de.kronhardt.vorsatz.capture.SharePrefill
 import de.kronhardt.vorsatz.data.RecurrenceKind
 import de.kronhardt.vorsatz.data.TaskEntity
 import org.junit.Assert.assertEquals
@@ -44,22 +44,48 @@ class TaskListAndCaptureTest {
         assertEquals(r.reasons, back.reasons)
     }
 
+    // --- sharing (FR-TSK-4, D-52) ---
+    private fun share(subject: String?, text: String?) = SharePrefill.of(subject, text)
+
     @Test fun shortSharedTextBecomesTitle() {
-        val d = CaptureActivity.prefill(null, "  Look into bike repair shops ")
-        assertEquals("Look into bike repair shops", d.title); assertEquals("", d.notes)
+        val r = share(null, "  Look into bike repair shops ")
+        assertEquals("Look into bike repair shops", r.title); assertEquals("", r.notes)
+    }
+
+    @Test fun shareSheetTitleInSubjectDoesNotWin() {
+        // the bug reported on the nubia: subject "Teilen über", the real content is in the text
+        val r = share("Teilen über", "Zahnarzttermin verschieben")
+        assertEquals("Zahnarzttermin verschieben", r.title)
+        assertEquals("Teilen über", r.notes)
     }
 
     @Test fun longOrMultilineTextGoesToNotes() {
         val text = "Recipe for lentil soup\n200 g lentils\n1 onion"
-        val d = CaptureActivity.prefill(null, text)
-        assertEquals("Recipe for lentil soup", d.title); assertEquals(text, d.notes)
+        val r = share(null, text)
+        assertEquals("Recipe for lentil soup", r.title); assertEquals(text, r.notes)
     }
 
-    @Test fun subjectWinsAsTitleAndTextGoesToNotes() {
-        val d = CaptureActivity.prefill("Article: Sleep and ADHD", "https://example.org/a")
-        assertEquals("Article: Sleep and ADHD", d.title); assertEquals("https://example.org/a", d.notes)
+    @Test fun linkWithHeadlineSubjectUsesSubject() {
+        val r = share("Sleep and ADHD – a review", "https://example.org/a")
+        assertEquals("Sleep and ADHD – a review", r.title); assertEquals("https://example.org/a", r.notes)
     }
 
-    @Test fun titleIsCappedAt80() =
-        assertTrue(CaptureActivity.prefill(null, "x".repeat(200)).title.length == 80)
+    @Test fun bareLinkGetsReadableTitleAndKeepsLink() {
+        val r = share(null, "https://www.example.org/articles/sleep?utm=x")
+        assertEquals("example.org/articles/sleep", r.title)
+        assertEquals("https://www.example.org/articles/sleep?utm=x", r.notes)
+    }
+
+    @Test fun textWithLinkKeepsLinkInNotes() {
+        val r = share(null, "Read this before Friday https://example.org/x")
+        assertEquals("Read this before Friday", r.title)
+        assertEquals("Read this before Friday https://example.org/x", r.notes)
+    }
+
+    @Test fun imageOnlyShareHasEmptyTitle() {
+        val r = share(null, null)
+        assertEquals("", r.title); assertEquals("", r.notes)
+    }
+
+    @Test fun titleIsCappedAt80() = assertTrue(share(null, "x".repeat(200)).title.length == 80)
 }

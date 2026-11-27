@@ -1,6 +1,8 @@
 package de.kronhardt.vorsatz.capture
 
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -30,7 +32,7 @@ class CaptureActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        vm.open(key = "capture-${intent.hashCode()}", prefill = prefillFrom(intent))
+        startCapture(intent, savedInstanceState == null)
         setContent {
             VorsatzTheme {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
@@ -50,25 +52,39 @@ class CaptureActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        startCapture(intent, firstTime = true)
+    }
+
+    /** Prefill text and copy shared images (D-52). Images are copied once, not again after rotation. */
+    private fun startCapture(intent: Intent, firstTime: Boolean) {
         vm.open(key = "capture-${intent.hashCode()}", prefill = prefillFrom(intent))
+        if (firstTime) {
+            val images = sharedImages(intent)
+            if (images.isNotEmpty()) vm.attachShared(images, intent.type)
+        }
     }
 
     companion object {
-        private const val TITLE_MAX = 80
-
-        /** Shared text: short single line -> title; longer text -> first line as title, full text in notes. */
-        fun prefillFrom(intent: Intent?): TaskDraft =
-            if (intent?.action != Intent.ACTION_SEND) TaskDraft()
-            else prefill(intent.getStringExtra(Intent.EXTRA_SUBJECT), intent.getStringExtra(Intent.EXTRA_TEXT))
-
-        /** Pure part of [prefillFrom], unit-tested. */
-        fun prefill(subjectExtra: String?, textExtra: String?): TaskDraft {
-            val subject = subjectExtra?.trim().orEmpty()
-            val text = textExtra?.trim().orEmpty()
-            val firstLine = text.lineSequence().firstOrNull { it.isNotBlank() }?.trim().orEmpty()
-            val title = (subject.ifBlank { firstLine }).take(TITLE_MAX)
-            val notes = if (text.length > TITLE_MAX || text.contains('\n') || (subject.isNotBlank() && text.isNotBlank())) text else ""
-            return TaskDraft(title = title, notes = notes)
+        /** Shared text -> title/notes per [SharePrefill] (D-52). */
+        fun prefillFrom(intent: Intent?): TaskDraft {
+            if (intent?.action != Intent.ACTION_SEND && intent?.action != Intent.ACTION_SEND_MULTIPLE) return TaskDraft()
+            val r = SharePrefill.of(intent.getStringExtra(Intent.EXTRA_SUBJECT), intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString())
+            return TaskDraft(title = r.title, notes = r.notes)
         }
+
+        @Suppress("DEPRECATION")
+        fun sharedImages(intent: Intent): List<Uri> {
+            val type = intent.type.orEmpty()
+            if (!type.startsWith("image/") && type != "*/*") return emptyList()
+            return when (intent.action) {
+                Intent.ACTION_SEND -> listOfNotNull(
+                    if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java) else intent.getParcelableExtra(Intent.EXTRA_STREAM),
+                )
+                Intent.ACTION_SEND_MULTIPLE ->
+                    (if (Build.VERSION.SDK_INT >= 33) intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java) else intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM)).orEmpty()
+                else -> emptyList()
+            }
+        }
+
     }
 }

@@ -21,7 +21,11 @@ data class TaskDraft(
     val firstStep: String = "",
     val notes: String = "",
     val prepForEventId: Long? = null,
+    /** Images attached to the task (D-52), as files in the app's attachment store. */
+    val attachments: List<DraftAttachment> = emptyList(),
 )
+
+data class DraftAttachment(val fileName: String, val mimeType: String)
 
 data class TunnelState(
     val draft: TaskDraft = TaskDraft(),

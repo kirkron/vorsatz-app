@@ -73,4 +73,24 @@ background = (
     '    </path>')
 (OUT / "ic_launcher_background.xml").write_text(
     HEAD + VEC.format(extra='\n    xmlns:aapt="http://schemas.android.com/aapt"', body=background), encoding="utf-8")
-print("wrote", ", ".join(p.name for p in sorted(OUT.glob("ic_launcher_*.xml"))))
+
+# --- Quick Settings tile "New task" (FR-TSK-4): the mono mark plus a "+" in its free top-right corner.
+# Tile icons are single-color and tinted by the system, so everything is white with alpha only.
+sw = float(outlined[0]["stroke-width"])
+left = min(float(r["x"]) for r in outlined) - sw / 2
+right = max(float(filled[0]["x"]) + float(filled[0]["width"]), max(float(c["cx"]) + float(c["r"]) for c in caps))
+top = min(float(v) for v in re.findall(r"[\d.]+ ([\d.]+)", ribbon))
+bottom = max(max(float(r["y"]) + float(r["height"]) + sw / 2 for r in outlined), float(filled[0]["y"]) + float(filled[0]["height"]))
+scale = 18.0 / (right - left)                     # mark spans x 0.75..18.75 of the 24 dp tile icon
+tx, ty = 0.75 - left * scale, 23.25 - bottom * scale  # bottom-aligned with 0.75 dp margins; top-right corner for the "+"
+plus = "M19.25,0.5 H21.25 V2.75 H23.5 V4.75 H21.25 V7 H19.25 V4.75 H17 V2.75 H19.25 Z"
+tile = (HEAD + '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
+        '    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">\n'
+        f'    <group android:scaleX="{scale:.4f}" android:scaleY="{scale:.4f}" android:translateX="{tx:.3f}" android:translateY="{ty:.3f}">\n'
+        + mark(WHITE, WHITE, WHITE).replace("    <path", "        <path") +
+        '\n    </group>\n'
+        f'    <path android:pathData="{plus}" android:fillColor="{WHITE}"/>\n'
+        '</vector>\n')
+(OUT / "ic_tile_new_task.xml").write_text(tile, encoding="utf-8")
+print("wrote", ", ".join(p.name for p in sorted(OUT.glob("ic_launcher_*.xml"))), "+ ic_tile_new_task.xml",
+      f"(mark x {left:.1f}..{right:.1f}, y {top:.1f}..{bottom:.1f}, scale {scale:.3f})")

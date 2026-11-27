@@ -163,4 +163,12 @@
     <!-- capture entry points (FR-TSK-4) -->
     <string name="tile_label">New task</string>
     <string name="share_label">Add as task</string>
+
+    <!-- attachments (D-52) -->
+    <string name="attachment_open">Open image</string>
+    <string name="attachment_remove">Remove image</string>
+    <plurals name="images_count">
+        <item quantity="one">%d image</item>
+        <item quantity="other">%d images</item>
+    </plurals>
 </resources>

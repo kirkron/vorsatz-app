@@ -58,6 +58,20 @@ data class OccurrenceEntity(
     val actualMin: Int? = null,
 )
 
+/** An image attached to a task, e.g. from a share (D-52). The file lives in filesDir/attachments/[fileName]. */
+@Entity(
+    tableName = "attachments",
+    foreignKeys = [ForeignKey(entity = TaskEntity::class, parentColumns = ["id"], childColumns = ["taskId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("taskId")],
+)
+data class AttachmentEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val taskId: Long,
+    val fileName: String,
+    val mimeType: String,
+    val createdAt: Instant,
+)
+
 class Converters {
     @TypeConverter fun dateToLong(d: LocalDate?): Long? = d?.toEpochDay()
     @TypeConverter fun longToDate(v: Long?): LocalDate? = v?.let(LocalDate::ofEpochDay)

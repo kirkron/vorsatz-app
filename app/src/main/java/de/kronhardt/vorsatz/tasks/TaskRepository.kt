@@ -1,6 +1,7 @@
 package de.kronhardt.vorsatz.tasks
 
 import androidx.room.withTransaction
+import de.kronhardt.vorsatz.data.AttachmentEntity
 import de.kronhardt.vorsatz.data.OccurrenceEntity
 import de.kronhardt.vorsatz.data.RecurrenceKind
 import de.kronhardt.vorsatz.data.TaskEntity
@@ -18,6 +19,7 @@ data class UndoSnapshot(
     val deletedTaskIds: List<Long> = emptyList(),
     val insertedOccurrenceIds: List<Long> = emptyList(),
     val occurrencesBefore: List<OccurrenceEntity> = emptyList(),
+    val attachmentsBefore: List<AttachmentEntity> = emptyList(),
     val createdTaskId: Long? = null,
 )
 
@@ -32,6 +34,7 @@ class TaskRepository(private val db: VorsatzDatabase, private val clock: Clock =
 
     fun observeOpen(): Flow<List<TaskEntity>> = dao.observeOpen()
     suspend fun get(id: Long): TaskEntity? = dao.get(id)
+    suspend fun attachments(id: Long): List<AttachmentEntity> = dao.attachments(id)
 
     /** Create or update from the tunnel (FR-TSK-7). A manual estimate/interval change resets the adaptation baseline (FR-TSK-9). */
     suspend fun save(d: TaskDraft, editId: Long?): Long = db.withTransaction {
@@ -39,7 +42,7 @@ class TaskRepository(private val db: VorsatzDatabase, private val clock: Clock =
         val rec = d.toRecurrence()
         val estimate = if (d.needsPlanning == true) null else d.estimateMin
         val interval = (rec as? Recurrence.AfterCompletion)?.days
-        if (editId == null) {
+        val id = if (editId == null) {
             dao.insert(
                 TaskEntity(
                     title = d.title.trim(), notes = d.notes.trim(), estimateMin = estimate,
@@ -71,6 +74,13 @@ class TaskRepository(private val db: VorsatzDatabase, private val clock: Clock =
             )
             editId
         }
+        // attachments (D-52): keep the draft's list in sync; removed files are cleaned up as orphans later
+        dao.deleteAttachmentsExcept(id, d.attachments.map { it.fileName })
+        val existing = dao.attachments(id).map { it.fileName }.toSet()
+        dao.upsertAttachments(d.attachments.filter { it.fileName !in existing }.map {
+            AttachmentEntity(taskId = id, fileName = it.fileName, mimeType = it.mimeType, createdAt = Instant.now(clock))
+        })
+        id
     }
 
     /** Complete a task (FR-TSK-8). Recurring: record the occurrence, roll the due date, adapt (FR-TSK-9). */
@@ -113,14 +123,16 @@ class TaskRepository(private val db: VorsatzDatabase, private val clock: Clock =
         val t = requireNotNull(dao.get(id))
         val all = listOf(t) + dao.children(id)
         val occ = dao.occurrencesOf(all.map { it.id })
-        dao.delete(all)                                    // occurrences cascade
-        UndoSnapshot(tasksBefore = all, deletedTaskIds = all.map { it.id }, occurrencesBefore = occ)
+        val att = dao.attachmentsOf(all.map { it.id })
+        dao.delete(all)                                    // occurrences and attachment rows cascade
+        UndoSnapshot(tasksBefore = all, deletedTaskIds = all.map { it.id }, occurrencesBefore = occ, attachmentsBefore = att)
     }
 
     suspend fun undo(s: UndoSnapshot) = db.withTransaction {
         s.insertedOccurrenceIds.forEach { dao.deleteOccurrence(it) }
         dao.upsertAll(s.tasksBefore)
         if (s.occurrencesBefore.isNotEmpty()) dao.upsertOccurrences(s.occurrencesBefore)
+        if (s.attachmentsBefore.isNotEmpty()) dao.upsertAttachments(s.attachmentsBefore)
     }
 }
 

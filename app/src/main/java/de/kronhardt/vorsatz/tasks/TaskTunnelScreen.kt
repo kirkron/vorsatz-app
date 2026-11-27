@@ -335,7 +335,10 @@ private fun StepContent(step: Step, s: TunnelState, vm: TaskEditorViewModel, tod
             }
         }
         Step.FIRST -> TextStep(R.string.q_first, R.string.q_first_sub, R.string.label_first, d.firstStep) { v -> vm.update { s -> s.copy(draft = s.draft.copy(firstStep = v)) } }
-        Step.NOTES -> TextStep(R.string.q_notes, R.string.q_notes_sub, R.string.label_notes, d.notes, singleLine = false) { v -> vm.update { s -> s.copy(draft = s.draft.copy(notes = v)) } }
+        Step.NOTES -> {
+            TextStep(R.string.q_notes, R.string.q_notes_sub, R.string.label_notes, d.notes, singleLine = false) { v -> vm.update { s -> s.copy(draft = s.draft.copy(notes = v)) } }
+            if (d.attachments.isNotEmpty()) AttachmentStrip(d.attachments, onRemove = { vm.removeAttachment(it) })
+        }
         Step.SUMMARY -> Summary(s, vm, today)
     }
 }
@@ -378,7 +381,8 @@ private fun Summary(s: TunnelState, vm: TaskEditorViewModel, today: LocalDate) {
             } ?: c.getString(R.string.s_none)))
             add(Triple(Step.REPEAT, R.string.s_repeats, TaskFormat.recurrence(c, d.toRecurrence())))
             add(Triple(Step.FIRST, R.string.s_first, d.firstStep.ifBlank { c.getString(R.string.s_none) }))
-            add(Triple(Step.NOTES, R.string.s_notes, d.notes.ifBlank { c.getString(R.string.s_none) }))
+            add(Triple(Step.NOTES, R.string.s_notes, d.notes.ifBlank { c.getString(R.string.s_none) } +
+                if (d.attachments.isEmpty()) "" else " · " + c.resources.getQuantityString(R.plurals.images_count, d.attachments.size, d.attachments.size)))
         }
         rows.forEachIndexed { i, (step, label, value) ->
             if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -396,6 +400,7 @@ private fun Summary(s: TunnelState, vm: TaskEditorViewModel, today: LocalDate) {
             }
         }
     }
+    if (d.attachments.isNotEmpty()) AttachmentStrip(d.attachments, onRemove = null)
     // FR-TSK-9: the last automatic adaptation stays visible on the task
     vm.editing?.lastAdaptation?.let(AdaptationCodec::decode)?.let { (on, r) ->
         Surface(color = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer, shape = MaterialTheme.shapes.medium) {

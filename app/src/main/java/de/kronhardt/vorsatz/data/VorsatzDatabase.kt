@@ -1,6 +1,7 @@
 package de.kronhardt.vorsatz.data
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Delete
@@ -38,9 +39,26 @@ interface TaskDao {
     @Insert suspend fun insertOccurrence(o: OccurrenceEntity): Long
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertOccurrences(o: List<OccurrenceEntity>)
     @Query("DELETE FROM occurrences WHERE id = :id") suspend fun deleteOccurrence(id: Long)
+
+    @Query("SELECT * FROM attachments WHERE taskId = :taskId ORDER BY id")
+    suspend fun attachments(taskId: Long): List<AttachmentEntity>
+
+    @Query("SELECT * FROM attachments WHERE taskId IN (:taskIds)")
+    suspend fun attachmentsOf(taskIds: List<Long>): List<AttachmentEntity>
+
+    @Query("SELECT fileName FROM attachments") suspend fun allAttachmentFiles(): List<String>
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertAttachments(a: List<AttachmentEntity>)
+    @Query("DELETE FROM attachments WHERE taskId = :taskId AND fileName NOT IN (:keep)")
+    suspend fun deleteAttachmentsExcept(taskId: Long, keep: List<String>)
 }
 
-@Database(entities = [TaskEntity::class, OccurrenceEntity::class], version = 1, exportSchema = true)
+// v2 (D-52): attachments table, added by an automatic migration (schemas/ holds v1 and v2)
+@Database(
+    entities = [TaskEntity::class, OccurrenceEntity::class, AttachmentEntity::class],
+    version = 2,
+    exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
+)
 @TypeConverters(Converters::class)
 abstract class VorsatzDatabase : RoomDatabase() {
     abstract fun tasks(): TaskDao
