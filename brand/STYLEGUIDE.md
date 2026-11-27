@@ -101,7 +101,19 @@ Rules:
 
 Atkinson Hyperlegible Next for all UI text, on the M3 type scale (`FR-UI-3`). It is **not** used to set the brand name as a logo (see §1).
 
-## 4. Checklist for new screens or assets
+## 4. Voice and taglines (`D-50`)
+
+| Use | Deutsch | English |
+|---|---|---|
+| **Tagline** (store text, lecture, about screen) | **Plane vorsätzlich.** | **Plan on purpose.** |
+| Welcome and first-run screen headline | Mit Vorsatz in den Tag. | Into the day, on purpose. |
+| End of a planning session | Tag vorsätzlich geplant. | Day planned on purpose. |
+
+- The pun on *vorsätzlich* (deliberately, with a wink at the legal meaning) and *on purpose* (deliberately, and for your own purposes) is the brand's one joke. Use it only in these three places, so it stays fresh.
+- The taglines are **text, not a logo**. They are set in the UI font at normal text styles, never as a lockup with the mark (§1).
+- Tone everywhere else: calm, short, second person, no exclamation marks, no judging (spec §5.4).
+
+## 5. Checklist for new screens or assets
 
 - [ ] Only `MaterialTheme.colorScheme` roles in code, with no hex values.
 - [ ] Orange (tertiary) appears only on planned or committed items.

@@ -920,7 +920,7 @@ R.s_done = () => {
   return `
 <div class="scroll" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;gap:16px">
   ${LOGO(72)}
-  <h2 class="headline-s m0">${evening ? 'Tomorrow is planned' : 'Day planned'}</h2>
+  <h2 class="headline-s m0">${evening ? 'Tomorrow is planned' : 'Day planned on purpose.'}</h2>
   <p class="body-l muted m0">${ss.written ? `${ss.written} block${ss.written > 1 ? 's' : ''} added to your calendar.` : (ss.mode === 'recheck' ? 'Checked, nothing changed.' : 'Confirmed as it was.')}${evening ? ' The morning will be a quick check.' : ''}</p>
 </div>
 <div class="bottombar">${!evening && a && S.intercept !== 'planner' ? `<button class="btn filled wide" data-a="doneReturn">Continue to ${esc(a.name)}</button>` : `<button class="btn filled wide" data-a="doneHome">Close</button>`}</div>`;
@@ -1041,7 +1041,7 @@ function fbTimesUI(){
   return WD.map((w,i) => row(w, i)).join('');
 }
 const OB = [
-  { k:'welcome', r: () => `${LOGO(96)}<h2 class="headline-m m0">A morning routine you set up for yourself</h2><p class="body-l muted m0">When your alarm rings, apps you choose pause until you've planned your day. You decide the rules, and you can always get out.</p><p class="body-s muted m0">Tip: swipe left and right to move between steps.</p>`, next:'Get started' },
+  { k:'welcome', r: () => `${LOGO(96)}<h2 class="headline-m m0">Into the day, on purpose.</h2><p class="title-m m0">A morning routine you set up for yourself.</p><p class="body-l muted m0">When your alarm rings, apps you choose pause until you've planned your day. You decide the rules, and you can always get out.</p><p class="body-s muted m0">Tip: swipe left and right to move between steps.</p>`, next:'Get started' },
   { k:'how', r: () => `<h2 class="headline-m m0">How it works</h2>${[['alarm','Your alarm rings','In your usual clock app.'],['lock_open','You unlock your phone','Vorsatz opens and helps you plan.'],['lock_clock','Distracting apps wait','Calls, messages, maps and AI assistants keep working.'],['event_available','Everything unlocks','Google Calendar reminds you during the day.']].map(([i,t,s]) => `<div style="display:flex;gap:16px;align-items:flex-start">${ic(i)}<div><div class="title-m">${t}</div><div class="body-m muted">${s}</div></div></div>`).join('')}`, next:'Next' },
   { k:'clock', r: () => `<h2 class="headline-m m0">Which app wakes you?</h2><p class="body-m muted m0">Vorsatz locks when its alarm first rings.</p>${[['deskclock','Clock','Alarm set for 07:00 tomorrow'],['nubiaclock','nubia Clock','No alarm set']].map(([v,t,s]) => `<button class="choice ${S.ob.clock === v ? 'sel' : ''}" data-a="obClock" data-v="${v}">${ic(S.ob.clock === v ? 'radio_button_checked' : 'radio_button_unchecked')}<span><span class="body-l" style="display:block">${t}</span><span class="body-s muted">${s}</span></span></button>`).join('')}`, next:'Next' },
   { k:'fbMode', r: () => `<h2 class="headline-m m0">On days without an alarm, when should the lock start?</h2>${[['same','The same time every day'],['wk','Different on weekends'],['each','Different for each day']].map(([v,t]) => `<button class="choice ${S.fallback.mode === v ? 'sel' : ''}" data-a="obFbMode" data-v="${v}">${ic(S.fallback.mode === v ? 'radio_button_checked' : 'radio_button_unchecked')}<span class="body-l">${t}</span></button>`).join('')}`, next:'Next' },

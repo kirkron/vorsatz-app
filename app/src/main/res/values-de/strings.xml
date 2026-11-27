@@ -1,8 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Deutsch. Gleiche Schlüssel wie values/strings.xml (FR-SET-4). -->
 <resources>
-    <string name="m0_title">Plane den Tag, bevor er dich plant.</string>
-    <string name="m0_body">Das ist der erste Build von Vorsatz. Planung, Aufgaben und die Morgensperre kommen in den nächsten Meilensteinen.</string>
-    <string name="m0_version">Build %1$s</string>
+    <string name="tagline">Plane vorsätzlich.</string>
     <string name="logo_description">Vorsatz-Logo: ein Sprung von heute zu einem geplanten Tag</string>
+
+    <string name="welcome_headline">Mit Vorsatz in den Tag.</string>
+    <string name="calendar_permission_title">Deine Kalender lesen</string>
+    <string name="calendar_permission_body">Vorsatz zeigt alle Kalender auf diesem Handy, auch Arbeitskonten wie Exchange, um deine freie Zeit zu finden. Nichts verlässt dein Handy.</string>
+    <string name="calendar_permission_allow">Kalenderzugriff erlauben</string>
+    <string name="calendar_permission_denied">Ohne Kalenderzugriff kann Vorsatz deinen Tag nicht sehen. Du kannst ihn in den App-Einstellungen erlauben.</string>
+    <string name="open_app_settings">App-Einstellungen öffnen</string>
+
+    <string name="today_title">Heute</string>
+    <string name="today_empty">Heute steht nichts in deinen Kalendern.</string>
+    <string name="today_loading">Kalender werden gelesen …</string>
+    <string name="today_error">Kalender konnten nicht gelesen werden: %1$s</string>
+    <string name="all_day">Ganztägig</string>
+    <string name="no_title">(Ohne Titel)</string>
+    <string name="event_time_range">%1$s – %2$s</string>
+    <string name="shows_as_free">blockiert keine Zeit</string>
+    <string name="declined">abgelehnt</string>
+    <string name="show_calendars">Kalender</string>
+    <string name="back">Zurück</string>
+
+    <string name="calendars_title">Kalender</string>
+    <string name="calendars_intro">Alle Kalender auf diesem Handy. Sichtbare zählen für deinen Tag.</string>
+    <string name="account_google">Google</string>
+    <string name="account_exchange">Exchange</string>
+    <string name="account_local">Auf diesem Handy</string>
+    <string name="account_other">Andere</string>
+    <string name="calendar_primary">Hauptkalender</string>
+    <string name="calendar_hidden">im Kalender ausgeblendet</string>
+    <string name="calendar_read_only">nur lesen</string>
+    <plurals name="calendars_count">
+        <item quantity="one">%d Kalender</item>
+        <item quantity="other">%d Kalender</item>
+    </plurals>
 </resources>

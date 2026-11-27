@@ -1,33 +1,36 @@
 package de.kronhardt.vorsatz
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import de.kronhardt.vorsatz.onboarding.CalendarPermissionScreen
+import de.kronhardt.vorsatz.today.CalendarsScreen
+import de.kronhardt.vorsatz.today.TodayScreen
+import de.kronhardt.vorsatz.today.TodayViewModel
 import de.kronhardt.vorsatz.ui.theme.VorsatzTheme
 
 class MainActivity : ComponentActivity() {
@@ -36,63 +39,49 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             VorsatzTheme {
-                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
-                    M0Screen()
-                }
+                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) { App() }
             }
         }
     }
 }
 
-/** M0 placeholder (milestone M0): proves theme, font, strings and the brand mark. Replaced in M1+. */
-@Composable
-fun M0Screen() {
-    Column(
-        modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        BrandMark(size = 120)
-        Text(stringResource(R.string.m0_title), style = MaterialTheme.typography.headlineSmall)
-        Text(
-            stringResource(R.string.m0_body),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            stringResource(R.string.m0_version, BuildConfig.VERSION_NAME),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
+private enum class Screen { TODAY, CALENDARS }
 
-/**
- * The launcher icon as an in-app mark (brand/STYLEGUIDE.md: brand surfaces only on onboarding/end screens).
- * Brand gradient colors are fixed brand values, not theme roles, by design of the style guide.
- */
 @Composable
-fun BrandMark(size: Int) {
-    Box(
-        modifier = Modifier
-            .size(size.dp)
-            .clip(CircleShape)
-            .background(Brush.verticalGradient(listOf(Color(0xFFC49AFF), Color(0xFF4F3F68)))),
-        contentAlignment = Alignment.Center,
-    ) {
-        // The foreground layer is a 108 dp canvas whose middle 72 dp is the visible icon (FR-UI-10),
-        // so it is drawn at 1.5x the tile and clipped. requiredSize() is needed: size() would be capped
-        // by the parent's constraints and squeeze the whole 108 dp canvas into the tile.
-        Image(
-            painter = painterResource(R.drawable.ic_launcher_foreground),
-            contentDescription = stringResource(R.string.logo_description),
-            modifier = Modifier.requiredSize((size * 1.5f).dp),
-        )
+private fun App(vm: TodayViewModel = viewModel()) {
+    val context = LocalContext.current
+    fun granted() = ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED
+    var hasCalendar by rememberSaveable { mutableStateOf(granted()) }
+    var denied by rememberSaveable { mutableStateOf(false) }
+    var screen by rememberSaveable { mutableStateOf(Screen.TODAY) }
+    val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        hasCalendar = ok; denied = !ok
     }
-}
 
-@Preview(showBackground = true)
-@Composable
-private fun M0Preview() {
-    VorsatzTheme { Surface { M0Screen() } }
+    // Re-check on every resume: the user may grant/revoke in system settings; also refreshes "today".
+    LifecycleResumeEffect(Unit) {
+        hasCalendar = granted()
+        vm.refresh()
+        onPauseOrDispose { }
+    }
+    LaunchedEffect(hasCalendar) { if (hasCalendar) vm.start() }
+
+    if (!hasCalendar) {
+        CalendarPermissionScreen(
+            denied = denied,
+            onAllow = { request.launch(Manifest.permission.READ_CALENDAR) },
+            onOpenSettings = {
+                context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
+            },
+        )
+        return
+    }
+    val state by vm.state.collectAsStateWithLifecycle()
+    when (screen) {
+        Screen.TODAY -> TodayScreen(state, onShowCalendars = { screen = Screen.CALENDARS })
+        Screen.CALENDARS -> {
+            BackHandler { screen = Screen.TODAY }
+            CalendarsScreen(state.calendars, onBack = { screen = Screen.TODAY })
+        }
+    }
 }

@@ -286,7 +286,7 @@ If a later feature would weaken any of these properties, it MUST be discussed wi
 - **FR-PLN-9** **Minimal mode**, available from the first step: the today step becomes "pick at most one thing that must happen today", followed by foresight. It counts as a complete session. No penalty, no shame copy.
 - **FR-PLN-10** **Evening pre-planning** (`D-16`): any session started after 17:00 (*default, editable*) offers "Plan tomorrow". This runs the today step for tomorrow and foresight relative to tomorrow, and marks tomorrow `PRE_PLANNED`. The next morning's session is a **re-check**: a summary of the planned day with a one-tap **"Still fine"** (or edits, which count as a change), followed by the foresight screen.
 - **FR-PLN-11** A voluntary session can be started at any time (e.g. re-planning at noon). It never locks.
-- **FR-PLN-12** End-of-session note: one neutral line ("Day planned · 2 blocks added"), then the user is returned to where they came from (the blocked app's intent if one was intercepted, otherwise the home screen).
+- **FR-PLN-12** End-of-session note: "Tag vorsätzlich geplant." / "Day planned on purpose." (`D-50`), then one neutral line ("2 blocks added"), then the user is returned to where they came from (the blocked app's intent if one was intercepted, otherwise the home screen).
 - **FR-PLN-13** **Evening reminder** (a spark for B1, `D-36`): one notification "Plan tomorrow now?" with **[Plan tomorrow] [In 30 min] [Dismiss]**. "In 30 min" re-asks once.
   - **Time:** the median start time of the user's **actual evening planning sessions over the last 7 evenings**, however they were started, clamped to 17:00–23:00. It stays at 20:00 until there are 3 data points. The current value is shown in Settings and can be reset.
   - It is not sent if tomorrow is already pre-planned. Normal importance (not silent), never repeated beyond the one re-ask.
@@ -655,6 +655,7 @@ BlockRule(packageName, label, source: SUGGESTED|USER), WebBlockRule(domain, sour
 | D-47 | Blocked apps are fully user-managed: remove (deferred during a lock) and add from a searchable picker of all installed apps; categories are suggestions only | User request |
 | D-48 | New installs that match a suggestion category are blocked automatically, with a notification and immediate Undo | User choice |
 | D-49 | Brand scheme uses the Fidelity style (Violet) with Amber as a custom tertiary; generated values committed in `brand/tokens/scheme.json` | Tonal Spot desaturated the brand violet; Fidelity keeps `primaryContainer` = Violet and `tertiaryContainer` = Amber |
+| D-50 | Tagline "Plane vorsätzlich." / "Plan on purpose."; welcome "Mit Vorsatz in den Tag." / "Into the day, on purpose."; end of session "Tag vorsätzlich geplant." / "Day planned on purpose." Text only, never a lockup (D-46) | User choice; recorded in brand/STYLEGUIDE.md §4 |
 
 ## 12. References
 
