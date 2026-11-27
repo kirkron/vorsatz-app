@@ -1,0 +1,206 @@
+package de.kronhardt.vorsatz.engine
+
+import de.kronhardt.vorsatz.calendar.EventInstance
+import de.kronhardt.vorsatz.data.TaskEntity
+import de.kronhardt.vorsatz.data.TaskStatus
+import de.kronhardt.vorsatz.tasks.Recurrence
+import de.kronhardt.vorsatz.tasks.recurrence
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
+
+/**
+ * The suggestion engine (CONCEPT §8.5, M3). Pure Kotlin, no Android types: deterministic and unit-tested (D-5).
+ * All time math works on [Instant]s, so DST days simply have 23 or 25 hours.
+ */
+
+/** Half-open time interval [start, end). */
+data class Interval(val start: Instant, val end: Instant) {
+    init { require(!end.isBefore(start)) { "end before start" } }
+    val minutes: Long get() = Duration.between(start, end).toMinutes()
+    fun overlaps(o: Interval) = start.isBefore(o.end) && o.start.isBefore(end)
+}
+
+/** Settings the engine uses (*default, editable* values from the spec). */
+data class EngineConfig(
+    val dayStart: LocalTime = LocalTime.of(8, 0),
+    val dayEnd: LocalTime = LocalTime.of(22, 0),
+    val bufferMin: Long = 5,
+    val minSlotMin: Long = 15,
+    val maxSuggestions: Int = 4,
+    /** Minutes a suggestion card occupies on screen (64 dp at the grid scale, D-31); placement reserves at least this. */
+    val visualMinMin: Long = 40,
+    val planBlockMin: Int = 30,
+    val defaultEstimateMin: Int = 30,
+    /** Personal estimate calibration (FR-MON-3); 1.0 until the user accepts a learned factor. */
+    val calibration: Double = 1.0,
+    val nofitDeadlineDays: Long = 3,
+    val weights: Weights = Weights(),
+)
+
+/** Scoring constants in one place (§8.5 step 4). Same numbers as the prototype, so both rank alike. */
+data class Weights(
+    val overdueDeadline: Double = 100.0,
+    val deadlineBase: Double = 20.0,
+    val deadlineCap: Double = 90.0,
+    val planningWorkMin: Double = 120.0,
+    val recurringDue: Double = 50.0,
+    val recurringPerDayOverdue: Double = 10.0,
+    val recurringEarly: Double = 20.0,
+    val agePerDay: Double = 0.5,
+    val ageCapDays: Long = 30,
+    val perRejection: Double = 15.0,
+)
+
+enum class BlockKind { FULL, PLAN }
+
+data class Candidate(val taskId: Long, val kind: BlockKind, val durationMin: Int, val noEstimate: Boolean, val score: Double, val deadline: LocalDate?)
+
+data class Proposal(val taskId: Long, val kind: BlockKind, val interval: Interval, val noEstimate: Boolean)
+
+data class Placement(val proposals: List<Proposal>, val doesntFit: List<Candidate>)
+
+object Engine {
+
+    // ---------------- window & busy time ----------------
+
+    /**
+     * The plannable window of [day]: [dayStart, dayEnd] in [zone], starting no earlier than [now].
+     * Evening planning for tomorrow passes a [now] before tomorrow's start, so it gets the full window.
+     * A dayEnd at or before dayStart means "after midnight" (e.g. 08:00–01:00).
+     */
+    fun window(day: LocalDate, zone: ZoneId, now: Instant, c: EngineConfig): Interval? {
+        val start = day.atTime(c.dayStart).atZone(zone).toInstant()
+        val endDay = if (c.dayEnd.isAfter(c.dayStart)) day else day.plusDays(1)
+        val end = endDay.atTime(c.dayEnd).atZone(zone).toInstant()
+        val from = ceil5(maxOf(start, now))
+        return if (from.isBefore(end)) Interval(from, end) else null
+    }
+
+    /** Busy intervals from calendar instances: only time-blocking ones (§7.3), clipped to [window]. */
+    fun busy(events: List<EventInstance>, window: Interval): List<Interval> =
+        events.filter { it.blocksTime }
+            .map { Interval(it.begin, it.end) }
+            .filter { it.overlaps(window) }
+            .map { Interval(maxOf(it.start, window.start), minOf(it.end, window.end)) }
+
+    /** §8.5 steps 1–2: busy ± buffer, merged; the gaps of at least minSlot are the free slots. */
+    fun freeSlots(busy: List<Interval>, window: Interval, c: EngineConfig): List<Interval> {
+        val buf = Duration.ofMinutes(c.bufferMin)
+        val padded = busy.map { Interval(it.start.minus(buf), it.end.plus(buf)) }.sortedBy { it.start }
+        val merged = mutableListOf<Interval>()
+        for (b in padded) {
+            val last = merged.lastOrNull()
+            if (last != null && !b.start.isAfter(last.end)) merged[merged.size - 1] = Interval(last.start, maxOf(last.end, b.end)) else merged += b
+        }
+        val slots = mutableListOf<Interval>()
+        var cur = window.start
+        for (b in merged) {
+            if (!b.end.isAfter(cur)) continue
+            if (b.start.isAfter(cur)) {
+                val s = Interval(cur, minOf(b.start, window.end))
+                if (s.minutes >= c.minSlotMin) slots += s
+            }
+            cur = maxOf(cur, b.end)
+            if (!cur.isBefore(window.end)) break
+        }
+        if (cur.isBefore(window.end) && Interval(cur, window.end).minutes >= c.minSlotMin) slots += Interval(cur, window.end)
+        return slots
+    }
+
+    // ---------------- candidates & scoring ----------------
+
+    /**
+     * §8.5 step 3: open tasks that could get a block on [day].
+     * Excluded: tasks that already have a block that day, parents with open subtasks, recurring tasks not yet due
+     * (minus their lead days), and anything in [exclude] (e.g. set aside this session).
+     */
+    fun candidates(tasks: List<TaskEntity>, day: LocalDate, scheduledTaskIds: Set<Long>, exclude: Set<Long>, c: EngineConfig): List<Candidate> {
+        val parentsWithOpenParts = tasks.filter { it.status == TaskStatus.OPEN && it.parentId != null }.mapNotNull { it.parentId }.toSet()
+        return tasks.asSequence()
+            .filter { it.status == TaskStatus.OPEN && it.id !in scheduledTaskIds && it.id !in exclude && it.id !in parentsWithOpenParts }
+            .mapNotNull { t -> score(t, day, c)?.let { s -> t to s } }
+            .sortedWith(compareByDescending<Pair<TaskEntity, Double>> { it.second }.thenBy { it.first.createdAt })
+            .map { (t, s) ->
+                val plan = t.needsPlanning
+                val est = t.estimateMin
+                Candidate(
+                    taskId = t.id,
+                    kind = if (plan) BlockKind.PLAN else BlockKind.FULL,
+                    durationMin = if (plan) c.planBlockMin else ceil5(((est ?: c.defaultEstimateMin) * c.calibration)),
+                    noEstimate = !plan && est == null,
+                    score = s,
+                    deadline = t.deadline,
+                )
+            }.toList()
+    }
+
+    /** §8.5 step 4. Returns null if the task is not a candidate on [day] (recurring, not yet due). */
+    fun score(t: TaskEntity, day: LocalDate, c: EngineConfig): Double? {
+        val w = c.weights
+        var s = 0.0
+        if (t.recurrence() != Recurrence.None) {
+            val due = t.nextDueDate ?: return null
+            if (due.minusDays(t.leadDays.toLong()).isAfter(day)) return null
+            s += if (due.isAfter(day)) w.recurringEarly else w.recurringDue + ChronoUnit.DAYS.between(due, day) * w.recurringPerDayOverdue
+        }
+        t.deadline?.let { dl ->
+            val days = ChronoUnit.DAYS.between(day, dl).toDouble()
+            val work = if (t.needsPlanning) w.planningWorkMin else (t.estimateMin ?: c.defaultEstimateMin).toDouble()
+            s += if (days <= 0) w.overdueDeadline else minOf(w.deadlineCap, work / maxOf(days, 0.5) / 2 + w.deadlineBase)
+        }
+        val ageDays = ChronoUnit.DAYS.between(t.createdAt.atZone(ZoneId.of("UTC")).toLocalDate(), day).coerceIn(0, w.ageCapDays)
+        s += ageDays * w.agePerDay
+        s -= t.rejectedCount * w.perRejection
+        return s
+    }
+
+    // ---------------- placement ----------------
+
+    /**
+     * §8.5 step 5: greedy, in score order, each into the earliest slot where it fits. A suggestion reserves at
+     * least visualMinMin so cards never overlap (D-31); the block keeps its real length. Candidates with a
+     * deadline within nofitDeadlineDays that fit nowhere are reported as "doesn't fit today".
+     */
+    fun place(cands: List<Candidate>, slots: List<Interval>, day: LocalDate, c: EngineConfig, limit: Int = c.maxSuggestions): Placement {
+        val free = slots.toMutableList()
+        val out = mutableListOf<Proposal>()
+        val nofit = mutableListOf<Candidate>()
+        for (cand in cands) {
+            if (out.size >= limit) break
+            val need = maxOf(cand.durationMin.toLong(), c.visualMinMin)
+            val i = free.indexOfFirst { it.minutes >= need }
+            if (i < 0) {
+                if (cand.deadline != null && ChronoUnit.DAYS.between(day, cand.deadline) <= c.nofitDeadlineDays) nofit += cand
+                continue
+            }
+            val s = free[i].start
+            out += Proposal(cand.taskId, cand.kind, Interval(s, s.plus(Duration.ofMinutes(cand.durationMin.toLong()))), cand.noEstimate)
+            val next = ceil5(s.plus(Duration.ofMinutes(need + c.bufferMin)))
+            if (next.isBefore(free[i].end) && Interval(next, free[i].end).minutes >= c.minSlotMin) free[i] = Interval(next, free[i].end) else free.removeAt(i)
+        }
+        return Placement(out, nofit)
+    }
+
+    /** The whole pipeline for one planning session (FR-PLN-4). */
+    fun suggest(
+        day: LocalDate, zone: ZoneId, now: Instant, events: List<EventInstance>, tasks: List<TaskEntity>,
+        scheduledTaskIds: Set<Long>, exclude: Set<Long> = emptySet(), c: EngineConfig = EngineConfig(),
+    ): Placement {
+        val w = window(day, zone, now, c) ?: return Placement(emptyList(), emptyList())
+        val slots = freeSlots(busy(events, w), w, c)
+        return place(candidates(tasks, day, scheduledTaskIds, exclude, c), slots, day, c)
+    }
+
+    // ---------------- helpers ----------------
+
+    fun ceil5(i: Instant): Instant {
+        val m = Math.floorDiv(i.epochSecond + 59, 60)            // round seconds up to whole minutes
+        return Instant.ofEpochSecond(Math.floorDiv(m + 4, 5) * 5 * 60)
+    }
+
+    fun ceil5(x: Double): Int = (kotlin.math.ceil(x / 5.0) * 5).toInt()
+}
