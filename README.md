@@ -1,8 +1,11 @@
-# Vorsatz
+<p align="center">
+  <img src="brand/vorsatz-leap.svg" width="128" alt="The Vorsatz mark: a leap from today onto a planned day">
+</p>
+<p align="center"><b>Plan on purpose.</b> · <i>Plane vorsätzlich.</i></p>
 
-*Plan on purpose. / Plane vorsätzlich.*
+---
 
-Vorsatz is a personal Android app that ties a short **daily planning ritual** to the **morning alarm**. When the alarm first rings, apps you chose as distracting (social media, short video, games, browsers) are paused. They come back once you have:
+**Vorsatz** is a personal Android app that ties a short **daily planning ritual** to the **morning alarm**. When the alarm first rings, apps you chose as distracting (social media, short video, games, browsers) are paused. They come back once you have:
 
 1. looked at **today** and either changed it or explicitly confirmed it, with suggestions from your task list fitted into free calendar time, and
 2. glanced at the same weekday **1, 2 and 4 weeks ahead**.
@@ -56,9 +59,15 @@ export JAVA_HOME="C:/Program Files/Android/Android Studio/jbr"
 
 ## Brand
 
-<img src="brand/vorsatz-leap.svg" width="96" alt="The Vorsatz mark: a leap from today onto a planned day">
+The mark (top of this page) shows a leap (*Satz*) from today across an empty day onto a planned one, in amber, the app's color for "planned". It always stands alone: there's no wordmark (D-46).
 
-The mark shows a leap (*Satz*) from today across an empty day onto a planned one. Colors and usage rules are in [brand/STYLEGUIDE.md](brand/STYLEGUIDE.md).
+| | Name | Hex | Used for |
+|---|---|---|---|
+| ![](brand/swatches/6A40A5.svg) | Violet | `#6A40A5` | Brand color, seed of the app theme |
+| ![](brand/swatches/4F3F68.svg) | Dusk | `#4F3F68` | Dark brand surfaces, splash |
+| ![](brand/swatches/FFB547.svg) | Amber | `#FFB547` | "Planned": the planned day, planned blocks |
+
+Full rules (all colors, contrast, where each one goes, taglines) are in [brand/STYLEGUIDE.md](brand/STYLEGUIDE.md).
 
 ## Credits and license
 
