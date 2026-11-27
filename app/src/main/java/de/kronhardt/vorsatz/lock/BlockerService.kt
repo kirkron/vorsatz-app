@@ -6,6 +6,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.PixelFormat
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
 import android.view.WindowManager
@@ -56,13 +59,20 @@ class BlockerService : AccessibilityService() {
      */
     private var foregroundPkg: String? = null
     private var fixedAllowed: Set<String> = BlockRules.ALWAYS_ALLOWED_STATIC
+    /** Launcher packages: the overlay stays on the home screen after the blocked app was sent there (D-59). */
+    private var homes: Set<String> = emptySet()
+    /** The blocked app the overlay stands for (it was sent to the background, D-59). */
+    private var intercepted: String? = null
     private var installReceiver: BroadcastReceiver? = null
+    private var presentReceiver: BroadcastReceiver? = null
+    private var audioFocus: AudioFocusRequest? = null
     private val recheck = Runnable { evaluate() }
 
     override fun onServiceConnected() {
         app.lock.serviceOffSince = null
         scope.launch {
             fixedAllowed = withContext(Dispatchers.Default) { app.catalog.fixedAllowed() }
+            homes = withContext(Dispatchers.Default) { app.catalog.homes() }
             withContext(Dispatchers.Default) { app.blocklist.applyDueRemovals(); app.blocklist.reconcileInstalled() }
         }
         // re-evaluate whenever the lock state or the blocklist changes (e.g. a lock engages while a blocked app is open)
@@ -76,6 +86,11 @@ class BlockerService : AccessibilityService() {
             }
         }
         ContextCompat.registerReceiver(this, installReceiver, IntentFilter(Intent.ACTION_PACKAGE_ADDED).apply { addDataScheme("package") }, ContextCompat.RECEIVER_EXPORTED)
+        // FR-TRG-8: the first unlock after an alarm lock opens the planner (USER_PRESENT needs a runtime receiver)
+        presentReceiver = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, i: Intent) { if (app.trigger.takeAutoOpen()) openPlanner(returnPkg = null) }
+        }
+        ContextCompat.registerReceiver(this, presentReceiver, IntentFilter(Intent.ACTION_USER_PRESENT), ContextCompat.RECEIVER_EXPORTED)
     }
 
     override fun onAccessibilityEvent(e: AccessibilityEvent) {
@@ -97,11 +112,51 @@ class BlockerService : AccessibilityService() {
         handler.removeCallbacks(recheck)
         val pkg = foregroundPkg
         val lock = app.lock
-        val blocking = pkg != null && lock.isBlocking() && pkg in lock.blockedToday() && pkg !in fixedAllowed
-        if (BuildConfig.DEBUG) Log.d(TAG, "evaluate pkg=$pkg locked=${lock.isBlocking()} listed=${pkg in lock.blockedToday()} allowed=${pkg in fixedAllowed} -> $blocking")
-        if (blocking) show(pkg!!) else hide()
+        val locked = lock.isBlocking()
+        val blocking = pkg != null && locked && pkg in lock.blockedToday() && pkg !in fixedAllowed
+        if (BuildConfig.DEBUG) Log.d(TAG, "evaluate pkg=$pkg locked=$locked listed=${pkg in lock.blockedToday()} allowed=${pkg in fixedAllowed} -> $blocking")
+        val held = intercepted
+        when {
+            blocking -> intercept(pkg!!)
+            // after sending the blocked app home, the overlay stays on the home screen until the user acts
+            held != null && locked && (pkg == null || pkg in homes) -> show(held)
+            else -> { intercepted = null; hide() }
+        }
         val until = when (val s = lock.effective()) { is LockState.Postponed -> s.until; is LockState.TempUnlocked -> s.until; else -> null }
         if (until != null) handler.postDelayed(recheck, Duration.between(Instant.now(), until).toMillis().coerceAtLeast(0) + 500)
+    }
+
+    /**
+     * D-59: the blocked app goes to the background first (Home), so it stops like any app you leave and doesn't
+     * keep playing videos or ads behind the overlay; audio focus pauses players that keep running in the background.
+     */
+    private fun intercept(pkg: String) {
+        intercepted = pkg
+        performGlobalAction(GLOBAL_ACTION_HOME)
+        takeAudioFocus()
+        show(pkg)
+    }
+
+    private fun takeAudioFocus() {
+        if (audioFocus != null) return
+        val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+            .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_UNKNOWN).build())
+            .setOnAudioFocusChangeListener { }
+            .build()
+        runCatching { getSystemService(AudioManager::class.java).requestAudioFocus(req) }
+        audioFocus = req
+    }
+
+    private fun releaseAudioFocus() {
+        audioFocus?.let { runCatching { getSystemService(AudioManager::class.java).abandonAudioFocusRequest(it) } }
+        audioFocus = null
+    }
+
+    /** Emergency access or postpone: the blocked app opens again where the user wanted to go. */
+    private fun reopen(pkg: String) {
+        intercepted = null
+        hide()
+        app.catalog.launchIntent(pkg)?.let { runCatching { startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
     }
 
     private fun show(pkg: String) {
@@ -117,10 +172,10 @@ class BlockerService : AccessibilityService() {
                         appLabel = label,
                         lock = app.lock,
                         usualMinutes = { app.usualSessionMinutes() },
-                        onPlanNow = { planNow(pkg) },
-                        onEmergency = { m -> app.lock.emergency(m) },
-                        onPostpone = { m -> app.lock.postpone(m) },
-                        onHome = { performGlobalAction(GLOBAL_ACTION_HOME) },
+                        onPlanNow = { intercepted = null; hide(); openPlanner(returnPkg = pkg) },
+                        onEmergency = { m -> if (app.lock.emergency(m)) reopen(pkg) },
+                        onPostpone = { m -> if (app.lock.postpone(m)) reopen(pkg) },
+                        onHome = { intercepted = null; hide(); performGlobalAction(GLOBAL_ACTION_HOME) },
                     )
                 }
             }
@@ -137,19 +192,23 @@ class BlockerService : AccessibilityService() {
     }
 
     private fun hide() {
+        releaseAudioFocus()
         overlay?.let { v -> runCatching { getSystemService(WindowManager::class.java).removeView(v) }; if (BuildConfig.DEBUG) Log.d(TAG, "overlay hidden") }
         owner?.stop()
         overlay = null; owner = null; overlayPkg = null
     }
 
-    /** [Plan now]: opens the session; afterwards the end note offers to continue to the blocked app (FR-PLN-12). */
-    private fun planNow(pkg: String) {
-        hide()
+    /**
+     * Opens the session ([Plan now], or the first unlock after an alarm, FR-TRG-8). With [returnPkg] the end note
+     * offers to continue to the blocked app (FR-PLN-12). Allowed from the background: accessibility services are
+     * exempt from the background-activity-start limits (§8.4).
+     */
+    private fun openPlanner(returnPkg: String?) {
         startActivity(
             Intent(this, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 .putExtra(MainActivity.EXTRA_PLAN, true)
-                .putExtra(MainActivity.EXTRA_RETURN_PKG, pkg),
+                .apply { if (returnPkg != null) putExtra(MainActivity.EXTRA_RETURN_PKG, returnPkg) },
         )
     }
 
@@ -161,6 +220,7 @@ class BlockerService : AccessibilityService() {
 
     override fun onDestroy() {
         installReceiver?.let { runCatching { unregisterReceiver(it) } }
+        presentReceiver?.let { runCatching { unregisterReceiver(it) } }
         handler.removeCallbacks(recheck)
         hide()
         scope.cancel()

@@ -8,6 +8,10 @@
     <!-- M5: notification when a new install is blocked automatically (D-48); battery exemption on NebulaOS (§8.3). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- M6: exact lock time (FR-TRG-1). USE_EXACT_ALARM on API 33+, SCHEDULE_EXACT_ALARM before (§8.3). -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- Building the blocklist without QUERY_ALL_PACKAGES (§8.3): launcher apps and browsers. -->
     <queries>
@@ -99,6 +103,27 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/blocker_service" />
         </service>
+
+        <!-- M6 trigger: our own exact alarm (explicit, not exported) … -->
+        <receiver
+            android:name=".trigger.TriggerReceiver"
+            android:exported="false" />
+        <!-- … and the system events after which the trigger is re-planned (FR-TRG-1, -6). They only re-plan; locking
+             happens through our own alarm or the catch-up rule, so a spoofed broadcast can't do more than that. -->
+        <receiver
+            android:name=".trigger.SystemEventsReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.app.action.NEXT_ALARM_CLOCK_CHANGED" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".trigger.EveningReminder$EveningReceiver"
+            android:exported="false" />
 
         <!-- Undo / OK on the "new app blocked" notification (D-48). -->
         <receiver

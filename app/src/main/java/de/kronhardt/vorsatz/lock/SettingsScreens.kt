@@ -1,5 +1,8 @@
 package de.kronhardt.vorsatz.lock
 
+import de.kronhardt.vorsatz.ui.TabTopBar
+import de.kronhardt.vorsatz.ui.rememberTabScroll
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -17,7 +20,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.RadioButton
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -84,15 +90,31 @@ fun LockSnackbars(vm: LockViewModel, host: SnackbarHostState) {
 /** Settings tab (prototype "settings"); M5 fills the Lock section. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(vm: LockViewModel, onBlockedApps: () -> Unit, onSetup: (LockSetupStep) -> Unit) {
+fun SettingsScreen(vm: LockViewModel, onBlockedApps: () -> Unit, onSetup: (LockSetupStep) -> Unit, onReset: () -> Unit) {
     val rules by vm.rules.collectAsStateWithLifecycle()
     val stateRaw by vm.lockState.collectAsStateWithLifecycle()
     val status by vm.status.collectAsStateWithLifecycle()
-    LifecycleResumeEffect(Unit) { vm.refreshStatus(); onPauseOrDispose { } }
+    LifecycleResumeEffect(Unit) { vm.refreshStatus(); vm.loadWriteTargets(); onPauseOrDispose { } }
+    val trig by vm.trigger.collectAsStateWithLifecycle()
+    val latest by vm.latestPostpone.collectAsStateWithLifecycle()
+    val targets by vm.writeTargets.collectAsStateWithLifecycle()
+    var chooseCalendar by remember { mutableStateOf(false) }
+    var confirmReset by remember { mutableStateOf(false) }
+    val host = remember { SnackbarHostState() }
+    LockSnackbars(vm, host)
+    val ctx = LocalContext.current
     val app = LocalContext.current.applicationContext as VorsatzApp
     val time = rememberTimeFormatter(app.lock.zone())
+    fun hm(t: java.time.LocalTime) = time(java.time.LocalDate.now().atTime(t).atZone(app.lock.zone()).toInstant())
+    // re-read the selected write calendar whenever the candidate list changes
+    @Suppress("UNUSED_EXPRESSION") targets
     val state = remember(stateRaw, status) { vm.effective() }
-    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.settings_title)) }) }) { padding ->
+    val scroll = rememberTabScroll()
+    Scaffold(
+        modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
+        topBar = { TabTopBar(stringResource(R.string.settings_title), scroll) },
+        snackbarHost = { SnackbarHost(host) },
+    ) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding)) {
             item { Section(R.string.settings_lock) }
             item {
@@ -106,6 +128,48 @@ fun SettingsScreen(vm: LockViewModel, onBlockedApps: () -> Unit, onSetup: (LockS
                             is LockState.Postponed -> stringResource(R.string.lock_state_postponed, time(state.until))
                             is LockState.TempUnlocked -> stringResource(R.string.lock_state_emergency, time(state.until))
                         })
+                    },
+                )
+            }
+            if (vm.setupDone) item {
+                val next = vm.nextLock()
+                ListItem(
+                    leadingContent = { Icon(painterResource(R.drawable.ic_event), null) },
+                    headlineContent = { Text(stringResource(R.string.settings_next_lock)) },
+                    supportingContent = {
+                        Text(next?.let {
+                            stringResource(if (it.reason == LockReason.ALARM) R.string.next_lock_short_alarm else R.string.next_lock_short_fallback,
+                                de.kronhardt.vorsatz.tasks.TaskFormat.relative(ctx, it.day, java.time.LocalDate.now()), time(it.at))
+                        } ?: stringResource(R.string.next_lock_none))
+                    },
+                )
+            }
+            item {
+                ListItem(
+                    modifier = Modifier.clickable { onSetup(LockSetupStep.CLOCK) },
+                    leadingContent = { Icon(painterResource(R.drawable.ic_alarm), null) },
+                    headlineContent = { Text(stringResource(R.string.settings_alarm_source)) },
+                    supportingContent = {
+                        Text(when {
+                            !vm.clockChosen -> stringResource(R.string.settings_not_set)
+                            trig.clockPackage == null -> stringResource(R.string.setup_clock_any)
+                            else -> app.catalog.label(trig.clockPackage!!)
+                        } + " · " + stringResource(R.string.settings_morning_window))
+                    },
+                )
+            }
+            item {
+                ListItem(
+                    modifier = Modifier.clickable { onSetup(LockSetupStep.FB_MODE) },
+                    leadingContent = { Icon(painterResource(R.drawable.ic_lock_clock_alt), null) },
+                    headlineContent = { Text(stringResource(R.string.settings_fallback)) },
+                    supportingContent = {
+                        val f = when (trig.fallbackMode) {
+                            de.kronhardt.vorsatz.trigger.FallbackMode.SAME -> stringResource(R.string.fb_summary_same, hm(trig.fallback[0]))
+                            de.kronhardt.vorsatz.trigger.FallbackMode.WEEKDAY_WEEKEND -> stringResource(R.string.fb_summary_weekend, hm(trig.fallback[0]), hm(trig.fallback[5]))
+                            de.kronhardt.vorsatz.trigger.FallbackMode.EACH -> stringResource(R.string.fb_summary_each)
+                        }
+                        Text(stringResource(R.string.fb_summary, f, hm(latest)))
                     },
                 )
             }
@@ -155,6 +219,37 @@ fun SettingsScreen(vm: LockViewModel, onBlockedApps: () -> Unit, onSetup: (LockS
                     headlineContent = { Text(stringResource(R.string.settings_setup_again)) },
                 )
             }
+            item { Section(R.string.settings_planning) }
+            item {
+                ListItem(
+                    modifier = Modifier.clickable { vm.loadWriteTargets(); chooseCalendar = true },
+                    leadingContent = { Icon(painterResource(R.drawable.ic_calendars), null) },
+                    headlineContent = { Text(stringResource(R.string.settings_write_to)) },
+                    supportingContent = {
+                        Text((vm.writeTarget()?.let { de.kronhardt.vorsatz.calendar.WriteTarget.label(it) } ?: stringResource(R.string.settings_not_set)) +
+                            " · " + stringResource(R.string.settings_write_reminder, de.kronhardt.vorsatz.planning.SessionViewModel.REMINDER_MIN))
+                    },
+                )
+            }
+            item {
+                ListItem(
+                    modifier = Modifier.clickable { vm.resetEvening() },
+                    leadingContent = { Icon(painterResource(R.drawable.ic_notifications), null) },
+                    headlineContent = { Text(stringResource(R.string.settings_evening)) },
+                    supportingContent = {
+                        Text(stringResource(if (vm.eveningLearned()) R.string.settings_evening_learned else R.string.settings_evening_default, hm(vm.eveningTime())))
+                    },
+                )
+            }
+            item { Section(R.string.settings_app) }
+            item {
+                ListItem(
+                    modifier = Modifier.clickable { confirmReset = true },
+                    leadingContent = { Icon(painterResource(R.drawable.ic_delete), null) },
+                    headlineContent = { Text(stringResource(R.string.settings_reset)) },
+                    supportingContent = { Text(stringResource(if (vm.canReset()) R.string.settings_reset_sub else R.string.settings_reset_locked)) },
+                )
+            }
             if (BuildConfig.DEBUG) {
                 item { Section(R.string.settings_debug) }
                 item {
@@ -168,6 +263,40 @@ fun SettingsScreen(vm: LockViewModel, onBlockedApps: () -> Unit, onSetup: (LockS
             }
         }
     }
+    SettingsDialogs(vm, chooseCalendar, { chooseCalendar = false }, confirmReset, { confirmReset = false }, onReset)
+}
+
+@Composable
+private fun SettingsDialogs(vm: LockViewModel, chooseCalendar: Boolean, onChooseDone: () -> Unit, confirmReset: Boolean, onResetDone: () -> Unit, onReset: () -> Unit) {
+    val targets by vm.writeTargets.collectAsStateWithLifecycle()
+    if (chooseCalendar) AlertDialog(
+        onDismissRequest = onChooseDone,
+        title = { Text(stringResource(R.string.choose_calendar_title)) },
+        text = {
+            Column {
+                if (targets.isEmpty()) Text(stringResource(R.string.no_target_body))
+                val current = vm.writeTarget()?.id
+                targets.forEach { cal ->
+                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(current == cal.id, role = Role.RadioButton) { vm.setWriteTarget(cal.id); onChooseDone() },
+                        verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = current == cal.id, onClick = null)
+                        Text(de.kronhardt.vorsatz.calendar.WriteTarget.label(cal), modifier = Modifier.padding(start = 12.dp))
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onChooseDone) { Text(stringResource(R.string.close)) } },
+    )
+    if (confirmReset) AlertDialog(
+        onDismissRequest = onResetDone,
+        title = { Text(stringResource(R.string.reset_title)) },
+        text = { Text(stringResource(if (vm.canReset()) R.string.reset_body else R.string.settings_reset_locked)) },
+        confirmButton = {
+            if (vm.canReset()) TextButton(onClick = { onResetDone(); vm.resetAll(onReset) }) { Text(stringResource(R.string.reset_confirm)) }
+            else TextButton(onClick = onResetDone) { Text(stringResource(R.string.ok)) }
+        },
+        dismissButton = { if (vm.canReset()) TextButton(onClick = onResetDone) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 @Composable
@@ -301,3 +430,4 @@ fun AddAppsScreen(vm: LockViewModel, onClose: () -> Unit) {
         }
     }
 }
+

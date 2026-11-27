@@ -34,7 +34,7 @@
     <string name="nav_settings">Einstellungen</string>
     <string name="settings_title">Einstellungen</string>
     <string name="settings_lock">Sperre</string>
-    <string name="settings_lock_state">Sperre</string>
+    <string name="settings_lock_state">Status</string>
     <string name="lock_state_unlocked">Entsperrt</string>
     <string name="lock_state_locked">Gesperrt, bis heute geplant ist</string>
     <string name="lock_state_postponed">Verschoben bis %1$s</string>
@@ -102,7 +102,7 @@
     <string name="setup_open_app_info">App-Info öffnen</string>
     <string name="setup_acc_done">Blocker ist an</string>
     <string name="setup_notif_q">Benachrichtigungen</string>
-    <string name="setup_notif_sub">Vorsatz sagt dir einmal Bescheid, wenn es eine neu installierte App sperrt, mit Rückgängig. Später auch ein leiser Check-in nach geplanten Blöcken.</string>
+    <string name="setup_notif_sub">Eine Abend-Erinnerung, morgen zu planen, und ein Hinweis mit Rückgängig, wenn Vorsatz eine neu installierte App sperrt. Später auch ein leiser Check-in nach geplanten Blöcken.</string>
     <string name="setup_notif_allow">Benachrichtigungen erlauben</string>
     <string name="setup_allowed">Erlaubt</string>
     <string name="setup_battery_q">Im Hintergrund laufen lassen</string>

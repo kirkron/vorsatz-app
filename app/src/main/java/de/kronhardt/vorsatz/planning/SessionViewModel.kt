@@ -14,6 +14,7 @@ import de.kronhardt.vorsatz.calendar.DeviceCalendar
 import de.kronhardt.vorsatz.calendar.EventInstance
 import de.kronhardt.vorsatz.calendar.EventWriter
 import de.kronhardt.vorsatz.calendar.NewEvent
+import de.kronhardt.vorsatz.calendar.WriteTarget
 import de.kronhardt.vorsatz.data.PlannedBlockEntity
 import de.kronhardt.vorsatz.data.PlanningSessionEntity
 import de.kronhardt.vorsatz.data.SessionMode
@@ -40,7 +41,8 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
-enum class SessionStep { TODAY, MINIMAL, FORESIGHT, DONE }
+/** RECHECK = the morning after evening pre-planning (FR-PLN-10, FR-TRG-5). */
+enum class SessionStep { RECHECK, TODAY, MINIMAL, FORESIGHT, DONE }
 
 /** One section of the foresight screen (FR-PLN-7). */
 data class ForesightDay(val offsetDays: Int, val date: LocalDate, val events: List<EventInstance>, val due: List<TaskEntity>)
@@ -76,6 +78,8 @@ data class SessionUi(
     val error: String? = null,
     /** Tasks that already have a block on this day (§8.5 step 3: not suggested again). */
     val scheduledTaskIds: Set<Long> = emptySet(),
+    /** Evening pre-planning: this session plans tomorrow (FR-PLN-10). */
+    val evening: Boolean = false,
 ) {
     /** The today step may continue: something changed (here or in Calendar), or blocks are waiting to be written. */
     val canContinue: Boolean get() = changed || plan.accepted.isNotEmpty()
@@ -94,7 +98,6 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
     private val calendarRepo = CalendarRepository(app.contentResolver)
     private val writer = EventWriter(app.contentResolver)
     private val db = vapp.database
-    private val prefs = app.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
     private val _ui = MutableStateFlow(SessionUi())
     val ui: StateFlow<SessionUi> = _ui.asStateFlow()
@@ -107,10 +110,12 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
     private var watching: Job? = null
     private var mode = SessionMode.NORMAL
 
-    val active: Boolean get() = sessionId != null && _ui.value.step != SessionStep.DONE && _ui.value.day == LocalDate.now(_ui.value.zone)
-
-    /** Debug-only e2e hook: tools/e2e creates this file so a local calendar can stand in for Google (no account on emulators). */
-    private fun e2eLocalCalendar(): Boolean = BuildConfig.DEBUG && java.io.File(getApplication<Application>().filesDir, "e2e_write_local").exists()
+    /** A running, unfinished session for the same target day (today, or tomorrow when planning in the evening). */
+    fun active(tomorrow: Boolean): Boolean {
+        val u = _ui.value
+        val target = LocalDate.now(u.zone).plusDays(if (tomorrow) 1 else 0)
+        return sessionId != null && u.step != SessionStep.DONE && u.day == target && u.evening == tomorrow
+    }
 
     private fun str(id: Int, vararg args: Any) = getApplication<Application>().getString(id, *args)
 
@@ -118,19 +123,28 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
      * Starts a session for today, or keeps the running one. [visualMinMin] = minutes a suggestion card needs on
      * screen at the current font scale (D-31).
      */
-    fun start(visualMinMin: Long) {
-        if (active) return
+    fun start(visualMinMin: Long, tomorrow: Boolean = false) {
+        if (active(tomorrow)) return
         val zone = ZoneId.systemDefault()
         val now = Instant.now()
-        val day = LocalDate.now(zone)
+        val day = LocalDate.now(zone).plusDays(if (tomorrow) 1 else 0)
         val config = EngineConfig(visualMinMin = visualMinMin)
         startedAt = now
-        _ui.value = SessionUi(loading = true, day = day, zone = zone, now = now, config = config)
+        // the morning after evening pre-planning starts with the re-check (FR-PLN-10)
+        val recheck = !tomorrow && vapp.trigger.isPreplanned(day)
+        _ui.value = SessionUi(loading = true, day = day, zone = zone, now = now, config = config, evening = tomorrow,
+            step = if (recheck) SessionStep.RECHECK else SessionStep.TODAY)
         watching?.cancel()
         viewModelScope.launch {
             reconcile(zone)
             launch { runCatching { vapp.blocklist.reconcileInstalled() } }   // FR-LCK-3: catch missed installs
-            mode = if (db.planning().observeCompletedFor(day).first() != null) SessionMode.VOLUNTARY else SessionMode.NORMAL
+            mode = when {
+                tomorrow -> SessionMode.EVENING
+                recheck -> SessionMode.RECHECK
+                db.planning().observeCompletedFor(day).first() != null -> SessionMode.VOLUNTARY
+                else -> SessionMode.NORMAL
+            }
+            if (tomorrow) vapp.trigger.recordEveningStart(now.atZone(zone).toLocalTime())   // FR-PLN-13 learning
             sessionId = db.planning().insertSession(PlanningSessionEntity(forDate = day, startedAt = now, mode = mode))
             val events = loadDay(day, zone)
             snapshot = SnapshotDiff.of(events)
@@ -141,7 +155,7 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
             val s = _ui.value.copy(
                 loading = false, events = events, calendars = cals, tasks = tasks, window = window,
                 grid = Engine.window(day, zone, day.atStartOfDay(zone).toInstant(), config),
-                plannedEventIds = plannedEventIds(), writeTargets = EventWriter.targets(cals, allowLocal = e2eLocalCalendar()), scheduledTaskIds = scheduled,
+                plannedEventIds = plannedEventIds(), writeTargets = WriteTarget.candidates(getApplication(), cals), scheduledTaskIds = scheduled,
             )
             _ui.value = s.copy(plan = PlanOps.initial(s.ctx()))
             watching = launch { calendarRepo.changes().collect { onCalendarChanged() } }
@@ -322,13 +336,20 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** The calendar blocks go to: the remembered choice if still valid, the only candidate, or null (ask). */
-    fun writeTarget(): DeviceCalendar? {
-        val targets = _ui.value.writeTargets
-        val saved = prefs.getLong(KEY_WRITE_CALENDAR, -1)
-        return targets.find { it.id == saved } ?: targets.singleOrNull()
+    fun writeTarget(): DeviceCalendar? = WriteTarget.selected(getApplication(), _ui.value.writeTargets)
+
+    fun rememberWriteTarget(id: Long) = WriteTarget.remember(getApplication(), id)
+
+    // ---------------- re-check (FR-PLN-10) ----------------
+
+    /** "Still fine": the planned day is confirmed as it is. */
+    fun recheckOk() {
+        _ui.value = _ui.value.copy(result = TodayResult.CONFIRMED_UNCHANGED)
+        toForesight()
     }
 
-    fun rememberWriteTarget(id: Long) = prefs.edit().putLong(KEY_WRITE_CALENDAR, id).apply()
+    /** "Make changes": the normal today step; edits count as a change. */
+    fun recheckEdit() { _ui.value = _ui.value.copy(step = SessionStep.TODAY) }
 
     /** Writes all added blocks (each was accepted with [Add], D-3) and moves on to foresight. */
     fun writeAccepted(calendar: DeviceCalendar) {
@@ -398,7 +419,11 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
                 ))
             }
             watching?.cancel(); watching = null
-            vapp.lock.sessionComplete(s.day)                 // FR-LCK-6
+            if (s.evening) vapp.trigger.markPreplanned(s.day)       // FR-PLN-10: tomorrow is pre-planned
+            else {
+                vapp.lock.sessionComplete(s.day)                    // FR-LCK-6
+                vapp.trigger.markDone(s.day)                        // no lock later today
+            }
             _ui.value = s.copy(step = SessionStep.DONE)
         }
     }
@@ -417,6 +442,5 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
 
     companion object {
         const val REMINDER_MIN = 15          // D-39 (default, editable later)
-        private const val KEY_WRITE_CALENDAR = "write_calendar_id"
     }
 }

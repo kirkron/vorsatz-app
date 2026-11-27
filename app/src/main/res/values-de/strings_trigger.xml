@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auslöser, Abendplanung, Einstellungen und Zurücksetzen (M6). Deutsch. -->
+<resources>
+    <string name="channel_evening">Abend-Erinnerung</string>
+    <string name="evening_title">Morgen jetzt planen?</string>
+    <string name="evening_text">Dann ist der Morgen nur ein Tippen. Dauert ein paar Minuten.</string>
+    <string name="evening_plan">Morgen planen</string>
+    <string name="evening_later">In 30 Min.</string>
+    <string name="evening_dismiss">Schließen</string>
+    <string name="evening_card_title">Morgen schon heute Abend planen?</string>
+    <string name="evening_card_body">Dann braucht der Morgen nur einen kurzen Blick.</string>
+    <string name="evening_card_done">Morgen ist geplant</string>
+    <string name="evening_card_done_body">Der Morgen wird ein kurzer Blick.</string>
+    <string name="evening_card_change">Erneut planen</string>
+
+    <string name="step_recheck">Kurzer Blick</string>
+    <string name="step_tomorrow">Morgen</string>
+    <string name="tomorrow_heading">Morgen planen</string>
+    <string name="stays_same_tomorrow">Morgen bleibt, wie er ist</string>
+    <string name="done_title_evening">Morgen ist geplant</string>
+    <string name="done_evening_sub">Der Morgen wird ein kurzer Blick.</string>
+    <string name="recheck_q">Du hast heute gestern Abend geplant</string>
+    <string name="recheck_sub">%1$s. Passt das noch?</string>
+    <string name="recheck_edit">Ändern</string>
+    <string name="recheck_ok">Passt noch</string>
+    <string name="write_other_calendar">Anderer Kalender</string>
+
+    <string name="setup_clock_q">Welche App weckt dich?</string>
+    <string name="setup_clock_sub">Vorsatz sperrt, wenn ihr Wecker zum ersten Mal klingelt.</string>
+    <string name="setup_clock_any">Jede Wecker-App</string>
+    <string name="setup_clock_any_sub">Jeder Wecker zwischen 04:00 und 12:00 zählt.</string>
+    <string name="next_alarm">Nächster Wecker: %1$s, %2$s</string>
+    <string name="next_alarm_none">Gerade ist kein Wecker gestellt.</string>
+    <string name="setup_fb_mode_q">An Tagen ohne Wecker: Wann soll die Sperre beginnen?</string>
+    <string name="fb_same">Jeden Tag zur gleichen Zeit</string>
+    <string name="fb_weekend">Am Wochenende anders</string>
+    <string name="fb_each">Für jeden Tag einzeln</string>
+    <string name="setup_fb_times_q">Sperren um</string>
+    <string name="setup_fb_times_sub">Nur an Tagen ohne Wecker.</string>
+    <string name="fb_every_day">Jeden Tag</string>
+    <string name="fb_mon_fri">Montag – Freitag</string>
+    <string name="fb_sat_sun">Samstag – Sonntag</string>
+    <string name="setup_latest_q">Höchstens verschieben bis</string>
+    <string name="setup_latest_sub">An Tagen ohne Wecker kannst du die Sperre nach hinten schieben, aber nicht über diese Uhrzeit hinaus.</string>
+    <string name="setup_latest_label">Spätestens</string>
+
+    <string name="settings_next_lock">Nächste Sperre</string>
+    <string name="next_lock_alarm">Nächste Sperre: %1$s um %2$s (Wecker)</string>
+    <string name="next_lock_fallback">Nächste Sperre: %1$s um %2$s (ohne Wecker)</string>
+    <string name="next_lock_none">Nicht geplant</string>
+    <string name="next_lock_short_alarm">%1$s um %2$s (Wecker)</string>
+    <string name="next_lock_short_fallback">%1$s um %2$s (ohne Wecker)</string>
+    <string name="settings_alarm_source">Wecker-Quelle</string>
+    <string name="settings_not_set">Nicht festgelegt</string>
+    <string name="settings_morning_window">Morgenfenster 04:00–12:00</string>
+    <string name="settings_fallback">Sperre an Tagen ohne Wecker</string>
+    <string name="fb_summary">%1$s · verschieben bis %2$s</string>
+    <string name="fb_summary_same">jeden Tag %1$s</string>
+    <string name="fb_summary_weekend">Mo–Fr %1$s, Sa–So %2$s</string>
+    <string name="fb_summary_each">Pro Tag festgelegt</string>
+    <string name="settings_planning">Planung</string>
+    <string name="settings_write_to">Blöcke eintragen in</string>
+    <string name="settings_write_reminder">Erinnerung %1$d Min. vorher</string>
+    <string name="settings_evening">Abend-Erinnerung</string>
+    <string name="settings_evening_learned">%1$s · gelernt aus deinen tatsächlichen Planungszeiten · zum Zurücksetzen tippen</string>
+    <string name="settings_evening_default">%1$s · lernt aus deinen tatsächlichen Planungszeiten</string>
+    <string name="snack_evening_reset">Abend-Erinnerung wieder um 20:00. Sie lernt neu aus deinen Planungszeiten.</string>
+    <string name="settings_app">App</string>
+    <string name="settings_reset">Vorsatz zurücksetzen</string>
+    <string name="settings_reset_sub">Alle Aufgaben, Pläne und Einstellungen löschen</string>
+    <string name="settings_reset_locked">Möglich, sobald die heutige Sperre vorbei ist: Zurücksetzen würde sie jetzt beenden.</string>
+    <string name="reset_title">Vorsatz zurücksetzen?</string>
+    <string name="reset_body">Das löscht alle Aufgaben, Pläne, gesperrten Apps und Einstellungen und lässt sich nicht rückgängig machen. Blöcke, die schon im Kalender stehen, bleiben dort, und die Blocker-Berechtigung bleibt an.</string>
+    <string name="reset_confirm">Zurücksetzen</string>
+</resources>

@@ -35,6 +35,11 @@ data class TodayState(
     val locked: Boolean = false,
     /** FR-LCK-7: shown once, neutrally, when the blocker was switched off. */
     val serviceOffSince: java.time.Instant? = null,
+    /** The next scheduled lock (M6), shown so the 7-day field test can be followed. */
+    val nextLock: de.kronhardt.vorsatz.trigger.Trigger? = null,
+    /** Evening (from 17:00, FR-PLN-10): offer to plan tomorrow. */
+    val eveningOffer: Boolean = false,
+    val tomorrowPlanned: Boolean = false,
 ) {
     private val byId by lazy { calendars.associateBy { it.id } }
     fun calendarOf(e: EventInstance): DeviceCalendar? = byId[e.calendarId]
@@ -75,6 +80,9 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
                 usualMinutes = de.kronhardt.vorsatz.planning.SessionStats.usualMinutes(durations),
                 plannedEventIds = planning.observeScheduledEventIds().first().toSet(),
                 locked = (getApplication<VorsatzApp>()).lock.isBlocking(),
+                nextLock = (getApplication<VorsatzApp>()).trigger.scheduled,
+                eveningOffer = !java.time.LocalTime.now(zone).isBefore(EVENING_FROM),
+                tomorrowPlanned = (getApplication<VorsatzApp>()).trigger.isPreplanned(day.plusDays(1)),
                 serviceOffSince = _state.value.serviceOffSince ?: (getApplication<VorsatzApp>()).lock.takeServiceOffNotice(),
             )
         }.onFailure { e ->
@@ -82,3 +90,6 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 }
+
+/** FR-PLN-10: sessions after 17:00 (default, editable later) offer "Plan tomorrow". */
+val EVENING_FROM: java.time.LocalTime = java.time.LocalTime.of(17, 0)

@@ -1,5 +1,8 @@
 package de.kronhardt.vorsatz.today
 
+import de.kronhardt.vorsatz.ui.TabTopBar
+import de.kronhardt.vorsatz.ui.rememberTabScroll
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -56,23 +59,18 @@ import java.time.format.FormatStyle
 /** M1: today's agenda across all visible device calendars (Google + Exchange …). Read-only (D-40). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TodayScreen(state: TodayState, onShowCalendars: () -> Unit, onPlan: () -> Unit, onTurnOnBlocker: () -> Unit) {
+fun TodayScreen(state: TodayState, onShowCalendars: () -> Unit, onPlan: () -> Unit, onPlanTomorrow: () -> Unit, onTurnOnBlocker: () -> Unit) {
     val dateText = remember(state.day) { state.day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)) }
+    val scroll = rememberTabScroll()
     Scaffold(
+        modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
         topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(stringResource(R.string.today_title), style = MaterialTheme.typography.titleLarge)
-                        Text(dateText, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                },
-                actions = {
-                    IconButton(onClick = onShowCalendars) {
-                        Icon(painterResource(R.drawable.ic_calendars), contentDescription = stringResource(R.string.show_calendars))
-                    }
-                },
-            )
+            // same header as every tab (D-61); the date is the first line of the content
+            TabTopBar(stringResource(R.string.today_title), scroll) {
+                IconButton(onClick = onShowCalendars) {
+                    Icon(painterResource(R.drawable.ic_calendars), contentDescription = stringResource(R.string.show_calendars))
+                }
+            }
         },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
@@ -82,18 +80,19 @@ fun TodayScreen(state: TodayState, onShowCalendars: () -> Unit, onPlan: () -> Un
                     Text(stringResource(R.string.today_loading), modifier = Modifier.padding(top = 16.dp))
                 }
                 state.error != null -> Text(stringResource(R.string.today_error, state.error), modifier = Modifier.padding(24.dp))
-                else -> Agenda(state, onPlan, onTurnOnBlocker)
+                else -> Agenda(state, dateText, onPlan, onPlanTomorrow, onTurnOnBlocker)
             }
         }
     }
 }
 
 @Composable
-private fun Agenda(state: TodayState, onPlan: () -> Unit, onTurnOnBlocker: () -> Unit) {
+private fun Agenda(state: TodayState, dateText: String, onPlan: () -> Unit, onPlanTomorrow: () -> Unit, onTurnOnBlocker: () -> Unit) {
     val allDay = state.events.filter { it.allDay }
     val timed = state.events.filterNot { it.allDay }
     val time = rememberTimeFormatter(state.zone)
     LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        item { Text(dateText, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         state.serviceOffSince?.let { since ->
             item {
                 // FR-LCK-7: neutral, once; never nags
@@ -106,6 +105,7 @@ private fun Agenda(state: TodayState, onPlan: () -> Unit, onTurnOnBlocker: () ->
             }
         }
         item { PlanCard(state, onPlan) }
+        if (state.eveningOffer) item { EveningCard(state, onPlanTomorrow) }
         if (state.events.isEmpty()) item {
             Text(
                 stringResource(R.string.today_empty), style = MaterialTheme.typography.bodyLarge,
@@ -200,6 +200,34 @@ private fun PlanCard(state: TodayState, onPlan: () -> Unit) {
                 )
                 FilledTonalButton(onClick = onPlan) { Text(stringResource(R.string.plan_again)) }
             }
+            if (!state.locked) state.nextLock?.let { t ->
+                val time = rememberTimeFormatter(state.zone)
+                val c = LocalContext.current
+                Text(
+                    stringResource(if (t.reason == de.kronhardt.vorsatz.lock.LockReason.ALARM) R.string.next_lock_alarm else R.string.next_lock_fallback,
+                        de.kronhardt.vorsatz.tasks.TaskFormat.relative(c, t.day, state.day), time(t.at)),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        }
+    }
+}
+
+/** Evening card (FR-PLN-10, prototype home): plan tomorrow tonight, so the morning is a quick check. */
+@Composable
+private fun EveningCard(state: TodayState, onPlanTomorrow: () -> Unit) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer),
+        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(painterResource(R.drawable.ic_nights), null, Modifier.padding(end = 8.dp))
+                Text(stringResource(if (state.tomorrowPlanned) R.string.evening_card_done else R.string.evening_card_title), style = MaterialTheme.typography.titleMedium)
+            }
+            Text(stringResource(if (state.tomorrowPlanned) R.string.evening_card_done_body else R.string.evening_card_body), style = MaterialTheme.typography.bodyMedium)
+            if (state.tomorrowPlanned) FilledTonalButton(onClick = onPlanTomorrow) { Text(stringResource(R.string.evening_card_change) ) }
+            else Button(onClick = onPlanTomorrow) { Text(stringResource(R.string.evening_plan)) }
         }
     }
 }

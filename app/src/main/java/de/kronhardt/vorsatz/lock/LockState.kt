@@ -70,12 +70,15 @@ object LockMachine {
         return LockState.Postponed(e.reason, minOf(now.plus(Duration.ofMinutes(minutes)), latest), e.day)
     }
 
-    /** A completed session for [day] (or later) releases that day's lock (FR-LCK-6). */
+    /**
+     * A completed session for [day] releases that day's lock (FR-LCK-6). Planning tomorrow in the evening doesn't
+     * release today's lock.
+     */
     fun sessionComplete(s: LockState, day: LocalDate): LockState = when (s) {
         LockState.Unlocked -> s
-        is LockState.Locked -> if (!day.isBefore(s.day)) LockState.Unlocked else s
-        is LockState.Postponed -> if (!day.isBefore(s.day)) LockState.Unlocked else s
-        is LockState.TempUnlocked -> if (!day.isBefore(s.day)) LockState.Unlocked else s
+        is LockState.Locked -> if (day == s.day) LockState.Unlocked else s
+        is LockState.Postponed -> if (day == s.day) LockState.Unlocked else s
+        is LockState.TempUnlocked -> if (day == s.day) LockState.Unlocked else s
     }
 
     // ---- persistence: one line, stable across versions ----

@@ -76,7 +76,9 @@ class LockRepository(private val context: Context, private val db: VorsatzDataba
     // ---------------- settings ----------------
 
     /** Latest time a fallback lock can be postponed to (FR-TRG-4; 14:00 default, editable later). */
-    val latestPostponeTime: LocalTime get() = LocalTime.ofSecondOfDay(prefs.getInt(KEY_LATEST, 14 * 3600).toLong())
+    var latestPostponeTime: LocalTime
+        get() = LocalTime.ofSecondOfDay(prefs.getInt(KEY_LATEST, 14 * 3600).toLong())
+        set(v) { prefs.edit().putInt(KEY_LATEST, v.toSecondOfDay()).apply() }
 
     /** Emergency durations in minutes (FR-LCK-5, default 5/15/30). */
     val emergencyMinutes: List<Long> = listOf(5, 15, 30)
@@ -108,6 +110,9 @@ class LockRepository(private val context: Context, private val db: VorsatzDataba
         scope.launch { db.lock().log(LockEventEntity(at = now(), type = LockEventType.SERVICE_DISABLED_DETECTED, detail = since.toString())) }
         return since
     }
+
+    /** Reset (D-60): back to unlocked, no setup. */
+    fun clear() { prefs.edit().clear().commit(); _state.value = LockState.Unlocked }
 
     companion object {
         private const val KEY_STATE = "state"

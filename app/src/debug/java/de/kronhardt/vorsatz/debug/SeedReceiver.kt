@@ -16,12 +16,28 @@ import java.time.LocalDate
  *
  *   adb shell am broadcast -n de.kronhardt.vorsatz/.debug.SeedReceiver --es preset m4
  *   adb shell am broadcast -n de.kronhardt.vorsatz/.debug.SeedReceiver --es block com.android.chrome --ez lock true
+ *   adb shell am broadcast -n de.kronhardt.vorsatz/.debug.SeedReceiver --es fallback 15:42 [--ez preplanned_today true]
  */
 class SeedReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext as VorsatzApp
         val today = LocalDate.now()
         val preset = intent.getStringExtra("preset") ?: "m4"
+        // M6: fallback time (HH:mm, same every day, any clock app) and/or "today was planned last night"
+        if (intent.hasExtra("fallback") || intent.getBooleanExtra("preplanned_today", false)) {
+            if (app.lock.setupDate == null) app.lock.setupDate = today
+            intent.getStringExtra("fallback")?.let { t ->
+                app.trigger.clockChosen = true
+                app.trigger.settings = de.kronhardt.vorsatz.trigger.TriggerSettings(
+                    clockPackage = null, fallbackMode = de.kronhardt.vorsatz.trigger.FallbackMode.SAME,
+                    fallback = List(7) { java.time.LocalTime.parse(t) },
+                )
+            }
+            if (intent.getBooleanExtra("preplanned_today", false)) app.trigger.markPreplanned(today)
+            app.trigger.reschedule()
+            resultData = "trigger ${app.trigger.scheduled}"
+            return
+        }
         // M5: block the given packages (comma separated) and/or engage a lock as on a day without an alarm
         intent.getStringExtra("block")?.let { list ->
             val pending = goAsync()

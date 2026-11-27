@@ -1,5 +1,8 @@
 package de.kronhardt.vorsatz.tasks
 
+import de.kronhardt.vorsatz.ui.TabTopBar
+import de.kronhardt.vorsatz.ui.rememberTabScroll
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -64,8 +67,10 @@ fun TasksScreen(
     onComplete: (Long) -> Unit,
     onDelete: (TaskEntity) -> Unit,
 ) {
+    val scroll = rememberTabScroll()
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.tasks_title)) }) },
+        modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
+        topBar = { TabTopBar(stringResource(R.string.tasks_title), scroll) },
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
             // The extended FAB's animated label isn't exposed to accessibility (uiautomator showed it as NAF),

@@ -140,7 +140,8 @@ fun SessionScreen(
 
     BackHandler { leaving = true }
     val (stepNo, title) = when (s.step) {
-        SessionStep.TODAY -> 1 to R.string.step_today
+        SessionStep.RECHECK -> 1 to R.string.step_recheck
+        SessionStep.TODAY -> 1 to if (s.evening) R.string.step_tomorrow else R.string.step_today
         SessionStep.MINIMAL -> 1 to R.string.step_minimal
         else -> 2 to R.string.step_foresight
     }
@@ -164,6 +165,7 @@ fun SessionScreen(
                 s.loading -> Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                     CircularProgressIndicator(); Text(stringResource(R.string.session_loading), modifier = Modifier.padding(top = 16.dp))
                 }
+                s.step == SessionStep.RECHECK -> RecheckStep(s, vm, snackbar)
                 s.step == SessionStep.TODAY -> TodayStep(s, vm, snackbar, onContinue = { if (s.plan.accepted.isNotEmpty()) startWrite() else vm.continueChanged() })
                 s.step == SessionStep.MINIMAL -> MinimalStep(s, vm, snackbar, onWrite = ::startWrite)
                 s.step == SessionStep.FORESIGHT -> ForesightStep(s, vm, snackbar, onNewTask)
@@ -191,7 +193,7 @@ fun SessionScreen(
                         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(chosen?.id == cal.id, role = Role.RadioButton) { chosen = cal },
                             verticalAlignment = Alignment.CenterVertically) {
                             RadioButton(selected = chosen?.id == cal.id, onClick = null)
-                            Text(cal.accountName, modifier = Modifier.padding(start = 12.dp))
+                            Text(de.kronhardt.vorsatz.calendar.WriteTarget.label(cal), modifier = Modifier.padding(start = 12.dp))
                         }
                     }
                 }
@@ -207,7 +209,7 @@ fun SessionScreen(
             else AlertDialog(
                 onDismissRequest = { write = WriteStage.NONE },
                 icon = { Icon(painterResource(R.drawable.ic_event), contentDescription = null) },
-                title = { Text(pluralStringResource(R.plurals.write_title, items.size, items.size, target.displayName.ifBlank { target.accountName })) },
+                title = { Text(pluralStringResource(R.plurals.write_title, items.size, items.size, de.kronhardt.vorsatz.calendar.WriteTarget.label(target))) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         items.forEach { p ->
@@ -218,6 +220,10 @@ fun SessionScreen(
                         }
                         Text(stringResource(R.string.write_reminder, SessionViewModel.REMINDER_MIN), style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
+                        // a wrong pick must have a way back (user feedback on M5)
+                        if (s.writeTargets.size > 1) TextButton(onClick = { write = WriteStage.CHOOSE }, modifier = Modifier.padding(top = 4.dp)) {
+                            Text(stringResource(R.string.write_other_calendar))
+                        }
                     }
                 },
                 confirmButton = { TextButton(onClick = { write = WriteStage.NONE; vm.writeAccepted(target) }) { Text(stringResource(R.string.add)) } },
@@ -284,7 +290,7 @@ private fun TodayStep(s: SessionUi, vm: SessionViewModel, snackbar: SnackbarHost
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.padding(horizontal = 16.dp).padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.Bottom) {
-                Text(stringResource(R.string.today_heading), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                Text(stringResource(if (s.evening) R.string.tomorrow_heading else R.string.today_heading), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                 Text(stringResource(R.string.today_sub, TaskFormat.fullDate(s.day)), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -307,7 +313,7 @@ private fun TodayStep(s: SessionUi, vm: SessionViewModel, snackbar: SnackbarHost
                     leadingIcon = { Icon(painterResource(R.drawable.ic_inventory), null, Modifier.size(18.dp)) })
                 AssistChip(onClick = { openCalendarAt(c, s.now) }, label = { Text(stringResource(R.string.chip_calendar)) },
                     leadingIcon = { Icon(painterResource(R.drawable.ic_open_in_new), null, Modifier.size(18.dp)) })
-                AssistChip(onClick = vm::openMinimal, label = { Text(stringResource(R.string.chip_minimal)) },
+                if (!s.evening) AssistChip(onClick = vm::openMinimal, label = { Text(stringResource(R.string.chip_minimal)) },
                     leadingIcon = { Icon(painterResource(R.drawable.ic_looks_one), null, Modifier.size(18.dp)) })
             }
             if (s.plan.nofit.isNotEmpty()) Text(
@@ -331,7 +337,7 @@ private fun TodayStep(s: SessionUi, vm: SessionViewModel, snackbar: SnackbarHost
                     armed -> FilledTonalButton(onClick = { armed = false; vm.confirmUnchanged() }) {
                         Icon(painterResource(R.drawable.ic_check), null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.stays_same_confirm))
                     }
-                    else -> OutlinedButton(onClick = { armed = true }) { Text(stringResource(R.string.stays_same)) }
+                    else -> OutlinedButton(onClick = { armed = true }) { Text(stringResource(if (s.evening) R.string.stays_same_tomorrow else R.string.stays_same)) }
                 }
             }
             Button(onClick = onContinue, enabled = s.canContinue, modifier = Modifier.padding(start = 8.dp)) { Text(stringResource(R.string.continue_)) }
@@ -532,18 +538,62 @@ private fun DoneNote(s: SessionUi, onClose: () -> Unit, returnLabel: String?, on
             verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically), horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             BrandMark(72)
-            Text(stringResource(R.string.done_title), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+            Text(stringResource(if (s.evening) R.string.done_title_evening else R.string.done_title), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
             Text(
                 when {
                     s.written > 0 -> pluralStringResource(R.plurals.done_blocks, s.written, s.written)
                     s.result == TodayResult.CONFIRMED_UNCHANGED -> stringResource(R.string.done_confirmed)
                     else -> stringResource(R.string.done_changed)
-                },
+                } + if (s.evening) " " + stringResource(R.string.done_evening_sub) else "",
                 style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
             )
         }
         // FR-PLN-12: back to where the user came from (the intercepted app), otherwise just close
         if (returnLabel != null) Button(onClick = onContinueTo, modifier = Modifier.fillMaxWidth().padding(16.dp)) { Text(stringResource(R.string.done_continue, returnLabel)) }
         else Button(onClick = onClose, modifier = Modifier.fillMaxWidth().padding(16.dp)) { Text(stringResource(R.string.close)) }
+    }
+}
+
+// ---------------------------------------------------------------- re-check (FR-PLN-10, prototype "s_recheck")
+
+@Composable
+private fun RecheckStep(s: SessionUi, vm: SessionViewModel, snackbar: SnackbarHostState) {
+    val time = rememberTimeFormatter(s.zone)
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.weight(1f)) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp)) {
+                item {
+                    Text(stringResource(R.string.recheck_q), style = MaterialTheme.typography.headlineSmall)
+                    Text(stringResource(R.string.recheck_sub, TaskFormat.fullDate(s.day)), style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp, bottom = 16.dp))
+                }
+                if (s.events.isEmpty()) item { Text(stringResource(R.string.foresight_nothing), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                s.events.sortedWith(compareByDescending<EventInstance> { it.allDay }.thenBy { it.begin }).forEach { e ->
+                    item {
+                        val planned = e.eventId in s.plannedEventIds
+                        val bg = when { planned -> MaterialTheme.colorScheme.tertiaryContainer; e.blocksTime -> calendarTint(e.color); else -> MaterialTheme.colorScheme.surface }
+                        val fg = when { planned -> MaterialTheme.colorScheme.onTertiaryContainer; e.blocksTime -> textOnCalendarTint(bg); else -> MaterialTheme.colorScheme.onSurface }
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
+                            Text(if (e.allDay) stringResource(R.string.all_day) else time(e.begin), style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(64.dp))
+                            Surface(Modifier.weight(1f), shape = RoundedCornerShape(10.dp), color = bg,
+                                border = if (e.blocksTime || planned) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
+                                Text(e.title ?: stringResource(R.string.no_title), style = MaterialTheme.typography.bodyMedium, color = fg,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp))
+                            }
+                        }
+                    }
+                }
+            }
+            StepSnackbar(snackbar)
+        }
+        HorizontalDivider()
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            OutlinedButton(onClick = vm::recheckEdit) { Text(stringResource(R.string.recheck_edit)) }
+            Spacer(Modifier.weight(1f))
+            Button(onClick = vm::recheckOk) {
+                Icon(painterResource(R.drawable.ic_check), null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.recheck_ok))
+            }
+        }
     }
 }

@@ -21,7 +21,19 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.runtime.remember
+import de.kronhardt.vorsatz.tasks.TaskFormat
+import de.kronhardt.vorsatz.trigger.FallbackMode
+import de.kronhardt.vorsatz.ui.rememberTimeFormatter
+import java.time.LocalDate
+import java.time.LocalTime
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -56,7 +68,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.kronhardt.vorsatz.R
 
 /** Steps of the lock setup tunnel (FR-SET-1 subset for M5; prototype onboarding "block" … "exit"). */
-enum class LockSetupStep { WHY, BLOCK, ALLOW, ACCESSIBILITY, NOTIFICATIONS, BATTERY, EXIT }
+enum class LockSetupStep { WHY, CLOCK, FB_MODE, FB_TIMES, FB_LATEST, BLOCK, ALLOW, ACCESSIBILITY, NOTIFICATIONS, BATTERY, EXIT }
 
 private fun steps(): List<LockSetupStep> = LockSetupStep.entries.filter { it != LockSetupStep.NOTIFICATIONS || Build.VERSION.SDK_INT >= 33 }
 
@@ -131,6 +143,10 @@ fun LockSetupScreen(vm: LockViewModel, start: LockSetupStep, onClose: () -> Unit
                     Body(R.string.setup_why_body)
                     Body(R.string.setup_why_body2)
                 }
+                LockSetupStep.CLOCK -> ClockStep(vm)
+                LockSetupStep.FB_MODE -> FallbackModeStep(vm)
+                LockSetupStep.FB_TIMES -> FallbackTimesStep(vm)
+                LockSetupStep.FB_LATEST -> LatestStep(vm)
                 LockSetupStep.BLOCK -> {
                     Headline(R.string.setup_block_q)
                     Body(R.string.setup_block_sub)
@@ -234,4 +250,114 @@ private fun openAppInfo(c: android.content.Context) =
 private fun requestUnrestricted(c: android.content.Context) {
     runCatching { c.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.fromParts("package", c.packageName, null))) }
         .onFailure { openAppInfo(c) }
+}
+
+// ---------------------------------------------------------------- alarm steps (M6, FR-SET-1, prototype clock/fbMode/fbTimes/fbLatest)
+
+@Composable
+private fun ChoiceRow(selected: Boolean, title: String, sub: String?, onClick: () -> Unit) {
+    ListItem(
+        modifier = Modifier.selectable(selected, role = Role.RadioButton, onClick = onClick),
+        leadingContent = { RadioButton(selected = selected, onClick = null) },
+        headlineContent = { Text(title) },
+        supportingContent = sub?.let { { Text(it) } },
+    )
+}
+
+@Composable
+private fun ClockStep(vm: LockViewModel) {
+    val s by vm.trigger.collectAsStateWithLifecycle()
+    val apps = remember { vm.clockApps() }
+    val next = remember { vm.nextAlarm() }
+    val time = rememberTimeFormatter(java.time.ZoneId.systemDefault())
+    Headline(R.string.setup_clock_q)
+    Body(R.string.setup_clock_sub)
+    val nextText = next?.let { a ->
+        val d = a.at.atZone(java.time.ZoneId.systemDefault())
+        stringResource(R.string.next_alarm, TaskFormat.relative(LocalContext.current, d.toLocalDate(), java.time.LocalDate.now()), time(a.at))
+    }
+    apps.forEach { (pkg, label) ->
+        ChoiceRow(vm.clockChosen && s.clockPackage == pkg, label, nextText?.takeIf { next?.creatorPackage == pkg }) { vm.setClock(pkg) }
+    }
+    ChoiceRow(vm.clockChosen && s.clockPackage == null, stringResource(R.string.setup_clock_any), stringResource(R.string.setup_clock_any_sub)) { vm.setClock(null) }
+    Text(nextText ?: stringResource(R.string.next_alarm_none), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+@Composable
+private fun FallbackModeStep(vm: LockViewModel) {
+    val s by vm.trigger.collectAsStateWithLifecycle()
+    Headline(R.string.setup_fb_mode_q)
+    listOf(
+        FallbackMode.SAME to R.string.fb_same, FallbackMode.WEEKDAY_WEEKEND to R.string.fb_weekend, FallbackMode.EACH to R.string.fb_each,
+    ).forEach { (mode, label) ->
+        ChoiceRow(s.fallbackMode == mode, stringResource(label), null) {
+            // keep the times already set; the first (and the weekend) value carry over
+            val entered = when (mode) {
+                FallbackMode.SAME -> listOf(s.fallback[0])
+                FallbackMode.WEEKDAY_WEEKEND -> listOf(s.fallback[0], s.fallback[5])
+                FallbackMode.EACH -> s.fallback
+            }
+            vm.setFallback(mode, entered)
+        }
+    }
+}
+
+@Composable
+private fun FallbackTimesStep(vm: LockViewModel) {
+    val s by vm.trigger.collectAsStateWithLifecycle()
+    val time = rememberTimeFormatter(java.time.ZoneOffset.UTC)
+    Headline(R.string.setup_fb_times_q)
+    Body(R.string.setup_fb_times_sub)
+    val rows: List<Pair<String, Int>> = when (s.fallbackMode) {
+        FallbackMode.SAME -> listOf(stringResource(R.string.fb_every_day) to 0)
+        FallbackMode.WEEKDAY_WEEKEND -> listOf(stringResource(R.string.fb_mon_fri) to 0, stringResource(R.string.fb_sat_sun) to 5)
+        FallbackMode.EACH -> (0..6).map { TaskFormat.weekday(java.time.DayOfWeek.of(it + 1)) to it }
+    }
+    var editing by remember { mutableStateOf<Int?>(null) }
+    rows.forEach { (label, idx) ->
+        ListItem(
+            modifier = Modifier.clickable { editing = idx },
+            headlineContent = { Text(label) },
+            trailingContent = { Text(time(LocalDate.EPOCH.atTime(s.fallback[idx]).toInstant(java.time.ZoneOffset.UTC)), style = MaterialTheme.typography.titleMedium) },
+        )
+    }
+    editing?.let { idx ->
+        TimeDialog(s.fallback[idx], onDismiss = { editing = null }) { t ->
+            editing = null
+            val entered = when (s.fallbackMode) {
+                FallbackMode.SAME -> listOf(t)
+                FallbackMode.WEEKDAY_WEEKEND -> if (idx == 0) listOf(t, s.fallback[5]) else listOf(s.fallback[0], t)
+                FallbackMode.EACH -> s.fallback.toMutableList().also { it[idx] = t }
+            }
+            vm.setFallback(s.fallbackMode, entered)
+        }
+    }
+}
+
+@Composable
+private fun LatestStep(vm: LockViewModel) {
+    val latest by vm.latestPostpone.collectAsStateWithLifecycle()
+    val time = rememberTimeFormatter(java.time.ZoneOffset.UTC)
+    var editing by remember { mutableStateOf(false) }
+    Headline(R.string.setup_latest_q)
+    Body(R.string.setup_latest_sub)
+    ListItem(
+        modifier = Modifier.clickable { editing = true },
+        headlineContent = { Text(stringResource(R.string.setup_latest_label)) },
+        trailingContent = { Text(time(LocalDate.EPOCH.atTime(latest).toInstant(java.time.ZoneOffset.UTC)), style = MaterialTheme.typography.titleMedium) },
+    )
+    if (editing) TimeDialog(latest, onDismiss = { editing = false }) { t -> editing = false; vm.setLatestPostpone(t) }
+}
+
+/** M3 time picker in a dialog (FR-UI-4: times use the TimePicker). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TimeDialog(initial: LocalTime, onDismiss: () -> Unit, onSet: (LocalTime) -> Unit) {
+    val state = rememberTimePickerState(initial.hour, initial.minute, android.text.format.DateFormat.is24HourFormat(LocalContext.current))
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        text = { TimePicker(state) },
+        confirmButton = { TextButton(onClick = { onSet(LocalTime.of(state.hour, state.minute)) }) { Text(stringResource(R.string.set)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }

@@ -20,6 +20,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
+import java.time.LocalTime
+import de.kronhardt.vorsatz.calendar.CalendarRepository
+import de.kronhardt.vorsatz.calendar.DeviceCalendar
+import de.kronhardt.vorsatz.calendar.WriteTarget
+import de.kronhardt.vorsatz.trigger.FallbackMode
+import de.kronhardt.vorsatz.trigger.NextAlarm
+import de.kronhardt.vorsatz.trigger.Trigger
+import de.kronhardt.vorsatz.trigger.TriggerPlanner
+import de.kronhardt.vorsatz.trigger.TriggerSettings
 
 /** System status the lock depends on (FR-SET-1 steps, FR-LCK-7). */
 data class LockSetupStatus(val serviceOn: Boolean = false, val batteryUnrestricted: Boolean = false, val notificationsAllowed: Boolean = false)
@@ -81,11 +90,57 @@ class LockViewModel(app: Application) : AndroidViewModel(app) {
 
     fun keep(pkg: String) = viewModelScope.launch { vapp.blocklist.keep(pkg) }
 
+    // ---------------- trigger settings (M6, FR-TRG-1…4, FR-SET-1) ----------------
+
+    private val _trigger = MutableStateFlow(vapp.trigger.settings)
+    val trigger: StateFlow<TriggerSettings> = _trigger.asStateFlow()
+    private val _latest = MutableStateFlow(vapp.lock.latestPostponeTime)
+    val latestPostpone: StateFlow<LocalTime> = _latest.asStateFlow()
+    val clockChosen: Boolean get() = vapp.trigger.clockChosen
+
+    fun clockApps(): List<Pair<String, String>> = vapp.catalog.clockApps()
+    fun nextAlarm(): NextAlarm? = vapp.trigger.nextAlarm()
+    fun nextLock(): Trigger? = vapp.trigger.scheduled
+    fun eveningTime(): LocalTime = vapp.trigger.eveningReminderTime()
+    fun eveningLearned(): Boolean = vapp.trigger.eveningStarts().size >= 3
+    fun resetEvening() { vapp.trigger.resetEveningLearning(); _snacks.tryEmit(LockSnack(str(R.string.snack_evening_reset))) }
+
+    fun setClock(pkg: String?) { vapp.trigger.clockChosen = true; saveTrigger(_trigger.value.copy(clockPackage = pkg)) }
+
+    /** The fallback times as entered (one, two or seven), expanded to all weekdays. */
+    fun setFallback(mode: FallbackMode, entered: List<LocalTime>) =
+        saveTrigger(_trigger.value.copy(fallbackMode = mode, fallback = TriggerPlanner.expand(mode, entered)))
+
+    fun setLatestPostpone(t: LocalTime) { vapp.lock.latestPostponeTime = t; _latest.value = t }
+
+    private fun saveTrigger(s: TriggerSettings) { vapp.trigger.settings = s; _trigger.value = s }
+
+    // ---------------- write calendar (D-20, user feedback on M5) ----------------
+
+    private val _targets = MutableStateFlow<List<DeviceCalendar>>(emptyList())
+    val writeTargets: StateFlow<List<DeviceCalendar>> = _targets.asStateFlow()
+
+    fun loadWriteTargets() = viewModelScope.launch {
+        val c = getApplication<Application>()
+        _targets.value = runCatching { WriteTarget.candidates(c, CalendarRepository(c.contentResolver).calendars()) }.getOrDefault(emptyList())
+    }
+
+    fun writeTarget(): DeviceCalendar? = WriteTarget.selected(getApplication(), _targets.value)
+    fun setWriteTarget(id: Long) { WriteTarget.remember(getApplication(), id); _targets.value = _targets.value.toList() }
+
+    // ---------------- reset (D-60) ----------------
+
+    /** Not during a lock: resetting would be an instant unlock (D-6). */
+    fun canReset(): Boolean = vapp.lock.effective() is LockState.Unlocked
+
+    fun resetAll(onDone: () -> Unit) = viewModelScope.launch { if (canReset()) { vapp.resetAll(); onDone() } }
+
     /** End of the lock setup tunnel: the confirmed suggestions become the blocklist, and the setup date is recorded. */
     fun finishSetup(selected: List<InstalledApp>) = viewModelScope.launch {
         vapp.blocklist.add(selected) { it.suggest?.name ?: "USER" }
         if (vapp.lock.setupDate == null) vapp.lock.setupDate = LocalDate.now()
         vapp.blocklist.reconcileInstalled()
+        vapp.trigger.reschedule()
     }
 
     /** Debug builds only (D-55): engage a lock as on a day without an alarm, to try the blocker before M6. */

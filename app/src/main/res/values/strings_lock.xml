@@ -39,7 +39,7 @@
     <string name="nav_settings">Settings</string>
     <string name="settings_title">Settings</string>
     <string name="settings_lock">Lock</string>
-    <string name="settings_lock_state">Lock</string>
+    <string name="settings_lock_state">Status</string>
     <string name="lock_state_unlocked">Unlocked</string>
     <string name="lock_state_locked">Locked until today is planned</string>
     <string name="lock_state_postponed">Postponed until %1$s</string>
@@ -109,7 +109,7 @@
     <string name="setup_open_app_info">Open App info</string>
     <string name="setup_acc_done">Blocker is on</string>
     <string name="setup_notif_q">Notifications</string>
-    <string name="setup_notif_sub">Vorsatz tells you once when it blocks a newly installed app, with Undo. Later also a quiet check-in after planned blocks.</string>
+    <string name="setup_notif_sub">One evening reminder to plan tomorrow, and a note with Undo when Vorsatz blocks a newly installed app. Later also a quiet check-in after planned blocks.</string>
     <string name="setup_notif_allow">Allow notifications</string>
     <string name="setup_allowed">Allowed</string>
     <string name="setup_battery_q">Keep it running</string>

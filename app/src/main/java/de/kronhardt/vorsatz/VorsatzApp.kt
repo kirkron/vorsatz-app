@@ -12,6 +12,8 @@ import de.kronhardt.vorsatz.lock.AppCatalog
 import de.kronhardt.vorsatz.lock.BlocklistRepository
 import de.kronhardt.vorsatz.lock.LockRepository
 import de.kronhardt.vorsatz.planning.SessionStats
+import de.kronhardt.vorsatz.trigger.TriggerRepository
+import kotlinx.coroutines.withContext
 
 /** Application-wide singletons (manual DI, D-2). */
 class VorsatzApp : Application() {
@@ -22,6 +24,19 @@ class VorsatzApp : Application() {
     val lock: LockRepository by lazy { LockRepository(this, database, appScope) }
     val catalog: AppCatalog by lazy { AppCatalog(this) }
     val blocklist: BlocklistRepository by lazy { BlocklistRepository(this, database, lock, catalog) }
+    val trigger: TriggerRepository by lazy { TriggerRepository(this, lock) }
+
+    /**
+     * Reset (D-60): deletes tasks, plans, sessions, blocked apps and every setting. Blocks already written to the
+     * calendar stay there. Not available during a lock (it would be an instant unlock, D-6).
+     */
+    suspend fun resetAll() {
+        withContext(Dispatchers.IO) { database.clearAllTables() }
+        attachments.cleanupOrphans(emptySet())
+        trigger.clear()
+        lock.clear()
+        listOf("settings", "blocklist").forEach { getSharedPreferences(it, MODE_PRIVATE).edit().clear().commit() }
+    }
 
     /** The user's usual planning time (FR-PLN-8): median of the last 14 sessions, null with fewer than 3. */
     suspend fun usualSessionMinutes(): Int? = SessionStats.usualMinutes(database.planning().recentDurations(14))
@@ -30,5 +45,7 @@ class VorsatzApp : Application() {
         super.onCreate()
         // Remove attachment files no task references any more (discarded captures, deleted tasks; D-52).
         appScope.launch { attachments.cleanupOrphans(database.tasks().allAttachmentFiles().toSet()) }
+        // FR-TRG-6/7: every app start re-plans the trigger and catches up a missed one
+        trigger.reschedule()
     }
 }

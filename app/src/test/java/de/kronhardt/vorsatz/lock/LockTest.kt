@@ -57,6 +57,7 @@ class LockTest {
         val l = LockState.Locked(LockReason.ALARM, at("07:00"), day)
         assertEquals(LockState.Unlocked, LockMachine.sessionComplete(l, day))
         assertEquals(l, LockMachine.sessionComplete(l, day.minusDays(1)))    // yesterday's session doesn't count
+        assertEquals(l, LockMachine.sessionComplete(l, day.plusDays(1)))     // planning tomorrow doesn't unlock today
         assertEquals(LockState.Unlocked, LockMachine.sessionComplete(LockMachine.emergency(l, 5, at("07:01"), zone)!!, day))
     }
 

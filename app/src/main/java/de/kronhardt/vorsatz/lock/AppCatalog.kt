@@ -65,6 +65,13 @@ class AppCatalog(private val context: Context) {
 
     fun launchIntent(pkg: String): Intent? = pm.getLaunchIntentForPackage(pkg)
 
+    /** Home-screen apps (launchers). */
+    fun homes(): Set<String> = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0).mapTo(HashSet()) { it.activityInfo.packageName }
+
+    /** Clock apps that can show alarms (setup: "Which app wakes you?", FR-TRG-2). */
+    fun clockApps(): List<Pair<String, String>> =
+        pm.queryIntentActivities(Intent(AlarmClock.ACTION_SHOW_ALARMS), 0).map { it.activityInfo.packageName }.distinct().map { it to label(it) }
+
     fun icon(pkg: String, sizePx: Int): Bitmap? = runCatching {
         val d = pm.getApplicationIcon(pkg)
         Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888).also { b ->

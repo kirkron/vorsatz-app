@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Trigger, evening pre-planning, settings and reset (M6). English (default); every key also in values-de. -->
+<resources>
+    <!-- Evening reminder (FR-PLN-13) -->
+    <string name="channel_evening">Evening reminder</string>
+    <string name="evening_title">Plan tomorrow now?</string>
+    <string name="evening_text">Then the morning is one tap. Takes a few minutes.</string>
+    <string name="evening_plan">Plan tomorrow</string>
+    <string name="evening_later">In 30 min</string>
+    <string name="evening_dismiss">Dismiss</string>
+    <string name="evening_card_title">Plan tomorrow tonight?</string>
+    <string name="evening_card_body">Then the morning only needs a quick check.</string>
+    <string name="evening_card_done">Tomorrow is planned</string>
+    <string name="evening_card_done_body">The morning will be a quick check.</string>
+    <string name="evening_card_change">Plan again</string>
+
+    <!-- Session: evening and re-check (FR-PLN-10) -->
+    <string name="step_recheck">Quick check</string>
+    <string name="step_tomorrow">Tomorrow</string>
+    <string name="tomorrow_heading">Plan tomorrow</string>
+    <string name="stays_same_tomorrow">Tomorrow stays as it is</string>
+    <string name="done_title_evening">Tomorrow is planned</string>
+    <string name="done_evening_sub">The morning will be a quick check.</string>
+    <string name="recheck_q">You planned today last night</string>
+    <string name="recheck_sub">%1$s. Still fine?</string>
+    <string name="recheck_edit">Make changes</string>
+    <string name="recheck_ok">Still fine</string>
+    <string name="write_other_calendar">Other calendar</string>
+
+    <!-- Setup: alarm (FR-SET-1, FR-TRG-1…4) -->
+    <string name="setup_clock_q">Which app wakes you?</string>
+    <string name="setup_clock_sub">Vorsatz locks when its alarm first rings.</string>
+    <string name="setup_clock_any">Any clock app</string>
+    <string name="setup_clock_any_sub">Every alarm between 04:00 and 12:00 counts.</string>
+    <string name="next_alarm">Next alarm: %1$s, %2$s</string>
+    <string name="next_alarm_none">No alarm is set at the moment.</string>
+    <string name="setup_fb_mode_q">On days without an alarm, when should the lock start?</string>
+    <string name="fb_same">The same time every day</string>
+    <string name="fb_weekend">Different on weekends</string>
+    <string name="fb_each">Different for each day</string>
+    <string name="setup_fb_times_q">Lock at</string>
+    <string name="setup_fb_times_sub">Only on days without an alarm.</string>
+    <string name="fb_every_day">Every day</string>
+    <string name="fb_mon_fri">Monday – Friday</string>
+    <string name="fb_sat_sun">Saturday – Sunday</string>
+    <string name="setup_latest_q">Postpone until at most</string>
+    <string name="setup_latest_sub">On days without an alarm you can push the lock back, but not past this time.</string>
+    <string name="setup_latest_label">Latest</string>
+
+    <!-- Settings -->
+    <string name="settings_next_lock">Next lock</string>
+    <string name="next_lock_alarm">Next lock: %1$s at %2$s (alarm)</string>
+    <string name="next_lock_fallback">Next lock: %1$s at %2$s (no alarm)</string>
+    <string name="next_lock_none">Not scheduled</string>
+    <string name="next_lock_short_alarm">%1$s at %2$s (alarm)</string>
+    <string name="next_lock_short_fallback">%1$s at %2$s (no alarm)</string>
+    <string name="settings_alarm_source">Alarm source</string>
+    <string name="settings_not_set">Not set</string>
+    <string name="settings_morning_window">morning window 04:00–12:00</string>
+    <string name="settings_fallback">Lock on days without an alarm</string>
+    <string name="fb_summary">%1$s · postpone until %2$s</string>
+    <string name="fb_summary_same">%1$s every day</string>
+    <string name="fb_summary_weekend">Mon–Fri %1$s, Sat–Sun %2$s</string>
+    <string name="fb_summary_each">Set per day</string>
+    <string name="settings_planning">Planning</string>
+    <string name="settings_write_to">Write blocks to</string>
+    <string name="settings_write_reminder">reminder %1$d min before</string>
+    <string name="settings_evening">Evening reminder</string>
+    <string name="settings_evening_learned">%1$s · learned from when you actually plan · tap to reset</string>
+    <string name="settings_evening_default">%1$s · learns from when you actually plan</string>
+    <string name="snack_evening_reset">Evening reminder back to 20:00. It learns again from when you plan.</string>
+    <string name="settings_app">App</string>
+    <string name="settings_reset">Reset Vorsatz</string>
+    <string name="settings_reset_sub">Delete all tasks, plans and settings</string>
+    <string name="settings_reset_locked">Available once today’s lock is over: resetting now would end it.</string>
+    <string name="reset_title">Reset Vorsatz?</string>
+    <string name="reset_body">This deletes all tasks, plans, blocked apps and settings, and can’t be undone. Blocks already in your calendar stay there, and the blocker permission stays on.</string>
+    <string name="reset_confirm">Reset</string>
+</resources>
