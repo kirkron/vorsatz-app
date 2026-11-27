@@ -12,8 +12,9 @@ cd tools/e2e && python m2_flow.py               # SERIAL=<device> to target anot
 ```
 
 - `m2_flow.py`: tasks, tunnel, recurrence (exit criterion of M2), Undo, swipes, share target, Quick Settings tile, German strings.
-- `m4_flow.py`: planning session. Adds a throw-away "com.google" calendar (`vorsatz.e2e@example.com`) through the
-  provider's sync-adapter URI, because the emulator has no Google account. Covers set aside / Undo / Bring back,
+- `m4_flow.py`: planning session. Seeds three tasks (SeedReceiver) and a local test calendar with two events; the
+  debug-only flag file `files/e2e_write_local` lets that local calendar stand in for the Google one (the emulator
+  has no Google account, and the provider deletes fake "com.google" calendars, D-55). Covers set aside / Undo / Bring back,
   dragging a card, Add, the WRITE_CALENDAR request, the write confirmation, foresight, the end note, "Today stays
   as it is", a prep task and minimal mode, and checks the written event in the provider (title, `[Vorsatz]`
   marker, time zone, 15-min reminder): the M4 exit criterion.
@@ -24,4 +25,4 @@ cd tools/e2e && python m2_flow.py               # SERIAL=<device> to target anot
 - All run `pm clear` first, so **never run them against the user's phone with real data** (they refuse unless
   `E2E_ALLOW_DEVICE=1`).
 - Run them from `tools/e2e` with plain `python` (not `python -I`), so `ui.py` is importable.
-- Animations are switched off by `m4_flow.py`; for `m2_flow.py` do it yourself (`settings put global *_animation_scale 0`).
+- Animations are switched off by `m4_flow.py` and `m5_flow.py`; for `m2_flow.py` do it yourself (`settings put global *_animation_scale 0`).
