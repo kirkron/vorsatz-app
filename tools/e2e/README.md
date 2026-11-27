@@ -22,7 +22,10 @@ cd tools/e2e && python m2_flow.py               # SERIAL=<device> to target anot
   `settings put secure`, checks the overlay, Plan now → session → "Continue to Chrome" (M5 exit criterion),
   emergency access, Settings and the setup tunnel. uiautomator suspends accessibility services, so while the overlay
   is up the script reads the debug log and taps the button positions the overlay logs.
+- `m6_flow.py`: the trigger. Seeds a fallback time two minutes ahead and checks the lock engages on time (and sends
+  Chrome home, D-59), a catch-up after a missed trigger (blocker switched off so the app really stays stopped),
+  evening pre-planning via the reminder's intent, and the morning re-check. Takes about 5 minutes (it waits for real time).
 - All run `pm clear` first, so **never run them against the user's phone with real data** (they refuse unless
   `E2E_ALLOW_DEVICE=1`).
 - Run them from `tools/e2e` with plain `python` (not `python -I`), so `ui.py` is importable.
-- Animations are switched off by `m4_flow.py` and `m5_flow.py`; for `m2_flow.py` do it yourself (`settings put global *_animation_scale 0`).
+- Animations are switched off by `m4_flow.py`, `m5_flow.py` and `m6_flow.py`; for `m2_flow.py` do it yourself (`settings put global *_animation_scale 0`).
