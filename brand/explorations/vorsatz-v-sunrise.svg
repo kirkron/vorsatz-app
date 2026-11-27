@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="432" height="432">
+  <title>Vorsatz: V with sunrise</title>
+  <rect width="108" height="108" fill="#2B2450"/>
+  <g transform="translate(54 54) scale(.74) translate(-54 -54)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- the V: two slopes of a valley -->
+    <path d="M22 28 L54 80 L86 28" stroke="#F3E9FF" stroke-width="8"/>
+    <!-- the sun rising in the notch -->
+    <path d="M45 46 A9 9 0 0 1 63 46" stroke="#FFB86B" stroke-width="6"/>
+  </g>
+</svg>

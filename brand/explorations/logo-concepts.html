@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vorsatz Logo Concepts</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FEF7FF;--fg:#1D1B20;--muted:#49454F;--line:#CAC4D0;--card:#F3EDF7;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141218;--fg:#E6E0E9;--muted:#CAC4D0;--line:#49454F;--card:#211F26;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141218;--fg:#E6E0E9;--muted:#CAC4D0;--line:#49454F;--card:#211F26;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif;padding:24px 16px 64px}
+main{max-width:1180px;margin:0 auto}
+h1{font-size:32px;margin:0 0 4px}h2{font-size:22px;margin:0 0 4px}
+p{margin:0;color:var(--muted);line-height:1.5}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+button{font:inherit;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:20px;padding:8px 16px;cursor:pointer}
+section{background:var(--card);border-radius:24px;padding:24px;margin-bottom:24px}
+.row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;margin-top:20px}
+.cell{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.ico{display:block}
+.circle{border-radius:50%;overflow:hidden}
+.squircle{border-radius:28%;overflow:hidden}
+.full{position:relative}
+.full .safe{position:absolute;inset:0;pointer-events:none}
+.lockup{display:flex;align-items:center;gap:16px;padding:16px 20px;border-radius:16px}
+.lockup span{font-size:40px;font-weight:700;letter-spacing:.2px}
+.home{display:grid;grid-template-columns:repeat(4,56px);gap:16px 20px;padding:20px;border-radius:20px}
+.home .app{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px}
+.dummy{width:56px;height:56px;border-radius:50%}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Concept A: arc over a gap ("Satz" = leap). Colors come from CSS vars --fg / --accent. -->
+  <symbol id="arc" viewBox="0 0 108 108">
+    <g transform="translate(54 54) scale(.82) translate(-54 -57)">
+      <path d="M26 74 H42 C46 40 72 38 77 56" fill="none" style="stroke:var(--ifg)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="83" cy="73" r="6.5" style="fill:var(--iac)"/>
+    </g>
+  </symbol>
+  <!-- Concept B1: V with sunrise arc in the notch -->
+  <symbol id="vsun" viewBox="0 0 108 108">
+    <g transform="translate(54 54) scale(.74) translate(-54 -54)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 28 L54 80 L86 28" style="stroke:var(--ifg)" stroke-width="8"/>
+      <path d="M45 46 A9 9 0 0 1 63 46" style="stroke:var(--iac)" stroke-width="6"/>
+    </g>
+  </symbol>
+  <!-- Concept B2: same, plus a short horizon line under the sun -->
+  <symbol id="vsun2" viewBox="0 0 108 108">
+    <g transform="translate(54 54) scale(.74) translate(-54 -54)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 28 L54 80 L86 28" style="stroke:var(--ifg)" stroke-width="8"/>
+      <path d="M45 46 A9 9 0 0 1 63 46" style="stroke:var(--iac)" stroke-width="6"/>
+      <path d="M43 54 H65" style="stroke:var(--iac)" stroke-width="4"/>
+    </g>
+  </symbol>
+</svg>
+
+<main>
+<header>
+  <div><h1>Vorsatz · logo concepts</h1><p>Android adaptive icons: a 108 dp canvas, a 66 dp safe zone, launcher masks, and a monochrome themed layer (Android 13+).</p></div>
+  <button id="theme">Light / dark page</button>
+</header>
+<div id="out"></div>
+</main>
+
+<script>
+const PAL = {
+  dawnDark:  { name:'Dawn · dark',  bg:'#2B2450', fg:'#F3E9FF', ac:'#FFB86B' },
+  dawnLight: { name:'Dawn · light', bg:'#FFF0DE', fg:'#3A2F78', ac:'#D0611A' },
+  themedL:   { name:'Themed icon · light (system tints mono layer)', bg:'#E8DEF8', fg:'#4A4458', ac:'#4A4458' },
+  themedD:   { name:'Themed icon · dark',  bg:'#4A4458', fg:'#E8DEF8', ac:'#E8DEF8' },
+};
+const CONCEPTS = [
+  { id:'arc',   title:'A · Arc over a gap', text:'One stroke: the ground, the take-off, the leap ("Satz"). The dot is the Vorsatz you land on. It also reads as a sunrise arc and as bridging the Knowledge–Behavior Gap.' },
+  { id:'vsun',  title:'B1 · V with sunrise', text:'The initial V as two slopes of a valley, with the sun rising in the notch: looking through the mountains at the morning.' },
+  { id:'vsun2', title:'B2 · V with sunrise and horizon', text:'Like B1, with a short horizon line, so it reads as a sunrise more quickly at small sizes.' },
+];
+const icon = (id, p, size, shape) => `<svg class="ico ${shape}" width="${size}" height="${size}" viewBox="0 0 108 108" role="img" aria-label="${id} ${p.name}" style="--ifg:${p.fg};--iac:${p.ac}"><rect width="108" height="108" fill="${p.bg}"/><use href="#${id}"/></svg>`;
+const cell = (inner, label) => `<div class="cell">${inner}<span>${label}</span></div>`;
+function render(){
+  document.getElementById('out').innerHTML = CONCEPTS.map(c => {
+    const big = Object.values(PAL).slice(0,2).map(p => cell(icon(c.id, p, 160, 'circle'), p.name + ' · circle') + cell(icon(c.id, p, 160, 'squircle'), 'squircle')).join('');
+    const full = cell(`<div class="full">${icon(c.id, PAL.dawnDark, 160, '')}<svg class="safe" viewBox="0 0 108 108" width="160" height="160"><circle cx="54" cy="54" r="33" fill="none" stroke="#FF4D8D" stroke-width=".8" stroke-dasharray="2 2"/><rect x="18" y="18" width="72" height="72" fill="none" stroke="#4DD2FF" stroke-width=".6" stroke-dasharray="2 2"/></svg></div>`, 'full 108 dp canvas · pink = 66 dp safe zone');
+    const sizes = [96,48,32,24].map(s => cell(icon(c.id, PAL.dawnDark, s, 'circle'), s + ' px')).join('') + [96,48,24].map(s => cell(icon(c.id, PAL.dawnLight, s, 'circle'), s + ' px')).join('');
+    const themed = [PAL.themedL, PAL.themedD].map(p => cell(icon(c.id, p, 96, 'circle'), p.name)).join('');
+    const home = (bg, fg) => `<div class="home" style="background:${bg};color:${fg}">${['Clock','Calendar','Vorsatz','Maps'].map(n => `<div class="app">${n === 'Vorsatz' ? icon(c.id, PAL.dawnDark, 56, 'circle') : `<div class="dummy" style="background:${fg};opacity:.18"></div>`}<span>${n}</span></div>`).join('')}</div>`;
+    return `<section><h2>${c.title}</h2><p>${c.text}</p>
+      <div class="row">${big}${full}</div>
+      <div class="row">${sizes}</div>
+      <div class="row">${themed}${cell(home('#F3EDF7','#1D1B20'),'home screen · light')}${cell(home('#1D1B20','#E6E0E9'),'home screen · dark')}</div></section>`;
+  }).join('');
+}
+render();
+document.getElementById('theme').addEventListener('click', () => {
+  const r = document.documentElement; const dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  r.dataset.theme = dark ? 'light' : 'dark';
+});
+</script>
+</body>
+</html>

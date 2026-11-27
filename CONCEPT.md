@@ -1,6 +1,6 @@
 # Vorsatz: Concept & Specification
 
-> **Status:** v0.5 (2026-11-27). Includes the decisions from prototype v0.1 feedback (D-30 to D-39) and v0.2 feedback (D-40, D-41), the name (D-42) and the CPT positioning (§5.5, D-43). Prototype v0.2 implements everything up to D-39. D-40 is only partly implemented (events, not suggestion cards), and D-41 exists only in this spec. No app code yet.
+> **Status:** v0.6 (2026-11-27). Includes the decisions from prototype v0.1 feedback (D-30 to D-39) and v0.2 feedback (D-40, D-41), the name (D-42), the CPT positioning (§5.5, D-43), and the logo, color theme and brand rules (D-44 to D-46, brand/STYLEGUIDE.md). Prototype v0.2 implements everything up to D-39. D-40 is only partly implemented (events, not suggestion cards), and D-41 exists only in this spec. No app code yet.
 > **Owner:** Kirill, who is both the designer and the only user. All goals are self-set.
 > **Name:** Vorsatz (German for "intention"; see `D-42`). Repo: `vorsatz-app`. Formerly the working name "AlarmPlanner".
 > **Target device:** nubia Z60 Ultra, Android 15 (nubia MyOS). Other phones may follow later.
@@ -363,7 +363,11 @@ If a later feature would weaken any of these properties, it MUST be discussed wi
 ### 6.8 Visual and interaction design (FR-UI)
 
 - **FR-UI-1** Follow **Material Design 3** (https://m3.material.io/) throughout (`D-28`). Use the `androidx.compose.material3` components. Don't build a custom component when an M3 component covers the need. Where the guidelines and this document conflict, ask the user.
-- **FR-UI-2** **Color:** M3 color roles only, with no hard-coded colors in composables. Use dynamic color (Material You, API 31+) when the device provides it, and fall back to one baseline scheme generated with the Material Theme Builder. Light and dark themes both follow the system setting.
+- **FR-UI-2** **Color** (`D-45`): M3 color roles only, with no hard-coded colors in composables.
+  - **Default is the brand theme:** a scheme generated at runtime from the seeds Violet #6A40A5 (primary) and Amber #FFB547 (tertiary) with material-color-utilities, Tonal Spot style.
+  - **Dynamic color** (Material You, API 31+) is an opt-in setting.
+  - Light and dark themes follow the system setting.
+  - Role meanings are fixed in **[brand/STYLEGUIDE.md](brand/STYLEGUIDE.md)**. Most importantly, tertiary (orange) means "planned or committed" and nothing else.
 - **FR-UI-3** **Typography and shape:** the M3 type scale and shape scale via `MaterialTheme`. The typeface is **Atkinson Hyperlegible Next** for every role (`D-29`), set in `MaterialTheme.typography` and not per composable. It is bundled as a variable font in `res/font` (SIL OFL 1.1, license file included) rather than using downloadable fonts, so it works offline and without Play Services. Keep the M3 sizes and line heights, and check that weights 400/500 read as intended. Tunnel questions use `headlineSmall` or `headlineMedium`, one per screen.
 - **FR-UI-4** **Component mapping:**
   - each tunnel step is a full-screen pane with a top app bar (back, step title), a `LinearProgressIndicator` for progress, the question, and its answer controls,
@@ -378,6 +382,16 @@ If a later feature would weaken any of these properties, it MUST be discussed wi
 - **FR-UI-8** **Swipe navigation in tunnels** (onboarding, task tunnel): swipe right goes back (always). Swipe left goes forward only if the current step is already answered (or passes its own check). Otherwise the app shows a short "Answer or skip this step first" message. The threshold is ≥ 70 dp of horizontal travel, at least twice the vertical. Text fields keep their normal touch behaviour.
 - **FR-UI-9** **Undo instead of confirmation dialogs** (`D-30`): every action that removes, completes, sets aside, answers or adapts something shows an M3 snackbar with **Undo** (about 6 s). Discarding a half-entered task and leaving the planning session still use a dialog, because they can't be undone.
 - **FR-UI-7** **Window sizes:** phone portrait first. The app must remain usable in landscape and on the foldable or tablet layouts that M3 window-size classes describe, but these aren't optimised in v1.
+- **FR-UI-10** **App icon and brand** (`D-44`), source files in `brand/`:
+  - **Mark:** "leap across days". Three day cells (today, an empty day, the planned day in amber) and a tapered leap (*Satz*) from today onto the planned day. The leap is 3.88 → 7.5 wide, has round ends, and sits an equal 3.5 above both days (design units; the final mark is scaled to 86 %). Margins to the 72 dp visible area are ≥ 14.7 dp left and right, 15.2 top and 18.2 bottom, so the mark sits slightly above centre. Keep these margins when converting to a vector drawable.
+  - **Colors:** Violet #6A40A5, Dusk #4F3F68, Amber #FFB547, plus Lavender #C49AFF (top of the gradient), Night #2A2140, Ember #E07A10 and Ember Text #B35900. Where each one goes, and the contrast rules, are in [brand/STYLEGUIDE.md](brand/STYLEGUIDE.md). The splash background is Dusk.
+  - **Adaptive icon:**
+    - foreground = `brand/vorsatz-leap-mono.svg` geometry in white plus the amber day,
+    - background = the gradient,
+    - monochrome layer (themed icons, Android 13+) = `vorsatz-leap-mono.svg`.
+
+    The mark stays inside the 66 dp safe zone. Convert to Android vector drawables at M0.
+  - **No wordmark** (`D-46`): the mark always stands alone. The name is never set as a logo or lockup. The launcher label and in-text mentions are ordinary system or UI text.
 
 ---
 
@@ -620,6 +634,9 @@ BlockRule(packageName, label, source: SUGGESTED|USER), WebBlockRule(domain, sour
 | D-41 | Dragging a suggestion onto another makes the other one move (swap, else nearest free), live while dragging; events and added blocks never move | Prototype v0.2 feedback |
 | D-42 | Name **Vorsatz**, repo `vorsatz-app`. Package id: `de.kronhardt.vorsatz` unless the user picks another at M0 | User choice. *Vorsätze* are implementation intentions (Gollwitzer), and the morning plan is a set of them. No conflicting app found (Google Play, App Store and GitHub web search, 2026-11-27). |
 | D-43 | The app is positioned as a CPT/persuasion hybrid; the five properties in §5.5 are binding | Kronhardt & Gerken (2026) criterion applied honestly |
+| D-44 | Logo: "leap across days", variant L5 (slim taper), at 86 %; Violet #6A40A5 (the color rejected for KonCheck), Dusk #4F3F68 and Amber #FFB547 | User choice after the logo iterations in `brand/logo-leap.html` |
+| D-45 | In-app color: brand theme (seeds Violet + Amber) by default, dynamic color opt-in; orange (tertiary) means "planned" only | User choice |
+| D-46 | No wordmark; the mark stands alone | User: the name set in type doesn't look appealing |
 
 ## 12. References
 

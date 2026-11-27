@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="432" height="432">
+  <title>Vorsatz: arc over a gap</title>
+  <!-- 108×108 = Android adaptive icon canvas; content stays inside the 66 dp safe circle -->
+  <rect width="108" height="108" fill="#2B2450"/>
+  <g transform="translate(54 54) scale(.82) translate(-54 -57)">
+    <!-- ground, take-off and leap as one stroke -->
+    <path d="M26 74 H42 C46 40 72 38 77 56" fill="none" stroke="#F3E9FF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- the Vorsatz: where you land -->
+    <circle cx="83" cy="73" r="6.5" fill="#FFB86B"/>
+  </g>
+</svg>
