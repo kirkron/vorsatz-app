@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vorsatz Prototype</title>
-<!-- Click prototype v0.2 for ../CONCEPT.md. Single file, no build. Fonts/icons load from Google Fonts (needs internet). -->
+<!-- Click prototype v0.3 for ../CONCEPT.md. Single file, no build. Fonts/icons load from Google Fonts (needs internet). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet">
@@ -12,37 +12,16 @@
 <style>
 /* ===== M3 baseline color scheme (tokens) ===== */
 :root{
-  --primary:#6750A4;--on-primary:#FFFFFF;--primary-container:#EADDFF;--on-primary-container:#4F378B;
-  --secondary:#625B71;--on-secondary:#FFFFFF;--secondary-container:#E8DEF8;--on-secondary-container:#4A4458;
-  --tertiary:#7D5260;--tertiary-container:#FFD8E4;--on-tertiary-container:#633B48;
-  --error:#B3261E;--error-container:#F9DEDC;--on-error-container:#8C1D18;
-  --surface:#FEF7FF;--on-surface:#1D1B20;--on-surface-variant:#49454F;
-  --outline:#79747E;--outline-variant:#CAC4D0;
-  --sc-lowest:#FFFFFF;--sc-low:#F7F2FA;--sc:#F3EDF7;--sc-high:#ECE6F0;--sc-highest:#E6E0E9;
-  --inverse-surface:#322F35;--inverse-on-surface:#F5EFF7;--inverse-primary:#D0BCFF;
-  --page:#DCD6E2;--frame:#1B1B1F;
+  /* Brand theme (FR-UI-2, D-45): generated with material-color-utilities, SchemeFidelity from Violet #6A40A5; tertiary roles from a Fidelity scheme of Amber #FFB547. Do not hand-edit; see brand/tools/generate-scheme.cjs */
+  --primary:#52268C;--on-primary:#FFFFFF;--primary-container:#6A40A5;--on-primary-container:#DCC1FF;--secondary:#685780;--on-secondary:#FFFFFF;--secondary-container:#E4CEFE;--on-secondary-container:#67567E;--tertiary:#835500;--on-tertiary:#FFFFFF;--tertiary-container:#FFB547;--on-tertiary-container:#704800;--error:#BA1A1A;--error-container:#FFDAD6;--on-error-container:#93000A;--surface:#FEF7FF;--on-surface:#1D1A21;--on-surface-variant:#4A4451;--outline:#7C7482;--outline-variant:#CDC3D3;--sc-lowest:#FFFFFF;--sc-low:#F9F1FB;--sc:#F3EBF5;--sc-high:#EDE6EF;--sc-highest:#E8E0E9;--inverse-surface:#332F36;--inverse-on-surface:#F6EEF8;--inverse-primary:#D7BAFF;
+  --cal-google:#039BE5;--cal-exchange:#33B679;--cal-tint:24%;
+  --page:#E3DCEB;--frame:#1B1B1F;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --primary:#D0BCFF;--on-primary:#381E72;--primary-container:#4F378B;--on-primary-container:#EADDFF;
-  --secondary:#CCC2DC;--on-secondary:#332D41;--secondary-container:#4A4458;--on-secondary-container:#E8DEF8;
-  --tertiary:#EFB8C8;--tertiary-container:#633B48;--on-tertiary-container:#FFD8E4;
-  --error:#F2B8B5;--error-container:#8C1D18;--on-error-container:#F9DEDC;
-  --surface:#141218;--on-surface:#E6E0E9;--on-surface-variant:#CAC4D0;
-  --outline:#938F99;--outline-variant:#49454F;
-  --sc-lowest:#0F0D13;--sc-low:#1D1B20;--sc:#211F26;--sc-high:#2B2930;--sc-highest:#36343B;
-  --inverse-surface:#E6E0E9;--inverse-on-surface:#322F35;--inverse-primary:#6750A4;
-  --page:#0B0A0D;--frame:#000;color-scheme:dark;}}
+  --primary:#D7BAFF;--on-primary:#42117C;--primary-container:#6A40A5;--on-primary-container:#DCC1FF;--secondary:#D3BEED;--on-secondary:#38294F;--secondary-container:#4F3F67;--on-secondary-container:#C1ADDB;--tertiary:#FFD9AB;--on-tertiary:#452B00;--tertiary-container:#FFB547;--on-tertiary-container:#704800;--error:#FFB4AB;--error-container:#93000A;--on-error-container:#FFDAD6;--surface:#151219;--on-surface:#E8E0E9;--on-surface-variant:#CDC3D3;--outline:#968E9C;--outline-variant:#4A4451;--sc-lowest:#100D13;--sc-low:#1D1A21;--sc:#221E25;--sc-high:#2C2930;--sc-highest:#37333A;--inverse-surface:#E8E0E9;--inverse-on-surface:#332F36;--inverse-primary:#7248AD;--cal-tint:34%;--page:#0B0A0D;--frame:#000;color-scheme:dark;}}
 :root[data-theme="dark"]{
-  --primary:#D0BCFF;--on-primary:#381E72;--primary-container:#4F378B;--on-primary-container:#EADDFF;
-  --secondary:#CCC2DC;--on-secondary:#332D41;--secondary-container:#4A4458;--on-secondary-container:#E8DEF8;
-  --tertiary:#EFB8C8;--tertiary-container:#633B48;--on-tertiary-container:#FFD8E4;
-  --error:#F2B8B5;--error-container:#8C1D18;--on-error-container:#F9DEDC;
-  --surface:#141218;--on-surface:#E6E0E9;--on-surface-variant:#CAC4D0;
-  --outline:#938F99;--outline-variant:#49454F;
-  --sc-lowest:#0F0D13;--sc-low:#1D1B20;--sc:#211F26;--sc-high:#2B2930;--sc-highest:#36343B;
-  --inverse-surface:#E6E0E9;--inverse-on-surface:#322F35;--inverse-primary:#6750A4;
-  --page:#0B0A0D;--frame:#000;color-scheme:dark;}
+  --primary:#D7BAFF;--on-primary:#42117C;--primary-container:#6A40A5;--on-primary-container:#DCC1FF;--secondary:#D3BEED;--on-secondary:#38294F;--secondary-container:#4F3F67;--on-secondary-container:#C1ADDB;--tertiary:#FFD9AB;--on-tertiary:#452B00;--tertiary-container:#FFB547;--on-tertiary-container:#704800;--error:#FFB4AB;--error-container:#93000A;--on-error-container:#FFDAD6;--surface:#151219;--on-surface:#E8E0E9;--on-surface-variant:#CDC3D3;--outline:#968E9C;--outline-variant:#4A4451;--sc-lowest:#100D13;--sc-low:#1D1A21;--sc:#221E25;--sc-high:#2C2930;--sc-highest:#37333A;--inverse-surface:#E8E0E9;--inverse-on-surface:#332F36;--inverse-primary:#7248AD;--cal-tint:34%;--page:#0B0A0D;--frame:#000;color-scheme:dark;}
 
 /* ===== Base ===== */
 *{box-sizing:border-box}
@@ -159,7 +138,7 @@ button.li{cursor:pointer}button.li:hover{background:color-mix(in srgb,var(--on-s
 .snack span{flex:1;padding:8px 0}
 .snack .btn{color:var(--inverse-primary)}
 .heads{position:absolute;top:40px;left:8px;right:8px;z-index:45;background:var(--sc-high);border-radius:24px;padding:16px;box-shadow:0 6px 16px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:8px}
-.heads .app{display:flex;gap:8px;align-items:center;color:var(--on-surface-variant)}
+.heads .happ{display:flex;flex-direction:row;gap:8px;align-items:center;color:var(--on-surface-variant)}
 .heads .acts{display:flex;gap:4px;flex-wrap:wrap}
 .tf{position:relative;display:block;--tfbg:var(--surface)}
 .tf input{width:100%;height:56px;border:1px solid var(--outline);border-radius:4px;padding:0 16px;background:transparent;color:var(--on-surface);font:16px var(--font);letter-spacing:.5px}
@@ -183,8 +162,9 @@ input[type=date],input[type=time]{height:48px;border:1px solid var(--outline);bo
 .app{background:none;border:0;color:var(--on-surface);display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font-size:12px;padding:4px;border-radius:12px;font-family:var(--font)}
 .app:hover{background:color-mix(in srgb,var(--on-surface) 8%,transparent)}
 .app .ico{width:56px;height:56px;border-radius:28px;display:flex;align-items:center;justify-content:center;background:var(--primary-container);color:var(--on-primary-container)}
-.app.distract .ico{background:var(--tertiary-container);color:var(--on-tertiary-container)}
-.app.self .ico{background:var(--primary);color:var(--on-primary)}
+.app.distract .ico{background:var(--sc-highest);color:var(--on-surface-variant);opacity:.7}
+.app.self .ico{background:none;overflow:hidden}
+.logo{display:block;flex:none}
 .widget{background:var(--surface);border-radius:24px;padding:16px;display:flex;gap:12px;align-items:center}
 .dark-sys{flex:1;background:var(--inverse-surface);color:var(--inverse-on-surface);display:flex;flex-direction:column;align-items:center;padding:24px;gap:16px}
 .dark-sys .big{font-size:88px;line-height:96px;font-weight:300}
@@ -201,10 +181,10 @@ input[type=date],input[type=time]{height:48px;border:1px solid var(--outline);bo
 .ev .t{width:48px;flex:none;padding-top:10px;color:var(--on-surface-variant);font-size:12px;line-height:16px;font-weight:500}
 .ev .b{flex:1;border-radius:12px;padding:10px 12px;min-width:0;display:flex;align-items:center;gap:8px}
 .ev .b .main{flex:1;min-width:0}
-.google{background:var(--primary-container);color:var(--on-primary-container)}
-.exchange{background:var(--tertiary-container);color:var(--on-tertiary-container)}
+.google{background:color-mix(in srgb,var(--cal-google) var(--cal-tint),var(--surface));color:var(--on-surface)}
+.exchange{background:color-mix(in srgb,var(--cal-exchange) var(--cal-tint),var(--surface));color:var(--on-surface)}
 .freeflag{background:var(--surface);border:1px dashed var(--outline);color:var(--on-surface-variant)}
-.newblk{background:var(--secondary-container);color:var(--on-secondary-container);border:2px solid var(--primary)}
+.newblk{background:var(--tertiary-container);color:var(--on-tertiary-container);border:2px solid var(--tertiary)}
 .ev .b .icon-btn{width:40px;height:40px;color:inherit}
 /* day grid (FR-PLN-3) */
 .grid{position:relative}
@@ -218,8 +198,9 @@ input[type=date],input[type=time]{height:48px;border:1px solid var(--outline);bo
 .blk.newblk{cursor:grab;touch-action:none;user-select:none;z-index:2}
 .blk .rz{position:absolute;left:0;right:0;bottom:0;height:12px;cursor:ns-resize;touch-action:none;display:flex;justify-content:center;align-items:flex-end;padding-bottom:2px}
 .blk .rz i{display:block;width:24px;height:3px;border-radius:2px;background:currentColor;opacity:.6}
+.blk.short .rz i{display:none}
 .sug{position:absolute;left:56px;right:8px;border-radius:12px;background:var(--sc-low);border:1px solid var(--outline);box-shadow:0 1px 3px rgba(0,0,0,.25),0 2px 6px rgba(0,0,0,.12);overflow:hidden;z-index:4}
-.sug .band{position:absolute;left:0;right:0;top:0;background:var(--primary-container);border-bottom:1px dashed var(--primary)}
+.sug .band{position:absolute;left:0;right:0;top:0;background:var(--secondary-container);border-bottom:1px dashed var(--outline)}
 .sug .content{position:relative;display:flex;gap:4px;align-items:center;padding:8px 30px 8px 12px}
 .sug .txt{flex:1;min-width:0}
 .sug .handle{position:absolute;right:0;bottom:0;width:32px;height:32px;display:flex;align-items:center;justify-content:center;color:var(--on-surface-variant);cursor:grab;touch-action:none}
@@ -301,18 +282,23 @@ const CALS = {
   exchange: { name:'University', acct:'Exchange (device account)', cls:'exchange' },
 };
 const APPS = {
-  planner:  { name:'Vorsatz', icon:'event_available', kind:'self' },
-  calendar: { name:'Calendar', icon:'calendar_month', kind:'allow' },
-  clock:    { name:'Clock', icon:'alarm', kind:'allow' },
+  planner:  { name:'Vorsatz', icon:'event_available', kind:'self', fixed:true },
+  calendar: { name:'Calendar', icon:'calendar_month', kind:'allow', fixed:true },
+  clock:    { name:'Clock', icon:'alarm', kind:'allow', fixed:true },
   feed:     { name:'Feed', icon:'dynamic_feed', cat:'Social & video' },
   shorts:   { name:'Shorts', icon:'smart_display', cat:'Social & video' },
   puzzle:   { name:'Puzzle', icon:'extension', cat:'Games' },
   browser:  { name:'Browser', icon:'public', cat:'Browsers' },
   assistant:{ name:'Assistant', icon:'auto_awesome', kind:'allow', note:'LLM app, allowlisted' },
-  messages: { name:'Messages', icon:'chat', kind:'allow' },
+  messages: { name:'Messages', icon:'chat', kind:'allow', fixed:true },
   maps:     { name:'Maps', icon:'map', kind:'allow' },
-  settings: { name:'Settings', icon:'settings', kind:'allow' },
+  settings: { name:'Settings', icon:'settings', kind:'allow', fixed:true },
+  news:     { name:'News', icon:'newspaper' },
+  shop:     { name:'Shop', icon:'shopping_bag' },
+  mail:     { name:'Mail', icon:'mail' },
+  music:    { name:'Music', icon:'music_note' },
 };
+// fixed:true = FR-LCK-4 fixed allowlist: never blockable; shown in the picker, but disabled
 const SEED = {
   0: [ {title:'Paper bin collection', cal:'google', allDay:true},
        {title:'Lecture: Persuasive Technologies', cal:'exchange', start:540, end:630},
@@ -343,7 +329,7 @@ function freshState(){
     doneDays:{}, preplanned:{}, added:{}, log:[],
     sessionDurations:[6,4,5,7,4],                     // minutes, FR-PLN-8
     eveningStarts:[1215,1230,1200],                   // FR-PLN-13 learned prompt time
-    blocklist:new Set(['feed','shorts','puzzle','browser']),
+    blocklist:new Set(['feed','shorts','puzzle','browser']), addPick:new Set(),
     pending:[],
     webBlock:['instagram.com','tiktok.com','reddit.com','x.com','youtube.com','facebook.com'],
     tasks:[
@@ -548,7 +534,12 @@ function snack(msg, undoSnap){
   clearTimeout(snack.t); snack.t = setTimeout(() => { S.snack = null; S.undo = null; renderLayers(); }, undoSnap ? 6000 : 3200);
 }
 // Undo (D-30): snapshot everything an action may change, restore on Undo.
-function snap(){ return clone({ tasks:S.tasks, session:S.session, added:S.added, yesterday:S.yesterday }); }
+function snap(){ return clone({ tasks:S.tasks, session:S.session, added:S.added, yesterday:S.yesterday, blocklist:S.blocklist, pending:S.pending }); }
+
+// ---------- brand mark (FR-UI-10; geometry from brand/vorsatz-leap.svg, launcher crop 18..90) ----------
+const MARK_BODY = (fg, ac) => `<rect x="34.25" y="60.9" width="9.44" height="9.44" rx="2.58" fill="none" stroke="${fg}" stroke-width="3.01"/><rect x="49.28" y="60.9" width="9.44" height="9.44" rx="2.58" fill="none" stroke="${fg}" stroke-width="3.01"/><rect x="62.8" y="59.39" width="12.45" height="12.45" rx="3.86" fill="${ac}"/><path d="M40.51 55.37 L40.84 54.67 L41.16 53.99 L41.52 53.32 L41.87 52.66 L42.24 52.01 L42.61 51.37 L43.00 50.74 L43.40 50.12 L43.80 49.51 L44.21 48.92 L44.63 48.34 L45.05 47.77 L45.49 47.21 L45.93 46.67 L46.38 46.15 L46.83 45.63 L47.29 45.13 L47.75 44.64 L48.21 44.18 L48.68 43.73 L49.15 43.29 L49.62 42.87 L50.09 42.45 L50.57 42.07 L51.05 41.70 L51.52 41.35 L52.00 41.01 L52.47 40.69 L52.94 40.39 L53.41 40.12 L53.87 39.85 L54.33 39.61 L54.79 39.40 L55.24 39.19 L55.67 39.01 L56.11 38.85 L56.54 38.70 L56.96 38.58 L57.37 38.48 L57.77 38.39 L58.16 38.33 L58.53 38.29 L58.89 38.26 L59.25 38.26 L59.59 38.26 L59.92 38.29 L60.22 38.33 L60.53 38.39 L60.82 38.46 L61.09 38.56 L61.36 38.66 L61.62 38.78 L61.87 38.92 L62.11 39.07 L62.35 39.24 L62.59 39.43 L62.83 39.65 L63.05 39.88 L63.27 40.14 L63.50 40.43 L63.71 40.74 L63.93 41.08 L64.13 41.46 L64.33 41.86 L64.52 42.30 L64.71 42.77 L64.88 43.28 L65.04 43.81 L65.19 44.39 L65.32 45.00 L65.45 45.65 L65.56 46.33 L65.65 47.05 L65.73 47.80 L65.79 48.59 L65.83 49.43 L65.86 50.29 L65.86 51.19 L65.84 52.14 L65.81 53.12 L72.25 53.22 L72.22 52.11 L72.18 51.03 L72.11 49.99 L72.01 48.99 L71.91 48.01 L71.78 47.07 L71.63 46.15 L71.46 45.27 L71.27 44.42 L71.06 43.60 L70.83 42.81 L70.58 42.04 L70.30 41.31 L70.01 40.61 L69.70 39.93 L69.37 39.28 L69.02 38.66 L68.64 38.08 L68.24 37.52 L67.82 36.99 L67.38 36.49 L66.92 36.01 L66.44 35.59 L65.93 35.18 L65.42 34.82 L64.89 34.49 L64.34 34.19 L63.77 33.94 L63.20 33.72 L62.62 33.54 L62.03 33.40 L61.44 33.28 L60.84 33.21 L60.24 33.16 L59.65 33.16 L59.05 33.18 L58.45 33.23 L57.86 33.31 L57.26 33.42 L56.67 33.56 L56.09 33.72 L55.50 33.90 L54.92 34.12 L54.34 34.35 L53.77 34.61 L53.20 34.88 L52.63 35.18 L52.07 35.50 L51.51 35.83 L50.95 36.20 L50.40 36.57 L49.85 36.97 L49.31 37.38 L48.78 37.81 L48.25 38.26 L47.72 38.72 L47.19 39.20 L46.68 39.70 L46.17 40.21 L45.66 40.75 L45.17 41.30 L44.68 41.85 L44.19 42.43 L43.71 43.01 L43.25 43.61 L42.79 44.23 L42.34 44.86 L41.89 45.50 L41.46 46.15 L41.04 46.82 L40.63 47.50 L40.23 48.19 L39.83 48.89 L39.46 49.61 L39.09 50.33 L38.73 51.06 L38.39 51.80 L38.06 52.55 L37.74 53.32 L37.44 54.08 Z" fill="${fg}"/><circle cx="38.97" cy="54.72" r="1.67" fill="${fg}"/><circle cx="69.03" cy="53.17" r="3.22" fill="${fg}"/>`;
+const LOGO = (size) => `<svg class="logo" width="${size}" height="${size}" viewBox="18 18 72 72" role="img" aria-label="Vorsatz" style="border-radius:50%"><defs><linearGradient id="lg" x1="0" y1="18" x2="0" y2="90" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#C49AFF"/><stop offset="1" stop-color="#4F3F68"/></linearGradient></defs><rect x="18" y="18" width="72" height="72" fill="url(#lg)"/>${MARK_BODY('#FFFFFF','#FFB547')}</svg>`;
+const MARK = (size, color) => `<svg class="logo" width="${size}" height="${size}" viewBox="24 22 60 60" aria-hidden="true">${MARK_BODY(color, color)}</svg>`;
 
 // =========================================================================
 // SCREENS
@@ -558,16 +549,16 @@ const R = {};
 R.launcher = () => `
 <div class="launcher">
   <div class="widget" role="group" aria-label="Vorsatz widget">
-    <span class="ms" style="color:var(--primary)" aria-hidden="true">event_available</span>
+    ${MARK(28,'var(--primary)')}
     <div style="flex:1;min-width:0"><div class="title-s ell">${isLocked() ? 'Plan your day to unlock' : esc(nextLine())}</div><div class="body-s muted">Vorsatz</div></div>
     <button class="btn tonal" data-a="newTask" data-v="widget">${ic('add')}Task</button>
   </div>
   <div class="lgrid">${Object.entries(APPS).map(([id,a]) => `
     <button class="app ${a.kind === 'self' ? 'self' : (S.blocklist.has(id) ? 'distract' : '')}" data-a="openApp" data-v="${id}">
-      <span class="ico">${ic(a.icon)}</span><span>${a.name}</span></button>`).join('')}
+      <span class="ico">${a.kind === 'self' ? LOGO(56) : ic(a.icon)}</span><span>${a.name}</span></button>`).join('')}
   </div>
   <div style="flex:1"></div>
-  <p class="body-s muted m0" style="text-align:center">Simulated home screen. Pink icons are on your blocklist.</p>
+  <p class="body-s muted m0" style="text-align:center">Simulated home screen. Greyed icons are on your blocklist.</p>
 </div>`;
 function nextItem(){ return dayEvents(S.day).filter(e => !e.allDay && e.end > S.time).sort((a,b) => a.start-b.start)[0]; }
 function nextLine(){ const ev = nextItem(); return ev ? `Next: ${ev.title} · ${fmt(ev.start)}` : 'Nothing else today'; }
@@ -713,11 +704,11 @@ R.settings = () => {
   const row = (icn, t, v, a) => `<button class="li" data-a="${a || 'stub'}"><span class="lead">${ic(icn)}</span><span class="main"><span class="body-l" style="display:block">${t}</span><span class="body-m muted">${v}</span></span></button>`;
   const fb = S.fallback; const fbTxt = fb.mode === 'same' ? fmt(fb.times[0]) : fb.mode === 'wk' ? `Mon–Fri ${fmt(fb.times[0])}, Sat–Sun ${fmt(fb.times[5])}` : 'Set per day';
   const body = `
-  ${S.pending.length ? `<div class="pad"><div class="card tc body-m">${ic('schedule','s18')} ${S.pending.length} change(s) take effect tomorrow, because you made them during a lock (D-6).</div></div>` : ''}
+  ${S.pending.length ? `<div class="pad"><div class="card sc2 body-m">${ic('schedule','s18')} ${S.pending.length} change(s) take effect tomorrow, because you made them during a lock (D-6).</div></div>` : ''}
   <div class="sec label-l">Lock</div>
   ${row('alarm','Alarm source','Clock app · morning window 04:00–12:00')}
   ${row('schedule','Lock on alarm-free days',`${fbTxt} · postpone until ${fmt(S.postponeLatest)}`)}
-  ${row('block','Blocked apps',`${S.blocklist.size} apps`,'openBlocklist')}
+  ${row('block','Blocked apps',`${S.blocklist.size} apps · add or remove`,'openBlocklist')}
   ${row('verified','Always allowed','Assistant, Messages, Maps, Calendar, Clock, Settings')}
   ${row('travel_explore','Look-up browser',`${S.webBlock.length} blocked sites`)}
   ${row('emergency','Emergency access','Hold 3 s · 5/15/30 min · unlimited')}
@@ -728,22 +719,42 @@ R.settings = () => {
   ${row('nights_stay','Evening reminder',`${fmt(eveningPromptTime())} · learned from when you actually plan`)}
   ${row('notifications','Check-ins after blocks','On · silent')}
   <div class="sec label-l">App</div>
+  ${row('palette','Colors','Brand theme · wallpaper colors (Material You) off')}
   ${row('translate','Language','System (English / Deutsch)')}
   ${row('replay','Run setup again','Onboarding tunnel','rerunOnboarding')}`;
   return shell('Settings', body);
 };
 
 R.blocklist = () => {
-  const groups = {};
-  for (const [id,a] of Object.entries(APPS)) if (a.cat) (groups[a.cat] = groups[a.cat] || []).push(id);
+  const ids = Object.keys(APPS).filter(id => S.blocklist.has(id));
   return `
 <header class="appbar"><button class="icon-btn" data-a="sysBack" aria-label="Back">${ic('arrow_back')}</button><h1 class="title-l ttl m0">Blocked apps</h1></header>
 <div class="scroll">
-  ${isLocked() ? `<div class="pad"><div class="card tc body-m">You're in a lock right now. Removing an app takes effect tomorrow, adding one takes effect immediately.</div></div>` : ''}
-  ${Object.entries(groups).map(([g, ids]) => `<div class="sec label-l">${g}</div>` + ids.map(id => `
-    <label class="li" style="cursor:pointer"><span class="lead">${ic(APPS[id].icon)}</span><span class="main body-l">${APPS[id].name}${S.pending.includes(id) ? '<span class="body-s muted" style="display:block">Unblocked from tomorrow</span>' : ''}</span>
-    <input type="checkbox" class="sw" data-a="toggleBlock" data-v="${id}" ${S.blocklist.has(id) ? 'checked' : ''}></label>`).join('')).join('')}
-</div>`;
+  ${isLocked() ? `<div class="pad" style="padding-bottom:8px"><div class="card sc2 body-m">You're in a lock right now. Removing an app takes effect tomorrow. Adding one takes effect immediately.</div></div>` : ''}
+  <p class="pad body-m muted m0" style="padding-bottom:8px">These apps wait until your day is planned. ${ids.length} app${ids.length === 1 ? '' : 's'}.</p>
+  ${ids.length ? ids.map(id => { const a = APPS[id], pend = S.pending.includes(id);
+    return `<div class="li"><span class="lead">${ic(a.icon)}</span><span class="main"><span class="body-l" style="display:block">${a.name}</span><span class="body-s muted">${pend ? 'Unblocked from tomorrow' : (a.cat || 'Added by you')}</span></span>
+      ${pend ? `<button class="btn text sm" data-a="keepBlocked" data-v="${id}">Keep blocked</button>` : `<button class="icon-btn" data-a="removeBlock" data-v="${id}" aria-label="Remove ${a.name} from blocked apps">${ic('remove_circle_outline')}</button>`}</div>`; }).join('')
+    : `<p class="pad body-l">No apps are blocked. The lock won't restrict anything.</p>`}
+  <div style="height:96px"></div>
+</div>
+<button class="fab low" data-a="openAddApps">${ic('add')}Add apps</button>`;
+};
+
+// Picker of all installed launcher apps (FR-LCK-3)
+R.addapps = () => {
+  const ids = Object.keys(APPS).filter(id => !S.blocklist.has(id)).sort((a,b) => (APPS[a].fixed ? 1 : 0) - (APPS[b].fixed ? 1 : 0) || APPS[a].name.localeCompare(APPS[b].name));
+  const n = S.addPick.size;
+  return `
+<header class="appbar"><button class="icon-btn" data-a="sysBack" aria-label="Close">${ic('close')}</button><h1 class="title-l ttl m0">Add apps</h1></header>
+<div class="pad" style="padding-bottom:8px;flex:none"><label class="tf"><input id="addq" placeholder=" " autocomplete="off"><span>Search apps</span></label></div>
+<div class="scroll" id="addList">
+  ${ids.map(id => { const a = APPS[id];
+    return a.fixed
+      ? `<div class="li" data-name="${a.name.toLowerCase()}" style="opacity:.55"><span class="lead">${ic(a.icon)}</span><span class="main"><span class="body-l" style="display:block">${a.name}</span><span class="body-s muted">Always allowed</span></span></div>`
+      : `<label class="li" data-name="${a.name.toLowerCase()}" style="cursor:pointer"><span class="lead">${ic(a.icon)}</span><span class="main"><span class="body-l" style="display:block">${a.name}</span><span class="body-s muted">${a.cat ? 'Suggested · ' + a.cat : (a.note || 'Installed app')}</span></span><input type="checkbox" data-a="addPick" data-v="${id}" ${S.addPick.has(id) ? 'checked' : ''} aria-label="Block ${a.name}"></label>`; }).join('')}
+</div>
+<div class="bottombar"><button class="btn filled" data-a="addConfirm" ${n ? '' : 'disabled'}>${n ? `Block ${n} app${n > 1 ? 's' : ''}` : 'Select apps'}</button></div>`;
 };
 
 R.browser = () => {
@@ -815,7 +826,7 @@ function dayGrid(ss){
     if (it.k === 'ev'){ const e = it.ev;
       h += `<div class="blk ${e.free ? 'freeflag' : CALS[e.cal].cls}" style="top:${top}px;height:${height}px;left:${left};width:${width}"><div class="ttl2 ell">${esc(e.title)}</div>${height > 30 ? `<div class="ell" style="opacity:.85">${fmt(e.start)}–${fmt(e.end)}${e.free ? ' · free' : ''}</div>` : ''}</div>`; }
     else { const p = it.p;
-      h += `<div class="blk newblk" data-item="${p.id}" data-drag="${p.id}" data-tap="blockTap" style="top:${top}px;height:${height}px;left:${left};width:${width}" role="button" tabindex="0" aria-label="${esc(blockTitle(p))}, ${fmt(p.start)} to ${fmt(p.end)}, will be added. Drag to move.">
+      h += `<div class="blk newblk${height < 30 ? ' short' : ''}" data-item="${p.id}" data-drag="${p.id}" data-tap="blockTap" style="top:${top}px;height:${height}px;left:${left};width:${width}" role="button" tabindex="0" aria-label="${esc(blockTitle(p))}, ${fmt(p.start)} to ${fmt(p.end)}, will be added. Drag to move.">
         <div class="ttl2 ell">${esc(blockTitle(p))}</div>${height > 30 ? `<div class="ell when">${fmt(p.start)}–${fmt(p.end)} · new</div>` : ''}
         <div class="rz" data-resize="${p.id}" aria-hidden="true"><i></i></div></div>`; }
   }
@@ -908,7 +919,7 @@ R.s_done = () => {
   const evening = ss.mode === 'evening';
   return `
 <div class="scroll" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;gap:16px">
-  <span class="ms s48 fill" style="color:var(--primary)" aria-hidden="true">${evening ? 'nights_stay' : 'task_alt'}</span>
+  ${LOGO(72)}
   <h2 class="headline-s m0">${evening ? 'Tomorrow is planned' : 'Day planned'}</h2>
   <p class="body-l muted m0">${ss.written ? `${ss.written} block${ss.written > 1 ? 's' : ''} added to your calendar.` : (ss.mode === 'recheck' ? 'Checked, nothing changed.' : 'Confirmed as it was.')}${evening ? ' The morning will be a quick check.' : ''}</p>
 </div>
@@ -1001,7 +1012,7 @@ R.tunnel = () => {
         ${rowS('repeat','Repeats',d.repeat.kind === 'none' ? 'No' : d.repeat.kind === 'fixed' ? d.repeat.rule : `${d.repeat.n} days after done`)}
         ${rowS('first','First step',d.firstStep ? esc(d.firstStep) : 'None')}
         ${rowS('notes','Notes',d.notes ? esc(d.notes) : 'None')}</div>
-        ${T.editId && task(T.editId).adaptNote ? `<div class="card tc body-m">${ic('auto_graph','s18')} ${esc(task(T.editId).adaptNote)} Editing a value resets what it learns from.</div>` : ''}`;
+        ${T.editId && task(T.editId).adaptNote ? `<div class="card sc2 body-m">${ic('auto_graph','s18')} ${esc(task(T.editId).adaptNote)} Editing a value resets what it learns from.</div>` : ''}`;
       foot = bar(`<button class="btn filled" data-a="tSave">${ic('check')}Save</button>`, '<span></span>');
       break; }
   }
@@ -1030,14 +1041,14 @@ function fbTimesUI(){
   return WD.map((w,i) => row(w, i)).join('');
 }
 const OB = [
-  { k:'welcome', r: () => `${ic('event_available','s48')}<h2 class="headline-m m0">A morning routine you set up for yourself</h2><p class="body-l muted m0">When your alarm rings, apps you choose pause until you've planned your day. You decide the rules, and you can always get out.</p><p class="body-s muted m0">Tip: swipe left and right to move between steps.</p>`, next:'Get started' },
+  { k:'welcome', r: () => `${LOGO(96)}<h2 class="headline-m m0">A morning routine you set up for yourself</h2><p class="body-l muted m0">When your alarm rings, apps you choose pause until you've planned your day. You decide the rules, and you can always get out.</p><p class="body-s muted m0">Tip: swipe left and right to move between steps.</p>`, next:'Get started' },
   { k:'how', r: () => `<h2 class="headline-m m0">How it works</h2>${[['alarm','Your alarm rings','In your usual clock app.'],['lock_open','You unlock your phone','Vorsatz opens and helps you plan.'],['lock_clock','Distracting apps wait','Calls, messages, maps and AI assistants keep working.'],['event_available','Everything unlocks','Google Calendar reminds you during the day.']].map(([i,t,s]) => `<div style="display:flex;gap:16px;align-items:flex-start">${ic(i)}<div><div class="title-m">${t}</div><div class="body-m muted">${s}</div></div></div>`).join('')}`, next:'Next' },
   { k:'clock', r: () => `<h2 class="headline-m m0">Which app wakes you?</h2><p class="body-m muted m0">Vorsatz locks when its alarm first rings.</p>${[['deskclock','Clock','Alarm set for 07:00 tomorrow'],['nubiaclock','nubia Clock','No alarm set']].map(([v,t,s]) => `<button class="choice ${S.ob.clock === v ? 'sel' : ''}" data-a="obClock" data-v="${v}">${ic(S.ob.clock === v ? 'radio_button_checked' : 'radio_button_unchecked')}<span><span class="body-l" style="display:block">${t}</span><span class="body-s muted">${s}</span></span></button>`).join('')}`, next:'Next' },
   { k:'fbMode', r: () => `<h2 class="headline-m m0">On days without an alarm, when should the lock start?</h2>${[['same','The same time every day'],['wk','Different on weekends'],['each','Different for each day']].map(([v,t]) => `<button class="choice ${S.fallback.mode === v ? 'sel' : ''}" data-a="obFbMode" data-v="${v}">${ic(S.fallback.mode === v ? 'radio_button_checked' : 'radio_button_unchecked')}<span class="body-l">${t}</span></button>`).join('')}`, next:'Next' },
   { k:'fbTimes', r: () => `<h2 class="headline-m m0">Lock at</h2><p class="body-m muted m0">Only on days without an alarm.</p><div>${fbTimesUI()}</div>`, next:'Next' },
   { k:'fbLatest', r: () => `<h2 class="headline-m m0">Postpone until at most</h2><p class="body-m muted m0">On alarm-free days you can push the lock back, but not past this time.</p><div class="trow"><label class="body-l" for="fbLatest">Latest</label><input type="time" id="fbLatest" data-latest="1" value="${fmt(S.postponeLatest)}"></div>`, next:'Next' },
   { k:'cal', r: () => `<h2 class="headline-m m0">Read and add calendar events</h2><p class="body-m muted m0">To see all your calendars, including work accounts on this phone, and to add planned blocks. Nothing leaves your phone.</p>${S.ob.cal ? `<div class="statusline ok">${ic('check_circle')}Allowed</div>` : `<button class="btn filled" data-a="obPerm" data-v="cal">Allow calendar access</button>`}`, next:'Next', need:'cal' },
-  { k:'cals', r: () => `<h2 class="headline-m m0">Calendars found</h2><p class="body-m muted m0">All of these count when finding free time.</p><div class="card out" style="padding:0">${Object.values(CALS).map(c => `<div class="li"><span class="lead"><span class="dot" style="background:var(--${c.cls === 'google' ? 'primary' : 'tertiary'})"></span></span><span class="main"><span class="body-l" style="display:block">${c.name}</span><span class="body-s muted">${c.acct}</span></span>${ic('check')}</div>`).join('')}</div><p class="body-s muted m0">Your Exchange calendar is visible ✓ (milestone M1 checks this on the real phone).</p>`, next:'Next' },
+  { k:'cals', r: () => `<h2 class="headline-m m0">Calendars found</h2><p class="body-m muted m0">All of these count when finding free time.</p><div class="card out" style="padding:0">${Object.values(CALS).map(c => `<div class="li"><span class="lead"><span class="dot" style="background:var(--cal-${c.cls})"></span></span><span class="main"><span class="body-l" style="display:block">${c.name}</span><span class="body-s muted">${c.acct}</span></span>${ic('check')}</div>`).join('')}</div><p class="body-s muted m0">Your Exchange calendar is visible ✓ (milestone M1 checks this on the real phone).</p>`, next:'Next' },
   { k:'target', r: () => `<h2 class="headline-m m0">Where should planned blocks go?</h2><button class="choice sel">${ic('radio_button_checked')}<span><span class="body-l" style="display:block">Personal</span><span class="body-s muted">Google · primary calendar</span></span></button><p class="body-s muted m0">Blocks are marked “Vorsatz” and remind you ${CFG.reminderMin} minutes before they start.</p>`, next:'Next' },
   { k:'block', r: () => { const g = {}; for (const [id,a] of Object.entries(APPS)) if (a.cat) (g[a.cat] = g[a.cat] || []).push(id);
       return `<h2 class="headline-m m0">What should wait until you've planned?</h2><p class="body-m muted m0">Suggested from your installed apps. Untick anything you need in the morning.</p>${Object.entries(g).map(([n,ids]) => `<div class="title-s">${n}</div>` + ids.map(id => `<label class="li" style="padding:4px 0;cursor:pointer"><input type="checkbox" data-a="obBlock" data-v="${id}" ${S.blocklist.has(id) ? 'checked' : ''}><span class="main body-l">${APPS[id].name}</span></label>`).join('')).join('')}`; }, next:'Next' },
@@ -1066,9 +1077,11 @@ function renderLayers(){
     <button class="tile on">${ic('wifi')}Wi-Fi</button><button class="tile">${ic('bluetooth')}Bluetooth</button>
     <button class="tile on" data-a="newTask" data-v="tile">${ic('add_task')}New task<span class="sr"> (Vorsatz tile)</span></button><button class="tile">${ic('flashlight_on')}Torch</button></div></div>`;
   if (S.heads){ const hd = S.heads;
-    if (hd.type === 'evening') h += `<div class="heads" role="alert"><div class="app label-m">${ic('event_available','s18')} Vorsatz · now</div><div class="title-s">Plan tomorrow now?</div><div class="body-s muted">Then the morning is one tap. Takes a few minutes.</div>
+    if (hd.type === 'newapp') h += `<div class="heads" role="alert"><div class="happ label-m">${MARK(18,'currentColor')} Vorsatz · now</div><div class="title-s">${esc(APPS[hd.id].name)} was added to blocked apps</div><div class="body-s muted">It matches “${esc(APPS[hd.id].cat)}”. You can change this any time in Blocked apps.</div>
+      <div class="acts"><button class="btn text" data-a="newAppUndo">Undo</button><button class="btn text" data-a="newAppOk">OK</button></div></div>`;
+    else if (hd.type === 'evening') h += `<div class="heads" role="alert"><div class="happ label-m">${MARK(18,'currentColor')} Vorsatz · now</div><div class="title-s">Plan tomorrow now?</div><div class="body-s muted">Then the morning is one tap. Takes a few minutes.</div>
       <div class="acts"><button class="btn text" data-a="eveningGo">Plan tomorrow</button><button class="btn text" data-a="eveningLater">In 30 min</button><button class="btn text" data-a="eveningDismiss">Dismiss</button></div></div>`;
-    else h += `<div class="heads" role="alert"><div class="app label-m">${ic('event_available','s18')} Vorsatz · now</div><div class="title-s">How did “${esc(hd.title)}” go?</div><div class="body-s muted">${fmt(hd.start)}–${fmt(hd.end)} · silent check-in</div>
+    else h += `<div class="heads" role="alert"><div class="happ label-m">${MARK(18,'currentColor')} Vorsatz · now</div><div class="title-s">How did “${esc(hd.title)}” go?</div><div class="body-s muted">${fmt(hd.start)}–${fmt(hd.end)} · silent check-in</div>
       <div class="acts"><button class="btn text" data-a="checkin" data-v="done">Done</button><button class="btn text" data-a="checkin" data-v="partly">Partly</button><button class="btn text" data-a="checkin" data-v="not">Not done</button><button class="btn text" data-a="checkin" data-v="dismiss">Later</button></div></div>`; }
   if (S.dialog) h += `<div class="scrim"><div class="dialog" role="dialog" aria-modal="true">${S.dialog}</div></div>`;
   if (S.snack) h += `<div class="snack" role="status"><span>${esc(S.snack)}</span>${S.undo ? '<button class="btn text sm" data-a="undo">Undo</button>' : ''}</div>`;
@@ -1082,7 +1095,7 @@ function dialog(icon, title, body, acts){
 // PANEL
 // =========================================================================
 const SPEC = {
-  launcher:['Simulated home screen (not part of the app)','FR-LCK-2 pink apps are blocked while locked','FR-TSK-4 widget and Quick Settings tile (∨ below) open the task tunnel'],
+  launcher:['Simulated home screen (not part of the app)','D-48 a new app matching a category is blocked automatically (scenario “A new game gets installed”)','FR-LCK-2 pink apps are blocked while locked','FR-TSK-4 widget and Quick Settings tile (∨ below) open the task tunnel'],
   alarm:['Your existing clock app (D-8)','FR-TRG-1 lock engages at the first ring','Snooze or Stop both lead to the lock screen'],
   lockscreen:['FR-TRG-8 first unlock after the ring opens the planning session','Snoozing on the lock screen does not trigger it'],
   overlay:['FR-LCK-2 block overlay','FR-PLN-8 your median planning time (≥3 sessions)','FR-LCK-5 emergency: hold 3 s','FR-TRG-4 postpone on alarm-free days'],
@@ -1091,7 +1104,8 @@ const SPEC = {
   dayview:['Agenda of one day','FR-PLN-7 ⊕ on events: prep task (prefilled title + deadline)','“Task” button prefills this day as deadline'],
   tasks:['FR-TSK-8 check button completes; swipe right completes, left deletes; Undo','Tap a task: summary, edit single steps, delete in the top bar','FR-TSK-9 try completing “Clean the dog bowls”: its history makes it adapt (longer block, suggested earlier), with Undo'],
   settings:['FR-SET-2 settings overview','FR-PLN-13 evening reminder time is learned','D-6 weakening changes during a lock apply tomorrow'],
-  blocklist:['FR-LCK-3 blocklist by category','D-6 removing during a lock is deferred'],
+  blocklist:['FR-LCK-3 blocked apps: remove any app (Undo); during a lock removal is deferred to tomorrow (D-6, “Keep blocked” cancels)','“Add apps” opens the picker'],
+  addapps:['FR-LCK-3 picker of all installed apps with search','Always-allowed apps are shown but disabled (FR-LCK-4)','Adding takes effect immediately, even during a lock'],
   browser:['FR-WEB-1..4 look-up browser'],
   s_yesterday:['FR-MON-3 neutral “Yesterday” card','Every answer can be changed (D-30)'],
   s_today:['FR-PLN-3 day view across Google + Exchange, now line, past dimmed','D-31 suggestion cards: Add / Not today; darker band = real length','D-32 drag ⠿ (or a new block) to move; snaps to the nearest free 5-min slot','D-33 drag a new block’s bottom edge to resize','Not today → Undo + “Set aside” list to bring back (D-30)','Before writing: exact list, reminder 15 min before'],
@@ -1113,9 +1127,10 @@ function renderPanel(){
     ['scEvening','nights_stay','Evening reminder (learned time)'],
     ['scRecheck','event_repeat','Next morning after evening planning'],
     ['scShare','share','Share text from another app'],
+    ['scNewApp','install_mobile','A new game gets installed'],
   ];
   document.getElementById('panel').innerHTML = `
-  <div><h2 class="title-l">Vorsatz</h2><div class="body-m muted">Click prototype v0.2 for <b>CONCEPT.md</b></div></div>
+  <div><h2 class="title-l">Vorsatz</h2><div class="body-m muted">Click prototype v0.3 for <b>CONCEPT.md</b></div></div>
   <div class="grp"><div class="label-l muted">Scenarios</div>${scen.map(([a,i,l]) => `<button class="btn tonal scen" data-a="${a}">${ic(i)}${l}</button>`).join('')}</div>
   <div class="grp"><div class="label-l muted">Simulated time</div>
     <div class="row" style="align-items:center"><span class="title-l">${dayLabel(S.day)} · ${fmt(S.time)}</span></div>
@@ -1124,7 +1139,7 @@ function renderPanel(){
   <div class="grp"><div class="label-l muted">Spec for this screen</div><ul class="spec body-m">${(SPEC[S.screen] || []).map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>
   ${S.log.length ? `<div class="grp"><div class="label-l muted">Log</div><div class="body-s muted">${S.log.slice(-5).map(esc).join('<br>')}</div></div>` : ''}
   <div class="row"><button class="btn text" data-a="theme">${ic('contrast')}Light / dark</button></div>
-  <p class="body-s muted m0">Baseline M3 colors; the app uses dynamic color where available (FR-UI-2). English only here; the app is DE + EN.</p>`;
+  <p class="body-s muted m0">Brand theme from Violet #6A40A5 and Amber #FFB547 (brand/STYLEGUIDE.md). Orange means planned. English only here; the app is DE + EN.</p>`;
 }
 
 // =========================================================================
@@ -1157,6 +1172,8 @@ function afterRender(){
     const check = () => { if (fs.scrollTop + fs.clientHeight >= fs.scrollHeight - 8){ S.session.foreseen = true; $('foreDone').disabled = false; $('foreHint').textContent = ''; fs.removeEventListener('scroll', check); } };
     fs.addEventListener('scroll', check); check();
   }
+  const aq = $('addq');
+  if (aq) aq.addEventListener('input', () => { const q = aq.value.trim().toLowerCase(); document.querySelectorAll('#addList [data-name]').forEach(r => r.style.display = r.dataset.name.includes(q) ? '' : 'none'); });
   const gs = $('gridScroll');
   if (gs && S.session && !S.session.scrolled){ gs.scrollTop = Math.max(0, (Math.max(S.session.from, CFG.dayStart) - CFG.dayStart) * PX - 16); S.session.scrolled = true; }
 }
@@ -1174,7 +1191,7 @@ const A = {
   adv: v => { S.time = Math.min(S.time + Number(v), 1439); tick(); render(); },
   stub: () => { snack('Not detailed in this prototype yet.'); render(); },
   dialogClose: () => { S.dialog = null; render(); },
-  undo: () => { if (!S.undo) return; const u = S.undo; S.tasks = u.tasks; S.session = u.session; S.added = u.added; S.yesterday = u.yesterday; S.undo = null; S.snack = null; render(); },
+  undo: () => { if (!S.undo) return; const u = S.undo; S.tasks = u.tasks; S.session = u.session; S.added = u.added; S.yesterday = u.yesterday; S.blocklist = u.blocklist; S.pending = u.pending; S.undo = null; S.snack = null; render(); },
 
   // scenarios
   scFresh: () => { S = freshState(); lastScreen = null; snack('Tap Vorsatz on the home screen.'); render(); },
@@ -1194,6 +1211,14 @@ const A = {
     Object.assign(S, { day:S.day + 1, time:420, onboarded:true, lock:'LOCKED', reason:'ALARM', lockedAt:420, until:null, session:null, heads:null, dialog:null, autoOpen:true, snoozedUntil:null });
     S.yesterday = { blocks:[], emergency:0 }; S.stack = []; S.log.push('next day 07:00 alarm → locked (pre-planned)'); S.screen = 'alarm'; render();
   },
+  scNewApp: () => {
+    S.onboarded = true;
+    if (!APPS.arcade) APPS.arcade = { name:'Arcade', icon:'sports_esports', cat:'Games' };   // simulated install
+    S.blocklist.add('arcade'); S.log.push(`${fmt(S.time)} Arcade installed → blocked automatically (D-48)`);
+    S.heads = { type:'newapp', id:'arcade' }; S.stack = []; S.screen = 'launcher'; render();
+  },
+  newAppUndo: () => { const id = S.heads.id; S.heads = null; S.blocklist.delete(id); snack(`${APPS[id].name} is not blocked.`); render(); },
+  newAppOk: () => { S.heads = null; render(); },
   scShare: () => { S.onboarded = true; openTunnel({ from:'share', title:'Look into bike repair shops' }); },
 
   // alarm, lock screen & overlay
@@ -1218,10 +1243,17 @@ const A = {
   openDay: v => { S.viewDay = Number(v); go('dayview'); },
   openBlocklist: () => go('blocklist'),
   rerunOnboarding: () => { S.ob.i = 0; go('onboarding'); },
-  toggleBlock: (v, el) => {
-    if (el.checked){ S.blocklist.add(v); S.pending = S.pending.filter(p => p !== v); render(); return; }
-    if (isLocked()){ el.checked = true; if (!S.pending.includes(v)) S.pending.push(v); dialog('schedule', 'Takes effect tomorrow', `You're in a lock right now. ${APPS[v].name} stays blocked until tomorrow, so today's commitment holds.`, `<button class="btn text" data-a="dialogClose">OK</button>`); render(); return; }
-    S.blocklist.delete(v); render();
+  removeBlock: v => {
+    if (isLocked()){ if (!S.pending.includes(v)) S.pending.push(v); dialog('schedule', 'Takes effect tomorrow', `You're in a lock right now. ${APPS[v].name} stays blocked until tomorrow, so today's commitment holds.`, `<button class="btn text" data-a="dialogClose">OK</button>`); render(); return; }
+    const u = snap(); S.blocklist.delete(v); snack(`${APPS[v].name} is no longer blocked.`, u); render();
+  },
+  keepBlocked: v => { S.pending = S.pending.filter(p => p !== v); snack(`${APPS[v].name} stays blocked.`); render(); },
+  openAddApps: () => { S.addPick = new Set(); go('addapps'); },
+  addPick: (v, el) => { el.checked ? S.addPick.add(v) : S.addPick.delete(v); const b = document.querySelector('[data-a="addConfirm"]'); if (b){ const n = S.addPick.size; b.disabled = !n; b.textContent = n ? `Block ${n} app${n > 1 ? 's' : ''}` : 'Select apps'; } },
+  addConfirm: () => {
+    const u = snap(); const names = [...S.addPick].map(id => APPS[id].name);
+    S.addPick.forEach(id => { S.blocklist.add(id); S.pending = S.pending.filter(p => p !== id); });   // adding strengthens: immediate (D-6)
+    S.addPick = new Set(); snack(`Blocked: ${names.join(', ')}.`, u); back2();
   },
   webOpen: (host, el) => { const h = host.replace(/^www\./, ''); S.web.host = host; S.web.title = el.dataset.t; S.web.page = S.webBlock.some(b => h === b || h.endsWith('.' + b)) ? 'blocked' : 'article'; render(); },
 

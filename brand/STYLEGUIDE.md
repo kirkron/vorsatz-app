@@ -68,9 +68,15 @@ The palette has three brand colors plus their working variants.
 ### 3.2 Inside the app (M3 color roles)
 
 **Default: the brand theme** (`D-45`).
-- The M3 color scheme is **generated at runtime** from the seeds **Violet `#6A40A5`** (primary) and **Amber `#FFB547`** (tertiary), using Google's material-color-utilities (directly or through a Compose wrapper; pin the version at M0) with the *Tonal Spot* style.
-- Light and dark themes both come from the same seeds.
-- Don't hand-pick tonal values, and don't hard-code hex values in composables. Use `MaterialTheme.colorScheme` roles only.
+- The M3 color scheme is **generated** with Google's material-color-utilities by [tools/generate-scheme.cjs](tools/generate-scheme.cjs). The output is [tokens/scheme.json](tokens/scheme.json), light and dark.
+- **Method:** the *Fidelity* style seeded with **Violet `#6A40A5`** for all roles. The tertiary roles come from a second Fidelity scheme seeded with **Amber `#FFB547`** (Material's "custom color" approach). *Tonal Spot* was rejected because it desaturates the seed: primary came out as a greyish `#6B538C`.
+- **Result:**
+  - `primaryContainer` **is Violet** `#6A40A5`, in light and dark,
+  - `tertiaryContainer` **is Amber** `#FFB547`, in light and dark,
+  - dark `secondaryContainer` is `#4F3F67`, practically Dusk,
+  - every role pair (`onX` on `X`) measures ≥ 4.5:1.
+- The app's `Color.kt` and the prototype's CSS tokens are **copied from `scheme.json`**. Never hand-pick or hand-edit tonal values. If the brand colors change, re-run the script.
+- Composables use `MaterialTheme.colorScheme` roles only, never hex values.
 - **Dynamic color** (Material You from the wallpaper) is an **opt-in** setting. When it's on, the role meanings below still apply to whatever the system generates.
 
 Roles carry **meaning**. Keep it consistent:
