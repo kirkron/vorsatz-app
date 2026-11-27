@@ -1,8 +1,8 @@
-# AlarmPlanner: Concept & Specification
+# Vorsatz: Concept & Specification
 
-> **Status:** v0.4 (2026-11-27). Includes the decisions from prototype v0.1 feedback (D-30 to D-39) and v0.2 feedback (D-40, D-41). Prototype v0.2 implements everything up to D-39. D-40 is only partly implemented (events, not suggestion cards), and D-41 exists only in this spec. No app code yet.
+> **Status:** v0.5 (2026-11-27). Includes the decisions from prototype v0.1 feedback (D-30 to D-39) and v0.2 feedback (D-40, D-41), the name (D-42) and the CPT positioning (§5.5, D-43). Prototype v0.2 implements everything up to D-39. D-40 is only partly implemented (events, not suggestion cards), and D-41 exists only in this spec. No app code yet.
 > **Owner:** Kirill, who is both the designer and the only user. All goals are self-set.
-> **Working name:** AlarmPlanner.
+> **Name:** Vorsatz (German for "intention"; see `D-42`). Repo: `vorsatz-app`. Formerly the working name "AlarmPlanner".
 > **Target device:** nubia Z60 Ultra, Android 15 (nubia MyOS). Other phones may follow later.
 
 ## 0. How to read this document
@@ -21,7 +21,7 @@ This document has two readers: a human reading it top to bottom, and Claude Code
 
 ## 1. Summary
 
-AlarmPlanner is a personal Android app for people with executive-function or impulse-control difficulties. It ties a **daily planning ritual** to the **morning alarm**.
+Vorsatz is a personal Android app for people with executive-function or impulse-control difficulties. It ties a **daily planning ritual** to the **morning alarm**.
 
 When the alarm in the user's normal clock app first rings, chosen distracting apps (social media and short video, games, browsers) are **blocked**. They unlock once the user has:
 
@@ -69,7 +69,7 @@ While locked, LLM apps (Gemini, Claude, etc.) stay usable and the app offers a *
 | Activity | **d2302** Completing the daily routine | What the plan should enable; supported via prompts and check-ins |
 | Activity | **d220** Undertaking multiple tasks | Juggling tasks and deadlines across days |
 | Environment, barrier | **e1150** General products for personal use | Attention-optimised apps on the same device, available the moment the alarm goes off |
-| Environment, facilitator | **e1151** Assistive products for personal use | AlarmPlanner itself |
+| Environment, facilitator | **e1151** Assistive products for personal use | Vorsatz itself |
 
 The barrier is environmental: the device that wakes you is also the one most engineered to capture you. The blocker is a **Counteractive Persuasive Technology** (Kronhardt & Gerken, 2026): it counters exploitative design. The planner compensates for b1641 and b1642. Self-monitoring and estimate calibration aim at **rehabilitation** of b1642.
 
@@ -165,6 +165,32 @@ The barrier is environmental: the device that wakes you is also the one most eng
 - **Deviation possible?** Yes: unlimited emergency access, minimal mode, postponing on alarm-free days, and disabling or uninstalling the app.
 - **Forbidden in this app:** confirmshaming, guilt copy, streak-loss threats, fake urgency, nagging or repeated notifications, and colors or words that frame a day as a failure.
 
+### 5.5 Positioning as Counteractive Persuasive Technology (Kronhardt & Gerken, 2026)
+
+This section runs the CPT design process's four questions (§5.2 of the paper) on the app.
+
+| CPT component | This app |
+|---|---|
+| **Digital Exploitation Phenomenon** | Engagement-optimised feeds and games (infinite scroll, variable rewards, autoplay). They sit on the same device that wakes the user, so they are within reach in the first seconds of the day. |
+| **Exploited psychological mechanism** | System-1 automaticity: habitual checking right after waking, when reflective resources (b1304 impulse control, b164 executive functions) are at their lowest. This creates a **Knowledge–Behavior Gap**: "I know I want to plan my day" versus "I'm 40 minutes into a feed". |
+| **Intervention mode** | Mainly **Scaffolding**, real-time compensatory support at the moment of vulnerability: the lock at first ring, the auto-open on unlock, and the overlay when a feed app is opened. There is a smaller **Capacity-Building** part: estimate calibration, recurring-task adaptation and the Yesterday card, which build time-management competence (b1642) outside the vulnerable moment. |
+| **Counteractive persuasive strategy** | Precommitment (a Ulysses contract set while reflective), friction at the impulse, and tunneling into the self-chosen alternative (planning). It is supported by implementation intentions: time-bound blocks act as *Vorsätze* (Gollwitzer; Sheeran & Webb, 2016). |
+
+**The hybrid status, stated openly.** The paper's ethical criterion says a CPT "must not mandate a specific behavioral outcome" and should solely restore autonomy. The morning lock goes further: it requires a specific behavior (planning) before the feeds unlock. So the app is a **hybrid**, made of:
+
+1. a **CPT component**: the blocker counteracts SDE (the feed pull) and buys back the cognitive resources the exploiting environment captures, and
+2. a **classic, self-directed persuasion component**: the planning gate and tunnel push toward a target behavior.
+
+The second component stays defensible, and away from soft paternalism, only because of these properties. Each of them is a **binding constraint** on the design, not a nice-to-have:
+
+- **Autogenic goal:** the user, not the designer, sets the target behavior and every rule.
+- **Disclosure:** the reason for each block is always shown.
+- **Unconditional exit:** emergency access is unlimited, with no shaming. Minimal mode is accepted as a full session.
+- **Precommitment symmetry:** weakening rules during a lock is deferred, not forbidden (`D-6`). The reflective self decides; the in-the-moment self is only slowed down.
+- **No outcome policing:** the app never judges *what* was planned. Confirming "today stays as it is" is a valid result.
+
+If a later feature would weaken any of these properties, it MUST be discussed with the user before it is implemented. For the same reason, gamification, streaks and outcome scoring stay excluded.
+
 ---
 
 ## 6. Functional requirements
@@ -189,7 +215,7 @@ The barrier is environmental: the device that wakes you is also the one most eng
   - games (`CATEGORY_GAME`),
   - browsers (every app that resolves an `http(s)` `ACTION_VIEW` intent).
 - **FR-LCK-4** **Never blocked:**
-  - **Fixed:** AlarmPlanner, dialer, the default SMS app, Google Calendar, the clock app, Settings, the keyboard (IME), system UI, the launcher.
+  - **Fixed:** Vorsatz, dialer, the default SMS app, Google Calendar, the clock app, Settings, the keyboard (IME), system UI, the launcher.
   - **Default allowlist, user-editable:** LLM apps (Gemini, Claude, ChatGPT, Perplexity, Copilot, as installed), messengers and email (not blocked by default), maps, authenticators, banking.
 - **FR-LCK-5** **Emergency access:** always available and unlimited (`D-11`). Hold for 3 s, then choose 5, 15 or 30 min (*default, editable*). The confirmation copy is neutral. Each use is logged for the Yesterday card.
 - **FR-LCK-6** Unlock happens when the session completes (`FR-PLN-6`).
@@ -214,7 +240,7 @@ The barrier is environmental: the device that wakes you is also the one most eng
     - this applies to any calendar, including **several entries in the same calendar** at the same time,
     - entries that overlap in time form a cluster, and each one gets a column of equal width within its cluster; the layout is recomputed per cluster, so a non-overlapping entry keeps full width,
     - added blocks and events marked "free" take part in the layout too, so nothing is hidden behind something else,
-    - existing calendar entries are **read-only** here: they're never moved or resized by AlarmPlanner, only free time is planned. A narrow entry with a truncated title shows its full title and time on tap, with "Edit in Calendar";
+    - existing calendar entries are **read-only** here: they're never moved or resized by Vorsatz, only free time is planned. A narrow entry with a truncated title shows its full title and time on tap, with "Edit in Calendar";
   - a current-time line, and time before "now" dimmed,
   - a "Free · 1 h 20 min" label in larger gaps,
   - all-day events as chips above the grid,
@@ -377,7 +403,7 @@ There is no Google Cloud project, no OAuth and no tokens. The REST API would mis
 - **Write target: the primary Google calendar** (`D-20`), meaning `ACCOUNT_TYPE = "com.google"` with `IS_PRIMARY = 1`. Fall back to `OWNER_ACCOUNT = ACCOUNT_NAME` if `IS_PRIMARY` is null. If there are several Google accounts, the user picks one in onboarding. Check `CALENDAR_ACCESS_LEVEL ≥ CAL_ACCESS_CONTRIBUTOR`.
 - **Event format** (because blocks share the primary calendar with personal events, they must be recognisable):
   - **Title:** `<task title>`, or `<task title> · <first step>` when a first tiny step exists. The title is what Google Calendar notifications show, so this is what makes the spark visible.
-  - **Description:** the first line is the marker `[AlarmPlanner]`, followed by notes.
+  - **Description:** the first line is the marker `[Vorsatz]`, followed by notes.
   - `EVENT_TIMEZONE`: the device zone.
   - **Reminder:** one `Reminders` row, `METHOD_ALERT`, **15 min before** (*default, editable*; `D-39`), so notification behavior doesn't depend on calendar defaults.
 - **Linking:** `ExtendedProperties` is writable only by sync adapters. Keep a local mapping (`Events._ID` ↔ `PlannedBlock`) and use the description marker as a secondary key.
@@ -436,7 +462,7 @@ app/
 
 1. `BlockerAccessibilityService` listens to `TYPE_WINDOW_STATE_CHANGED`, and to `TYPE_WINDOWS_CHANGED` for split-screen. The event `packageName` is the candidate foreground app.
 2. If the state is `LOCKED` and the package is blocklisted (and not on the fixed allowlist), it adds a full-screen `TYPE_ACCESSIBILITY_OVERLAY` view. No `SYSTEM_ALERT_WINDOW` is needed.
-3. Overlay buttons start AlarmPlanner activities. This is permitted because a system-bound AccessibilityService is a background-activity-launch exemption, and the start is user-initiated.
+3. Overlay buttons start Vorsatz activities. This is permitted because a system-bound AccessibilityService is a background-activity-launch exemption, and the start is user-initiated.
 4. The overlay is removed when the foreground package is no longer blocked or the state changes.
 5. **Accepted gaps** (`R-4`): picture-in-picture, in-app browsers inside allowed apps, iframes in the look-up browser, and a brief flash of the blocked app before the overlay appears.
 
@@ -592,13 +618,16 @@ BlockRule(packageName, label, source: SUGGESTED|USER), WebBlockRule(domain, sour
 | D-39 | Calendar reminders 15 min before a block | User choice (v0.1 feedback) |
 | D-40 | Overlapping calendar entries are shown side by side in equal columns per overlap cluster, also within one calendar; existing entries are read-only | User request |
 | D-41 | Dragging a suggestion onto another makes the other one move (swap, else nearest free), live while dragging; events and added blocks never move | Prototype v0.2 feedback |
+| D-42 | Name **Vorsatz**, repo `vorsatz-app`. Package id: `de.kronhardt.vorsatz` unless the user picks another at M0 | User choice. *Vorsätze* are implementation intentions (Gollwitzer), and the morning plan is a set of them. No conflicting app found (Google Play, App Store and GitHub web search, 2026-11-27). |
+| D-43 | The app is positioned as a CPT/persuasion hybrid; the five properties in §5.5 are binding | Kronhardt & Gerken (2026) criterion applied honestly |
 
 ## 12. References
 
 - DIMDI (Hrsg.) (2005). *ICF – Internationale Klassifikation der Funktionsfähigkeit, Behinderung und Gesundheit*. WHO.
 - Fogg, B. J. (2009). A behavior model for persuasive design. *Persuasive '09*. https://doi.org/10.1145/1541948.1541999
 - Gray, C. M., Santos, C. T., Bielova, N., & Mildner, T. (2024). An ontology of dark patterns knowledge. *CHI '24*. https://doi.org/10.1145/3613904.3642436
-- Kronhardt, K., & Gerken, J. (2026). Systemic Digital Exploitation and Counteractive Persuasive Technologies. *Front. Artif. Intell., 9*. https://doi.org/10.3389/frai.2026.1952265
+- Kronhardt, K., & Gerken, J. (2026). Systemic Digital Exploitation and Counteractive Persuasive Technologies: intermediate-level concept synthesis from an annotated portfolio. *Front. Artif. Intell., 9*, 1952265. https://doi.org/10.3389/frai.2026.1952265
+- Gollwitzer, P. M. (1999). Implementation intentions: Strong effects of simple plans. *American Psychologist, 54*(7), 493–503.
 - Oinas-Kukkonen, H., & Harjumaa, M. (2009). Persuasive Systems Design. *CAIS, 24*, 485–500. https://doi.org/10.17705/1CAIS.02428
 - Ryan, R. M., & Deci, E. L. (2000). Self-determination theory. *American Psychologist, 55*(1), 68–78.
 - Sheeran, P. (2002). Intention–behavior relations. *Eur. Rev. Soc. Psychol., 12*(1); Sheeran, P., & Webb, T. L. (2016). The intention–behavior gap. *SPPC, 10*(9), 503–518. (Time-slotted plans as implementation intentions.)

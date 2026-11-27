@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AlarmPlanner Prototype</title>
+<title>Vorsatz Prototype</title>
 <!-- Click prototype v0.2 for ../CONCEPT.md. Single file, no build. Fonts/icons load from Google Fonts (needs internet). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -273,7 +273,7 @@ input[type=date],input[type=time]{height:48px;border:1px solid var(--outline);bo
 <script>
 'use strict';
 /* =========================================================================
-   AlarmPlanner click prototype v0.2. Spec: ../CONCEPT.md (IDs inline).
+   Vorsatz click prototype v0.2. Spec: ../CONCEPT.md (IDs inline).
    Pure client-side; no persistence. Engine functions mirror §8.5.
    ========================================================================= */
 
@@ -301,7 +301,7 @@ const CALS = {
   exchange: { name:'University', acct:'Exchange (device account)', cls:'exchange' },
 };
 const APPS = {
-  planner:  { name:'AlarmPlanner', icon:'event_available', kind:'self' },
+  planner:  { name:'Vorsatz', icon:'event_available', kind:'self' },
   calendar: { name:'Calendar', icon:'calendar_month', kind:'allow' },
   clock:    { name:'Clock', icon:'alarm', kind:'allow' },
   feed:     { name:'Feed', icon:'dynamic_feed', cat:'Social & video' },
@@ -557,9 +557,9 @@ const R = {};
 
 R.launcher = () => `
 <div class="launcher">
-  <div class="widget" role="group" aria-label="AlarmPlanner widget">
+  <div class="widget" role="group" aria-label="Vorsatz widget">
     <span class="ms" style="color:var(--primary)" aria-hidden="true">event_available</span>
-    <div style="flex:1;min-width:0"><div class="title-s ell">${isLocked() ? 'Plan your day to unlock' : esc(nextLine())}</div><div class="body-s muted">AlarmPlanner</div></div>
+    <div style="flex:1;min-width:0"><div class="title-s ell">${isLocked() ? 'Plan your day to unlock' : esc(nextLine())}</div><div class="body-s muted">Vorsatz</div></div>
     <button class="btn tonal" data-a="newTask" data-v="widget">${ic('add')}Task</button>
   </div>
   <div class="lgrid">${Object.entries(APPS).map(([id,a]) => `
@@ -581,7 +581,7 @@ R.alarm = () => `
     <button class="btn outlined" style="color:var(--inverse-on-surface);border-color:var(--inverse-on-surface)" data-a="alarmSnooze">Snooze</button>
     <button class="btn" style="background:var(--inverse-primary);color:var(--inverse-surface)" data-a="alarmStop">Stop</button>
   </div>
-  <p class="body-s m0" style="opacity:.8;text-align:center;max-width:280px">Your normal clock app. AlarmPlanner locked at the first ring (D-8).</p>
+  <p class="body-s m0" style="opacity:.8;text-align:center;max-width:280px">Your normal clock app. Vorsatz locked at the first ring (D-8).</p>
 </div>`;
 
 R.lockscreen = () => `
@@ -591,7 +591,7 @@ R.lockscreen = () => `
   ${S.snoozedUntil ? `<div class="notif" style="margin-top:24px">${ic('snooze')}<div><div class="title-s">Alarm snoozed</div><div class="body-s" style="opacity:.8">Rings again at ${fmt(S.snoozedUntil)}</div></div></div>` : ''}
   <div style="flex:1"></div>
   <button class="btn" style="background:var(--inverse-primary);color:var(--inverse-surface)" data-a="unlock">${ic('lock_open')}Unlock</button>
-  <p class="body-s m0" style="opacity:.8;text-align:center;max-width:300px">Lock screen (simulated). ${S.autoOpen ? 'Your first unlock after the alarm opens AlarmPlanner (FR-TRG-8).' : ''}</p>
+  <p class="body-s m0" style="opacity:.8;text-align:center;max-width:300px">Lock screen (simulated). ${S.autoOpen ? 'Your first unlock after the alarm opens Vorsatz (FR-TRG-8).' : ''}</p>
 </div>`;
 
 R.overlay = () => {
@@ -626,7 +626,7 @@ R.fakeapp = () => {
 <div class="fakeapp">
   <span class="ms s48" style="color:var(--primary)" aria-hidden="true">${a.icon}</span>
   <div class="headline-s">${esc(a.name)}</div>
-  <p class="body-m muted m0" style="max-width:280px">Stand-in for the real app${a.note ? ` (${esc(a.note)})` : ''}. Not part of AlarmPlanner.</p>
+  <p class="body-m muted m0" style="max-width:280px">Stand-in for the real app${a.note ? ` (${esc(a.note)})` : ''}. Not part of Vorsatz.</p>
   ${temp ? `<div class="card sc2 body-m">Emergency access until ${fmt(S.until)}. Use <b>+15 min</b> in the panel to let it run out.</div>` : ''}
 </div>`;
 };
@@ -653,7 +653,7 @@ R.home = () => {
   const nx = nextItem();
   const rest = dayEvents(S.day).filter(e => !e.allDay && e.end > S.time).length;
   const next = `<div class="card out stack8"><div class="label-l muted">Next up</div>${nx
-    ? `<div class="title-m">${esc(nx.title)}</div><div class="body-m muted">${fmt(nx.start)}–${fmt(nx.end)} · ${CALS[nx.cal].name}${nx.fromApp ? ' · AlarmPlanner' : ''}</div>`
+    ? `<div class="title-m">${esc(nx.title)}</div><div class="body-m muted">${fmt(nx.start)}–${fmt(nx.end)} · ${CALS[nx.cal].name}${nx.fromApp ? ' · Vorsatz' : ''}</div>`
     : '<div class="body-l">Nothing else today.</div>'}
     <div><button class="btn text" style="margin-left:-12px" data-a="openDay" data-v="${S.day}">Whole day${rest > 1 ? ` · ${rest - 1} more` : ''}${ic('chevron_right')}</button></div></div>`;
   const ahead = [7,14,28].map(o => { const abs = S.day + o; const n = dayEvents(abs).length;
@@ -668,7 +668,7 @@ R.home = () => {
 };
 function agendaList(evs, opts = {}){
   if (!evs.length) return `<p class="pad body-m muted m0" style="padding-top:4px;padding-bottom:4px">Nothing planned yet.</p>`;
-  return evs.map(e => `<div class="ev"><div class="t">${e.allDay ? 'All day' : fmt(e.start)}</div><div class="b ${e.free ? 'freeflag' : CALS[e.cal].cls}"><div class="main"><div class="title-s">${esc(e.title)}</div><div class="body-s" style="opacity:.85">${e.allDay ? '' : fmt(e.start)+'–'+fmt(e.end)+' · '}${CALS[e.cal].name}${e.fromApp ? ' · AlarmPlanner' : ''}${e.free ? " · doesn't block time" : ''}</div></div>
+  return evs.map(e => `<div class="ev"><div class="t">${e.allDay ? 'All day' : fmt(e.start)}</div><div class="b ${e.free ? 'freeflag' : CALS[e.cal].cls}"><div class="main"><div class="title-s">${esc(e.title)}</div><div class="body-s" style="opacity:.85">${e.allDay ? '' : fmt(e.start)+'–'+fmt(e.end)+' · '}${CALS[e.cal].name}${e.fromApp ? ' · Vorsatz' : ''}${e.free ? " · doesn't block time" : ''}</div></div>
     ${opts.prep && !e.fromApp ? `<button class="icon-btn" data-a="prepTask" data-v="${esc(e.id)}|${opts.abs}" aria-label="Add a prep task for ${esc(e.title)}" title="Add prep task">${ic('add_task')}</button>` : ''}</div></div>`).join('');
 }
 // Day view (from Today tab links)
@@ -1031,18 +1031,18 @@ function fbTimesUI(){
 }
 const OB = [
   { k:'welcome', r: () => `${ic('event_available','s48')}<h2 class="headline-m m0">A morning routine you set up for yourself</h2><p class="body-l muted m0">When your alarm rings, apps you choose pause until you've planned your day. You decide the rules, and you can always get out.</p><p class="body-s muted m0">Tip: swipe left and right to move between steps.</p>`, next:'Get started' },
-  { k:'how', r: () => `<h2 class="headline-m m0">How it works</h2>${[['alarm','Your alarm rings','In your usual clock app.'],['lock_open','You unlock your phone','AlarmPlanner opens and helps you plan.'],['lock_clock','Distracting apps wait','Calls, messages, maps and AI assistants keep working.'],['event_available','Everything unlocks','Google Calendar reminds you during the day.']].map(([i,t,s]) => `<div style="display:flex;gap:16px;align-items:flex-start">${ic(i)}<div><div class="title-m">${t}</div><div class="body-m muted">${s}</div></div></div>`).join('')}`, next:'Next' },
-  { k:'clock', r: () => `<h2 class="headline-m m0">Which app wakes you?</h2><p class="body-m muted m0">AlarmPlanner locks when its alarm first rings.</p>${[['deskclock','Clock','Alarm set for 07:00 tomorrow'],['nubiaclock','nubia Clock','No alarm set']].map(([v,t,s]) => `<button class="choice ${S.ob.clock === v ? 'sel' : ''}" data-a="obClock" data-v="${v}">${ic(S.ob.clock === v ? 'radio_button_checked' : 'radio_button_unchecked')}<span><span class="body-l" style="display:block">${t}</span><span class="body-s muted">${s}</span></span></button>`).join('')}`, next:'Next' },
+  { k:'how', r: () => `<h2 class="headline-m m0">How it works</h2>${[['alarm','Your alarm rings','In your usual clock app.'],['lock_open','You unlock your phone','Vorsatz opens and helps you plan.'],['lock_clock','Distracting apps wait','Calls, messages, maps and AI assistants keep working.'],['event_available','Everything unlocks','Google Calendar reminds you during the day.']].map(([i,t,s]) => `<div style="display:flex;gap:16px;align-items:flex-start">${ic(i)}<div><div class="title-m">${t}</div><div class="body-m muted">${s}</div></div></div>`).join('')}`, next:'Next' },
+  { k:'clock', r: () => `<h2 class="headline-m m0">Which app wakes you?</h2><p class="body-m muted m0">Vorsatz locks when its alarm first rings.</p>${[['deskclock','Clock','Alarm set for 07:00 tomorrow'],['nubiaclock','nubia Clock','No alarm set']].map(([v,t,s]) => `<button class="choice ${S.ob.clock === v ? 'sel' : ''}" data-a="obClock" data-v="${v}">${ic(S.ob.clock === v ? 'radio_button_checked' : 'radio_button_unchecked')}<span><span class="body-l" style="display:block">${t}</span><span class="body-s muted">${s}</span></span></button>`).join('')}`, next:'Next' },
   { k:'fbMode', r: () => `<h2 class="headline-m m0">On days without an alarm, when should the lock start?</h2>${[['same','The same time every day'],['wk','Different on weekends'],['each','Different for each day']].map(([v,t]) => `<button class="choice ${S.fallback.mode === v ? 'sel' : ''}" data-a="obFbMode" data-v="${v}">${ic(S.fallback.mode === v ? 'radio_button_checked' : 'radio_button_unchecked')}<span class="body-l">${t}</span></button>`).join('')}`, next:'Next' },
   { k:'fbTimes', r: () => `<h2 class="headline-m m0">Lock at</h2><p class="body-m muted m0">Only on days without an alarm.</p><div>${fbTimesUI()}</div>`, next:'Next' },
   { k:'fbLatest', r: () => `<h2 class="headline-m m0">Postpone until at most</h2><p class="body-m muted m0">On alarm-free days you can push the lock back, but not past this time.</p><div class="trow"><label class="body-l" for="fbLatest">Latest</label><input type="time" id="fbLatest" data-latest="1" value="${fmt(S.postponeLatest)}"></div>`, next:'Next' },
   { k:'cal', r: () => `<h2 class="headline-m m0">Read and add calendar events</h2><p class="body-m muted m0">To see all your calendars, including work accounts on this phone, and to add planned blocks. Nothing leaves your phone.</p>${S.ob.cal ? `<div class="statusline ok">${ic('check_circle')}Allowed</div>` : `<button class="btn filled" data-a="obPerm" data-v="cal">Allow calendar access</button>`}`, next:'Next', need:'cal' },
   { k:'cals', r: () => `<h2 class="headline-m m0">Calendars found</h2><p class="body-m muted m0">All of these count when finding free time.</p><div class="card out" style="padding:0">${Object.values(CALS).map(c => `<div class="li"><span class="lead"><span class="dot" style="background:var(--${c.cls === 'google' ? 'primary' : 'tertiary'})"></span></span><span class="main"><span class="body-l" style="display:block">${c.name}</span><span class="body-s muted">${c.acct}</span></span>${ic('check')}</div>`).join('')}</div><p class="body-s muted m0">Your Exchange calendar is visible ✓ (milestone M1 checks this on the real phone).</p>`, next:'Next' },
-  { k:'target', r: () => `<h2 class="headline-m m0">Where should planned blocks go?</h2><button class="choice sel">${ic('radio_button_checked')}<span><span class="body-l" style="display:block">Personal</span><span class="body-s muted">Google · primary calendar</span></span></button><p class="body-s muted m0">Blocks are marked “AlarmPlanner” and remind you ${CFG.reminderMin} minutes before they start.</p>`, next:'Next' },
+  { k:'target', r: () => `<h2 class="headline-m m0">Where should planned blocks go?</h2><button class="choice sel">${ic('radio_button_checked')}<span><span class="body-l" style="display:block">Personal</span><span class="body-s muted">Google · primary calendar</span></span></button><p class="body-s muted m0">Blocks are marked “Vorsatz” and remind you ${CFG.reminderMin} minutes before they start.</p>`, next:'Next' },
   { k:'block', r: () => { const g = {}; for (const [id,a] of Object.entries(APPS)) if (a.cat) (g[a.cat] = g[a.cat] || []).push(id);
       return `<h2 class="headline-m m0">What should wait until you've planned?</h2><p class="body-m muted m0">Suggested from your installed apps. Untick anything you need in the morning.</p>${Object.entries(g).map(([n,ids]) => `<div class="title-s">${n}</div>` + ids.map(id => `<label class="li" style="padding:4px 0;cursor:pointer"><input type="checkbox" data-a="obBlock" data-v="${id}" ${S.blocklist.has(id) ? 'checked' : ''}><span class="main body-l">${APPS[id].name}</span></label>`).join('')).join('')}`; }, next:'Next' },
   { k:'allow', r: () => `<h2 class="headline-m m0">These always stay available</h2><div class="card out stack8"><div class="body-l">Phone, messages, calendar, clock, settings, keyboard</div><div class="body-l">AI assistants (for looking things up)</div><div class="body-l">Maps, banking, authenticator</div></div><p class="body-m muted m0">There's also a built-in look-up browser that blocks feed sites.</p>`, next:'Next' },
-  { k:'acc', r: () => `<h2 class="headline-m m0">Turn on the blocker</h2><p class="body-m muted m0">AlarmPlanner uses Android's accessibility service only to see which app is open. It reads no content.</p><div class="card stack8 body-m"><div>1. Tap the button and choose <b>AlarmPlanner</b>.</div><div>2. If it says <i>“Restricted setting”</i>: go back, open <b>App info → ⋮ → Allow restricted settings</b>, then try again.</div><div>3. Switch it on.</div></div>${S.ob.acc ? `<div class="statusline ok">${ic('check_circle')}Blocker is on</div>` : `<button class="btn filled" data-a="obPerm" data-v="acc">Open accessibility settings</button>`}`, next:'Next', need:'acc' },
+  { k:'acc', r: () => `<h2 class="headline-m m0">Turn on the blocker</h2><p class="body-m muted m0">Vorsatz uses Android's accessibility service only to see which app is open. It reads no content.</p><div class="card stack8 body-m"><div>1. Tap the button and choose <b>Vorsatz</b>.</div><div>2. If it says <i>“Restricted setting”</i>: go back, open <b>App info → ⋮ → Allow restricted settings</b>, then try again.</div><div>3. Switch it on.</div></div>${S.ob.acc ? `<div class="statusline ok">${ic('check_circle')}Blocker is on</div>` : `<button class="btn filled" data-a="obPerm" data-v="acc">Open accessibility settings</button>`}`, next:'Next', need:'acc' },
   { k:'notif', r: () => `<h2 class="headline-m m0">Notifications</h2><p class="body-m muted m0">One quiet check-in after each planned block, and an evening reminder to plan tomorrow. Ignore them whenever you like.</p>${S.ob.notif ? `<div class="statusline ok">${ic('check_circle')}Allowed</div>` : `<button class="btn filled" data-a="obPerm" data-v="notif">Allow notifications</button>`}`, next:'Next', need:'notif' },
   { k:'battery', r: () => `<h2 class="headline-m m0">Keep it running</h2><p class="body-m muted m0">nubia phones stop background apps to save battery, which would break the alarm lock.</p><div class="card stack8 body-m"><div>Set battery use to <b>Unrestricted</b> and allow <b>Auto-start</b>.</div><div class="body-s muted">Exact menu names are checked on the real phone (M5).</div></div>${S.ob.battery ? `<div class="statusline ok">${ic('check_circle')}Done</div>` : `<button class="btn filled" data-a="obPerm" data-v="battery">Open battery settings</button>`}`, next:'Next', need:'battery' },
   { k:'exit', r: () => `<h2 class="headline-m m0">You can always get out</h2><p class="body-l muted m0">Hold the emergency button for 3 seconds to unlock for 5, 15 or 30 minutes. As often as you need. No guilt.</p><p class="body-l muted m0">Rough day? Minimal mode asks for just one thing.</p>`, next:'Next' },
@@ -1064,11 +1064,11 @@ function renderLayers(){
   let h = '';
   if (S.shade) h += `<div class="shade" data-a="closeShade"><div class="qs">
     <button class="tile on">${ic('wifi')}Wi-Fi</button><button class="tile">${ic('bluetooth')}Bluetooth</button>
-    <button class="tile on" data-a="newTask" data-v="tile">${ic('add_task')}New task<span class="sr"> (AlarmPlanner tile)</span></button><button class="tile">${ic('flashlight_on')}Torch</button></div></div>`;
+    <button class="tile on" data-a="newTask" data-v="tile">${ic('add_task')}New task<span class="sr"> (Vorsatz tile)</span></button><button class="tile">${ic('flashlight_on')}Torch</button></div></div>`;
   if (S.heads){ const hd = S.heads;
-    if (hd.type === 'evening') h += `<div class="heads" role="alert"><div class="app label-m">${ic('event_available','s18')} AlarmPlanner · now</div><div class="title-s">Plan tomorrow now?</div><div class="body-s muted">Then the morning is one tap. Takes a few minutes.</div>
+    if (hd.type === 'evening') h += `<div class="heads" role="alert"><div class="app label-m">${ic('event_available','s18')} Vorsatz · now</div><div class="title-s">Plan tomorrow now?</div><div class="body-s muted">Then the morning is one tap. Takes a few minutes.</div>
       <div class="acts"><button class="btn text" data-a="eveningGo">Plan tomorrow</button><button class="btn text" data-a="eveningLater">In 30 min</button><button class="btn text" data-a="eveningDismiss">Dismiss</button></div></div>`;
-    else h += `<div class="heads" role="alert"><div class="app label-m">${ic('event_available','s18')} AlarmPlanner · now</div><div class="title-s">How did “${esc(hd.title)}” go?</div><div class="body-s muted">${fmt(hd.start)}–${fmt(hd.end)} · silent check-in</div>
+    else h += `<div class="heads" role="alert"><div class="app label-m">${ic('event_available','s18')} Vorsatz · now</div><div class="title-s">How did “${esc(hd.title)}” go?</div><div class="body-s muted">${fmt(hd.start)}–${fmt(hd.end)} · silent check-in</div>
       <div class="acts"><button class="btn text" data-a="checkin" data-v="done">Done</button><button class="btn text" data-a="checkin" data-v="partly">Partly</button><button class="btn text" data-a="checkin" data-v="not">Not done</button><button class="btn text" data-a="checkin" data-v="dismiss">Later</button></div></div>`; }
   if (S.dialog) h += `<div class="scrim"><div class="dialog" role="dialog" aria-modal="true">${S.dialog}</div></div>`;
   if (S.snack) h += `<div class="snack" role="status"><span>${esc(S.snack)}</span>${S.undo ? '<button class="btn text sm" data-a="undo">Undo</button>' : ''}</div>`;
@@ -1115,7 +1115,7 @@ function renderPanel(){
     ['scShare','share','Share text from another app'],
   ];
   document.getElementById('panel').innerHTML = `
-  <div><h2 class="title-l">AlarmPlanner</h2><div class="body-m muted">Click prototype v0.2 for <b>CONCEPT.md</b></div></div>
+  <div><h2 class="title-l">Vorsatz</h2><div class="body-m muted">Click prototype v0.2 for <b>CONCEPT.md</b></div></div>
   <div class="grp"><div class="label-l muted">Scenarios</div>${scen.map(([a,i,l]) => `<button class="btn tonal scen" data-a="${a}">${ic(i)}${l}</button>`).join('')}</div>
   <div class="grp"><div class="label-l muted">Simulated time</div>
     <div class="row" style="align-items:center"><span class="title-l">${dayLabel(S.day)} · ${fmt(S.time)}</span></div>
@@ -1177,7 +1177,7 @@ const A = {
   undo: () => { if (!S.undo) return; const u = S.undo; S.tasks = u.tasks; S.session = u.session; S.added = u.added; S.yesterday = u.yesterday; S.undo = null; S.snack = null; render(); },
 
   // scenarios
-  scFresh: () => { S = freshState(); lastScreen = null; snack('Tap AlarmPlanner on the home screen.'); render(); },
+  scFresh: () => { S = freshState(); lastScreen = null; snack('Tap Vorsatz on the home screen.'); render(); },
   scMorning: () => { Object.assign(S, { day:0, time:420, onboarded:true, lock:'LOCKED', reason:'ALARM', lockedAt:420, until:null, session:null, heads:null, dialog:null, intercept:null, autoOpen:true, snoozedUntil:null }); S.doneDays = {}; S.stack = []; S.log.push('07:00 alarm rang → locked'); S.screen = 'alarm'; render(); },
   scFallback: () => { const t = fallbackFor(0); Object.assign(S, { day:0, time:t, onboarded:true, lock:'LOCKED', reason:'FALLBACK', lockedAt:t, until:null, session:null, heads:null, dialog:null, autoOpen:false }); S.doneDays = {}; S.stack = []; S.log.push(`${fmt(t)} no alarm today → fallback lock`); S.screen = 'launcher'; snack(`Locked at ${fmt(t)}. Try opening Feed.`); render(); },
   scCheckin: () => {
@@ -1379,7 +1379,7 @@ const A = {
   obFbMode: v => { S.fallback.mode = v; render(); },
   obBlock: (v, el) => { el.checked ? S.blocklist.add(v) : S.blocklist.delete(v); },
   obPerm: v => {
-    if (v === 'cal' || v === 'notif'){ dialog(v === 'cal' ? 'calendar_month' : 'notifications', `Allow AlarmPlanner to ${v === 'cal' ? 'access your calendar' : 'send you notifications'}?`, '<span class="body-s">Android system dialog (simulated)</span>', `<button class="btn text" data-a="dialogClose">Don't allow</button><button class="btn text" data-a="obGrant" data-v="${v}">Allow</button>`); return render(); }
+    if (v === 'cal' || v === 'notif'){ dialog(v === 'cal' ? 'calendar_month' : 'notifications', `Allow Vorsatz to ${v === 'cal' ? 'access your calendar' : 'send you notifications'}?`, '<span class="body-s">Android system dialog (simulated)</span>', `<button class="btn text" data-a="dialogClose">Don't allow</button><button class="btn text" data-a="obGrant" data-v="${v}">Allow</button>`); return render(); }
     S.ob[v] = true; snack(v === 'acc' ? 'Back from Settings: the blocker is on.' : 'Back from Settings.'); render();
   },
   obGrant: v => { S.dialog = null; S.ob[v] = true; render(); },
