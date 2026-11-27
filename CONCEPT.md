@@ -1,6 +1,6 @@
 # Vorsatz: Concept & Specification
 
-> **Status:** v0.7 (2026-11-27). Includes the decisions from prototype v0.1 feedback (D-30 to D-39) and v0.2 feedback (D-40, D-41), the name (D-42), the CPT positioning (§5.5, D-43), the logo, color theme and brand rules (D-44 to D-46, D-49, brand/STYLEGUIDE.md), and blocked-app management (D-47, D-48). Prototype v0.3 implements everything up to D-39, plus the brand theme and D-47/D-48. D-40 is only partly implemented (events, not suggestion cards), and D-41 exists only in this spec. **App: M0 complete** (project skeleton, theme, font, icon); next is M1.
+> **Status:** v0.7 (2026-11-27). Includes the decisions from prototype v0.1 feedback (D-30 to D-39) and v0.2 feedback (D-40, D-41), the name (D-42), the CPT positioning (§5.5, D-43), the logo, color theme and brand rules (D-44 to D-46, D-49, brand/STYLEGUIDE.md), and blocked-app management (D-47, D-48). Prototype v0.3 implements everything up to D-39, plus the brand theme and D-47/D-48. D-40 is only partly implemented (events, not suggestion cards), and D-41 exists only in this spec. **App: M0 and M1 complete** (skeleton, theme, font, icon; device calendars incl. Exchange, Today agenda); next is M2.
 > **Owner:** Kirill, who is both the designer and the only user. All goals are self-set.
 > **Name:** Vorsatz (German for "intention"; see `D-42`). Repo: `vorsatz-app`. Formerly the working name "AlarmPlanner".
 > **Target device:** nubia Z60 Ultra, Android 15 (nubia NebulaOS 1.0.9, model NX721J, API 35; verified at M0). Other phones may follow later.
@@ -579,7 +579,7 @@ BlockRule(packageName, label, source: SUGGESTED|USER), WebBlockRule(domain, sour
 | M | Content | Exit criterion |
 |---|---|---|
 | M0 ✅ | `git init`, Gradle/Compose scaffold, DE+EN string setup, `CLAUDE.md` pointing to this document | `gradlew assembleDebug` succeeds; the app installs on the nubia. **Done 2026-11-27:** builds; installs and launches on the NX721J (Android 15), showing the brand theme, Atkinson font, DE strings and the adaptive icon. Toolchain pins are in `CLAUDE.md`. |
-| M1 | Calendar read: calendar list with account types, today timeline | **Exchange events visible in the app on the phone** |
+| M1 ✅ | Calendar read: calendar list with account types, today timeline | **Exchange events visible in the app on the phone.** **Done 2026-11-27:** the user confirmed that all events (Google + Exchange via `com.google.android.gm.exchange`) appear. `DayWindow` has 14 unit tests. |
 | M2 | Tasks: CRUD, both recurrence kinds, first step, quick-capture tile and share target | Dog-bowl task re-due 3 days after completion |
 | M3 | Engine: slot finder and ranker, with unit tests | All §8.5 test cases green |
 | M4 | Session tunnel: today, snapshot diff, foresight screen, event writer, reconciler, minimal mode, end note | A full session writes a correctly formatted block to the primary calendar |
