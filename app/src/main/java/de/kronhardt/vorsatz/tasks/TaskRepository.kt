@@ -1,0 +1,198 @@
+package de.kronhardt.vorsatz.tasks
+
+import androidx.room.withTransaction
+import de.kronhardt.vorsatz.data.OccurrenceEntity
+import de.kronhardt.vorsatz.data.RecurrenceKind
+import de.kronhardt.vorsatz.data.TaskEntity
+import de.kronhardt.vorsatz.data.TaskStatus
+import de.kronhardt.vorsatz.data.VorsatzDatabase
+import kotlinx.coroutines.flow.Flow
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+
+/** Everything needed to revert one action exactly (D-30: nothing disappears without a way back). */
+data class UndoSnapshot(
+    val tasksBefore: List<TaskEntity>,
+    val deletedTaskIds: List<Long> = emptyList(),
+    val insertedOccurrenceIds: List<Long> = emptyList(),
+    val occurrencesBefore: List<OccurrenceEntity> = emptyList(),
+    val createdTaskId: Long? = null,
+)
+
+sealed interface CompletionOutcome {
+    val undo: UndoSnapshot
+    data class Done(val title: String, val lastPartOf: String?, override val undo: UndoSnapshot) : CompletionOutcome
+    data class Rolled(val title: String, val nextDue: LocalDate, val adaptation: Adaptation.Result?, override val undo: UndoSnapshot) : CompletionOutcome
+}
+
+class TaskRepository(private val db: VorsatzDatabase, private val clock: Clock = Clock.systemDefaultZone()) {
+    private val dao = db.tasks()
+
+    fun observeOpen(): Flow<List<TaskEntity>> = dao.observeOpen()
+    suspend fun get(id: Long): TaskEntity? = dao.get(id)
+
+    /** Create or update from the tunnel (FR-TSK-7). A manual estimate/interval change resets the adaptation baseline (FR-TSK-9). */
+    suspend fun save(d: TaskDraft, editId: Long?): Long = db.withTransaction {
+        val today = LocalDate.now(clock)
+        val rec = d.toRecurrence()
+        val estimate = if (d.needsPlanning == true) null else d.estimateMin
+        val interval = (rec as? Recurrence.AfterCompletion)?.days
+        if (editId == null) {
+            dao.insert(
+                TaskEntity(
+                    title = d.title.trim(), notes = d.notes.trim(), estimateMin = estimate,
+                    deadline = d.deadline, deadlineTime = d.deadlineTime, needsPlanning = d.needsPlanning == true,
+                    firstStep = d.firstStep.trim(), prepForEventId = d.prepForEventId,
+                    recurrenceKind = rec.kind(), rrule = (rec as? Recurrence.Fixed)?.rule?.toRRule(), intervalDays = interval,
+                    baselineEstimateMin = estimate, baselineIntervalDays = interval,
+                    createdAt = Instant.now(clock), nextDueDate = Schedule.firstDue(rec, today),
+                ),
+            )
+        } else {
+            val old = requireNotNull(dao.get(editId))
+            val recurrenceChanged = old.recurrence() != rec
+            val manualChange = old.estimateMin != estimate || old.intervalDays != interval
+            val occurrenceCount = dao.occurrences(editId).size
+            dao.update(
+                old.copy(
+                    title = d.title.trim(), notes = d.notes.trim(), estimateMin = estimate,
+                    deadline = d.deadline, deadlineTime = d.deadlineTime, needsPlanning = d.needsPlanning == true,
+                    firstStep = d.firstStep.trim(),
+                    recurrenceKind = rec.kind(), rrule = (rec as? Recurrence.Fixed)?.rule?.toRRule(), intervalDays = interval,
+                    nextDueDate = if (recurrenceChanged) Schedule.firstDue(rec, today) else old.nextDueDate,
+                    leadDays = if (recurrenceChanged) 0 else old.leadDays,
+                    baselineEstimateMin = if (manualChange) estimate else old.baselineEstimateMin,
+                    baselineIntervalDays = if (manualChange || recurrenceChanged) interval else old.baselineIntervalDays,
+                    adaptedAtOccurrence = if (manualChange || recurrenceChanged) occurrenceCount else old.adaptedAtOccurrence,
+                    lastAdaptation = if (manualChange || recurrenceChanged) null else old.lastAdaptation,
+                ),
+            )
+            editId
+        }
+    }
+
+    /** Complete a task (FR-TSK-8). Recurring: record the occurrence, roll the due date, adapt (FR-TSK-9). */
+    suspend fun complete(id: Long, actualMin: Int? = null): CompletionOutcome = db.withTransaction {
+        val today = LocalDate.now(clock)
+        val t = requireNotNull(dao.get(id))
+        val rec = t.recurrence()
+        if (rec == Recurrence.None) {
+            val parent = t.parentId?.let { dao.get(it) }
+            dao.update(t.copy(status = TaskStatus.DONE, lastCompletedAt = Instant.now(clock)))
+            val closeParent = parent != null && parent.status == TaskStatus.OPEN && dao.children(parent.id).none { it.status == TaskStatus.OPEN }
+            if (closeParent) dao.update(parent!!.copy(status = TaskStatus.DONE, lastCompletedAt = Instant.now(clock)))
+            CompletionOutcome.Done(t.title, parent?.title?.takeIf { closeParent }, UndoSnapshot(listOfNotNull(t, parent.takeIf { closeParent })))
+        } else {
+            val due = t.nextDueDate ?: today
+            val late = ChronoUnit.DAYS.between(due, today).toInt().coerceAtLeast(0)
+            val occId = dao.insertOccurrence(OccurrenceEntity(taskId = id, dueDate = due, completedOn = today, daysLate = late, plannedMin = t.estimateMin, actualMin = actualMin))
+            val history = dao.occurrences(id).drop(t.adaptedAtOccurrence).map { Adaptation.OccurrenceFacts(it.daysLate, it.plannedMin, it.actualMin) }
+            val result = Adaptation.evaluate(t.facts(), history)
+            val updatedRec = result.updated.recurrence
+            val next = requireNotNull(Schedule.nextDue(updatedRec, due, today))
+            var updated = t.copy(nextDueDate = next, lastCompletedAt = Instant.now(clock))
+            if (result.adapted) {
+                updated = updated.copy(
+                    estimateMin = result.updated.estimateMin, leadDays = result.updated.leadDays,
+                    intervalDays = (updatedRec as? Recurrence.AfterCompletion)?.days ?: t.intervalDays,
+                    baselineEstimateMin = result.updated.baselineEstimateMin ?: t.baselineEstimateMin,
+                    baselineIntervalDays = result.updated.baselineIntervalDays ?: t.baselineIntervalDays,
+                    adaptedAtOccurrence = dao.occurrences(id).size,
+                    lastAdaptation = AdaptationCodec.encode(today, result),
+                )
+            }
+            dao.update(updated)
+            CompletionOutcome.Rolled(t.title, next, result.takeIf { it.adapted }, UndoSnapshot(listOf(t), insertedOccurrenceIds = listOf(occId)))
+        }
+    }
+
+    /** Delete a task and its subtasks (FR-TSK-8). */
+    suspend fun delete(id: Long): UndoSnapshot = db.withTransaction {
+        val t = requireNotNull(dao.get(id))
+        val all = listOf(t) + dao.children(id)
+        val occ = dao.occurrencesOf(all.map { it.id })
+        dao.delete(all)                                    // occurrences cascade
+        UndoSnapshot(tasksBefore = all, deletedTaskIds = all.map { it.id }, occurrencesBefore = occ)
+    }
+
+    suspend fun undo(s: UndoSnapshot) = db.withTransaction {
+        s.insertedOccurrenceIds.forEach { dao.deleteOccurrence(it) }
+        dao.upsertAll(s.tasksBefore)
+        if (s.occurrencesBefore.isNotEmpty()) dao.upsertOccurrences(s.occurrencesBefore)
+    }
+}
+
+// ---- mapping helpers ----
+
+fun TaskEntity.recurrence(): Recurrence = when (recurrenceKind) {
+    RecurrenceKind.NONE -> Recurrence.None
+    RecurrenceKind.AFTER_COMPLETION -> Recurrence.AfterCompletion(intervalDays ?: 1)
+    RecurrenceKind.FIXED -> rrule?.let(FixedRule::fromRRule)?.let { Recurrence.Fixed(it) } ?: Recurrence.None
+}
+
+private fun Recurrence.kind() = when (this) {
+    Recurrence.None -> RecurrenceKind.NONE
+    is Recurrence.AfterCompletion -> RecurrenceKind.AFTER_COMPLETION
+    is Recurrence.Fixed -> RecurrenceKind.FIXED
+}
+
+fun TaskDraft.toRecurrence(): Recurrence = when (repeat) {
+    RepeatKind.FIXED -> fixedRule?.let { Recurrence.Fixed(it) } ?: Recurrence.None
+    RepeatKind.AFTER -> Recurrence.AfterCompletion(afterDays)
+    else -> Recurrence.None
+}
+
+fun TaskEntity.toDraft(): TaskDraft {
+    val r = recurrence()
+    return TaskDraft(
+        title = title, needsPlanning = needsPlanning, estimateMin = estimateMin, deadline = deadline, deadlineTime = deadlineTime,
+        repeat = when (r) { Recurrence.None -> RepeatKind.NONE; is Recurrence.Fixed -> RepeatKind.FIXED; is Recurrence.AfterCompletion -> RepeatKind.AFTER },
+        fixedRule = (r as? Recurrence.Fixed)?.rule, afterDays = (r as? Recurrence.AfterCompletion)?.days ?: 3,
+        firstStep = firstStep, notes = notes, prepForEventId = prepForEventId,
+    )
+}
+
+private fun TaskEntity.facts() = Adaptation.TaskFacts(recurrence(), estimateMin, leadDays, baselineEstimateMin, baselineIntervalDays)
+
+/** Compact, locale-free storage of the last adaptation, rendered as localized text by the UI. */
+object AdaptationCodec {
+    fun encode(on: LocalDate, r: Adaptation.Result): String = buildString {
+        append(on)
+        r.changes.forEach {
+            append('|')
+            append(when (it) {
+                is Adaptation.Change.EstimateRaised -> "E${it.from}>${it.to}"
+                is Adaptation.Change.LeadRaised -> "L+${it.to}"
+                is Adaptation.Change.LeadLowered -> "L-${it.to}"
+                is Adaptation.Change.IntervalRaised -> "I${it.to}"
+            })
+        }
+        r.reasons.forEach {
+            append('|')
+            append(when (it) {
+                is Adaptation.Reason.TookLonger -> "RT${it.count}/${it.of}"
+                is Adaptation.Reason.Late -> "RL${it.count}/${it.of}"
+                Adaptation.Reason.OnTimeStreak -> "RO"
+            })
+        }
+    }
+
+    fun decode(s: String): Pair<LocalDate, Adaptation.Result>? = runCatching {
+        val parts = s.split('|')
+        val changes = mutableListOf<Adaptation.Change>(); val reasons = mutableListOf<Adaptation.Reason>()
+        parts.drop(1).forEach { p ->
+            when {
+                p.startsWith("E") -> p.drop(1).split('>').let { changes += Adaptation.Change.EstimateRaised(it[0].toInt(), it[1].toInt()) }
+                p.startsWith("L+") -> changes += Adaptation.Change.LeadRaised(p.drop(2).toInt())
+                p.startsWith("L-") -> changes += Adaptation.Change.LeadLowered(p.drop(2).toInt())
+                p.startsWith("I") -> changes += Adaptation.Change.IntervalRaised(p.drop(1).toInt())
+                p.startsWith("RT") -> p.drop(2).split('/').let { reasons += Adaptation.Reason.TookLonger(it[0].toInt(), it[1].toInt()) }
+                p.startsWith("RL") -> p.drop(2).split('/').let { reasons += Adaptation.Reason.Late(it[0].toInt(), it[1].toInt()) }
+                p == "RO" -> reasons += Adaptation.Reason.OnTimeStreak
+            }
+        }
+        LocalDate.parse(parts[0]) to Adaptation.Result(changes, reasons, Adaptation.TaskFacts(Recurrence.None, null, 0, null, null))
+    }.getOrNull()
+}

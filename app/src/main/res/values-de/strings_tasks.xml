@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Aufgaben (M2). Gleiche Schlüssel wie values/strings_tasks.xml (FR-SET-4). -->
+<resources>
+    <string name="nav_today">Heute</string>
+    <string name="nav_tasks">Aufgaben</string>
+
+    <string name="tasks_title">Aufgaben</string>
+    <string name="tasks_hint">Nach rechts wischen zum Erledigen, nach links zum Löschen.</string>
+    <string name="tasks_empty">Noch keine Aufgaben. Schreib auf, was dir durch den Kopf geht.</string>
+    <string name="tasks_group_due">Fällig</string>
+    <string name="tasks_group_planning">Braucht Planung</string>
+    <string name="tasks_group_other">Weitere</string>
+    <string name="new_task">Neue Aufgabe</string>
+    <string name="complete_task">%1$s erledigen</string>
+    <string name="swipe_complete">Erledigt</string>
+    <string name="swipe_delete">Löschen</string>
+    <string name="undo">Rückgängig</string>
+    <string name="snack_completed">„%1$s“ erledigt.</string>
+    <string name="snack_completed_last_part">Erledigt. Das war der letzte Teil von „%1$s“.</string>
+    <string name="snack_rolled">„%1$s“ erledigt. Nächstes Mal: %2$s.</string>
+    <string name="snack_deleted">„%1$s“ gelöscht.</string>
+    <string name="snack_saved">Aufgabe gespeichert.</string>
+    <string name="snack_updated">Aufgabe aktualisiert.</string>
+
+    <string name="meta_needs_planning">braucht Planung</string>
+    <string name="meta_no_estimate">keine Schätzung</string>
+    <string name="meta_due">fällig %1$s</string>
+    <string name="meta_next">nächstes Mal %1$s</string>
+    <string name="meta_early">%1$s früher vorgeschlagen</string>
+    <string name="rel_today">heute</string>
+    <string name="rel_tomorrow">morgen</string>
+    <string name="rel_yesterday">gestern</string>
+    <plurals name="rel_in_days">
+        <item quantity="one">in %d Tag</item>
+        <item quantity="other">in %d Tagen</item>
+    </plurals>
+    <plurals name="rel_days_ago">
+        <item quantity="one">vor %d Tag</item>
+        <item quantity="other">vor %d Tagen</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="one">%d Tag</item>
+        <item quantity="other">%d Tage</item>
+    </plurals>
+    <plurals name="days_unit">
+        <item quantity="one">Tag</item>
+        <item quantity="other">Tage</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%d Min.</item>
+        <item quantity="other">%d Min.</item>
+    </plurals>
+    <string name="hours_minutes">%1$d Std. %2$d Min.</string>
+    <plurals name="hours">
+        <item quantity="one">%d Std.</item>
+        <item quantity="other">%d Std.</item>
+    </plurals>
+
+    <string name="repeat_none">Nein</string>
+    <string name="repeat_daily">Täglich</string>
+    <string name="repeat_weekdays">Werktags</string>
+    <string name="repeat_weekly">Wöchentlich am %1$s</string>
+    <string name="repeat_biweekly">Alle 2 Wochen am %1$s</string>
+    <string name="repeat_monthly">Monatlich am %1$d.</string>
+    <plurals name="repeat_after">
+        <item quantity="one">%d Tag nach dem Erledigen</item>
+        <item quantity="other">%d Tage nach dem Erledigen</item>
+    </plurals>
+
+    <string name="tunnel_new">Neue Aufgabe</string>
+    <string name="tunnel_edit">Aufgabe bearbeiten</string>
+    <string name="tunnel_progress">%1$d / %2$d</string>
+    <string name="tunnel_check">Prüfen</string>
+    <string name="close">Schließen</string>
+    <string name="next">Weiter</string>
+    <string name="skip">Überspringen</string>
+    <string name="save">Speichern</string>
+    <string name="set">Übernehmen</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="ok">OK</string>
+    <string name="delete">Löschen</string>
+    <string name="edit_step">%1$s bearbeiten</string>
+    <string name="answer_first">Beantworte oder überspringe diesen Schritt zuerst.</string>
+    <string name="discard_title">Diese Aufgabe verwerfen?</string>
+    <string name="discard_body">Was du bisher eingegeben hast, geht verloren.</string>
+    <string name="keep_editing">Weiter bearbeiten</string>
+    <string name="discard">Verwerfen</string>
+
+    <string name="q_title">Was möchtest du erledigen?</string>
+    <string name="label_task">Aufgabe</string>
+    <string name="prep_for">Vorbereitung für „%1$s“</string>
+    <string name="q_plan">Weißt du, wie du es angehst?</string>
+    <string name="a_plan_clear">Ja, ich weiß, was zu tun ist</string>
+    <string name="a_plan_clear_sub">Als Nächstes: wie lange es dauert</string>
+    <string name="a_plan_needs">Nein, es braucht erst Planung</string>
+    <string name="a_plan_needs_sub">Du bekommst einen 30-Minuten-Block, um es in Schritte zu zerlegen</string>
+    <string name="q_estimate">Wie lange wird es dauern?</string>
+    <string name="q_estimate_sub">Eine grobe Schätzung reicht. Später siehst du, wie nah du dran warst.</string>
+    <string name="a_not_sure">Weiß nicht</string>
+    <string name="q_deadline">Gibt es eine Frist?</string>
+    <string name="a_none">Keine</string>
+    <string name="a_today">Heute</string>
+    <string name="a_tomorrow">Morgen</string>
+    <string name="a_end_of_week">Ende der Woche</string>
+    <string name="a_end_of_next_week">Ende nächster Woche</string>
+    <string name="a_pick_date">Datum wählen</string>
+    <string name="q_time">Zu einer bestimmten Uhrzeit?</string>
+    <string name="q_time_sub">Frist: %1$s</string>
+    <string name="a_any_time">Irgendwann an dem Tag</string>
+    <string name="a_by_time">Bis zu einer Uhrzeit</string>
+    <string name="q_repeat">Wiederholt es sich?</string>
+    <string name="a_once">Nein, nur einmal</string>
+    <string name="a_schedule">Nach Plan</string>
+    <string name="a_schedule_sub">z. B. jeden Montag</string>
+    <string name="a_after">Einige Tage nach dem Erledigen</string>
+    <string name="a_after_sub">z. B. Hundenäpfe: 3 Tage nach dem letzten Mal</string>
+    <string name="q_fixed">Wie oft?</string>
+    <string name="q_after">Wie viele Tage nach dem Erledigen?</string>
+    <string name="q_after_sub">Das nächste Mal ist so viele Tage, nachdem du es wirklich erledigt hast, fällig. So stapelt sich nichts.</string>
+    <string name="fewer_days">Weniger Tage</string>
+    <string name="more_days">Mehr Tage</string>
+    <string name="q_first">Was ist der erste kleine Schritt?</string>
+    <string name="q_first_sub">Etwas, das in zwei Minuten geht. Es erscheint in der Kalender-Benachrichtigung.</string>
+    <string name="label_first">Erster Schritt</string>
+    <string name="q_notes">Sonst noch etwas zu merken?</string>
+    <string name="q_notes_sub">Links, Details, wen du fragen kannst. Optional.</string>
+    <string name="label_notes">Notizen</string>
+    <string name="q_summary">Prüfen und speichern</string>
+    <string name="s_task">Aufgabe</string>
+    <string name="s_how">Vorgehen</string>
+    <string name="s_how_clear">Klar</string>
+    <string name="s_how_needs">Braucht erst Planung</string>
+    <string name="s_takes">Dauer</string>
+    <string name="s_deadline">Frist</string>
+    <string name="s_deadline_by">%1$s, bis %2$s</string>
+    <string name="s_repeats">Wiederholung</string>
+    <string name="s_first">Erster Schritt</string>
+    <string name="s_notes">Notizen</string>
+    <string name="s_none">Keine</string>
+
+    <string name="adapt_estimate">%1$d Min. statt %2$d</string>
+    <plurals name="adapt_lead">
+        <item quantity="one">%d Tag früher vorgeschlagen</item>
+        <item quantity="other">%d Tage früher vorgeschlagen</item>
+    </plurals>
+    <string name="adapt_lead_none">wieder am Fälligkeitstag vorgeschlagen</string>
+    <plurals name="adapt_interval">
+        <item quantity="one">jeden %d. Tag</item>
+        <item quantity="other">alle %d Tage</item>
+    </plurals>
+    <string name="adapt_reason_longer">es hat %1$d der letzten %2$d Male länger gedauert</string>
+    <string name="adapt_reason_late">es war %1$d der letzten %2$d Male zu spät</string>
+    <string name="adapt_reason_on_time">es war 4-mal in Folge pünktlich</string>
+    <string name="adapt_snack">„%1$s“: jetzt %2$s, weil %3$s.</string>
+    <string name="adapt_note">Angepasst am %1$s: %2$s, weil %3$s. Wenn du einen Wert änderst, lernt es von dort neu.</string>
+    <string name="list_and">und</string>
+
+    <string name="tile_label">Neue Aufgabe</string>
+    <string name="share_label">Als Aufgabe hinzufügen</string>
+</resources>

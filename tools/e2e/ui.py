@@ -1,0 +1,82 @@
+"""Tiny uiautomator-based driver for end-to-end checks on an emulator or device (see tools/e2e/README.md)."""
+import os, re, subprocess, sys, tempfile, time
+import xml.etree.ElementTree as ET
+
+ADB = os.path.expandvars(r"%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe")
+SERIAL = os.environ.get("SERIAL", "emulator-5554")
+OUT = os.environ.get("E2E_OUT", tempfile.gettempdir())   # screenshots never land in the repo
+
+
+def adb(*args, binary=False, check=True):
+    r = subprocess.run([ADB, "-s", SERIAL, *args], capture_output=True)
+    if check and r.returncode != 0:
+        raise RuntimeError(f"adb {args} failed: {r.stderr.decode(errors='replace')}")
+    return r.stdout if binary else r.stdout.decode("utf-8", errors="replace")
+
+
+def nodes():
+    adb("shell", "uiautomator", "dump", "/sdcard/ui.xml")
+    xml = adb("exec-out", "cat", "/sdcard/ui.xml")
+    root = ET.fromstring(xml[xml.index("<"):])
+    out = []
+    for n in root.iter("node"):
+        b = re.findall(r"\d+", n.get("bounds", "[0,0][0,0]"))
+        x1, y1, x2, y2 = map(int, b)
+        out.append({"text": n.get("text", ""), "desc": n.get("content-desc", ""), "cls": n.get("class", ""),
+                    "clickable": n.get("clickable") == "true", "enabled": n.get("enabled") == "true",
+                    "cx": (x1 + x2) // 2, "cy": (y1 + y2) // 2, "x1": x1, "y1": y1, "x2": x2, "y2": y2})
+    return out
+
+
+def texts():
+    return [n["text"] or n["desc"] for n in nodes() if n["text"] or n["desc"]]
+
+
+def find(label, exact=True, timeout=8):
+    end = time.time() + timeout
+    while time.time() < end:
+        for n in nodes():
+            for v in (n["text"], n["desc"]):
+                if v and ((v == label) if exact else (label in v)):
+                    return n
+        time.sleep(0.6)
+    raise AssertionError(f"not found: {label!r}\nvisible: {texts()}")
+
+
+def tap(label, exact=True, timeout=8):
+    n = find(label, exact, timeout)
+    adb("shell", "input", "tap", str(n["cx"]), str(n["cy"]))
+    time.sleep(0.8)
+    return n
+
+
+def type_text(s):
+    adb("shell", "input", "text", s.replace(" ", "%s").replace("’", "'"))
+    time.sleep(0.5)
+
+
+def swipe(x1, y1, x2, y2, ms=300):
+    adb("shell", "input", "swipe", str(x1), str(y1), str(x2), str(y2), str(ms))
+    time.sleep(0.8)
+
+
+def expect(label, exact=False, timeout=8):
+    return find(label, exact, timeout)
+
+
+def expect_absent(label, exact=False, wait=1.5):
+    time.sleep(wait)
+    for v in texts():
+        if (v == label) if exact else (label in v):
+            raise AssertionError(f"should be absent: {label!r}")
+
+
+def shot(name):
+    png = adb("exec-out", "screencap", "-p", binary=True)
+    p = os.path.join(OUT, f"emu_{name}.png")
+    open(p, "wb").write(png)
+    return p
+
+
+if __name__ == "__main__":
+    print(texts())

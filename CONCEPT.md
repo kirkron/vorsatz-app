@@ -311,8 +311,8 @@ If a later feature would weaken any of these properties, it MUST be discussed wi
   - parent task (optional, set for subtasks created from a breakdown),
   - prep-for event (optional, set when created from an event, `FR-PLN-7`).
 - **FR-TSK-2** **Recurrence**, both kinds (`D-17`):
-  - **Fixed schedule:** a subset of iCal RRULE: daily, weekly on selected weekdays, monthly on day N, and every N weeks.
-  - **After completion:** "N days after last done". The next due date is computed from the actual completion date, so missed repetitions never pile up. Example: dog bowls every 3 days.
+  - **Fixed schedule:** a subset of iCal RRULE. The tunnel offers daily, weekdays, weekly on a day, every 2 weeks on a day, and monthly on day N; day 29–31 is clamped to the last day of short months. Completing late moves to the **first scheduled date after the completion**, so missed dates are skipped, not stacked (`D-51`).
+  - **After completion:** "N days after last done". The next due date is computed from the actual completion date, so missed repetitions never pile up. Example: dog bowls every 3 days. A newly created task is **due on its creation day** (`D-51`).
 - **FR-TSK-3** **Needs planning** means the task is too big or vague to schedule. Suggestions offer it as a **30-min block "Plan: <task>"** whose purpose is to **break the task down** (`D-18`). Its check-in "Done" opens a breakdown **tunnel**: for each subtask, a short task tunnel (title → estimate → first tiny step, with deadline and recurrence inherited from or capped by the parent), followed by "Another subtask?" Yes or No. Saving clears the flag on the parent. The parent completes automatically when all its subtasks are done.
 - **FR-TSK-4** **Entry points:** Quick Settings tile, home-screen widget, launcher shortcut, share target (shared text prefills the title, or the notes if it's long), and "New task" inside the app. **All entry points open the same task tunnel** (`FR-TSK-7`).
 - **FR-TSK-7** **Task tunnel** (`D-26`). There is no form. Each screen asks **one** question, and every step must be answered or explicitly skipped (one tap: "No deadline", "Not sure", "No"). There is no early save. Order, with branching:
@@ -580,7 +580,7 @@ BlockRule(packageName, label, source: SUGGESTED|USER), WebBlockRule(domain, sour
 |---|---|---|
 | M0 ✅ | `git init`, Gradle/Compose scaffold, DE+EN string setup, `CLAUDE.md` pointing to this document | `gradlew assembleDebug` succeeds; the app installs on the nubia. **Done 2026-11-27:** builds; installs and launches on the NX721J (Android 15), showing the brand theme, Atkinson font, DE strings and the adaptive icon. Toolchain pins are in `CLAUDE.md`. |
 | M1 ✅ | Calendar read: calendar list with account types, today timeline | **Exchange events visible in the app on the phone.** **Done 2026-11-27:** the user confirmed that all events (Google + Exchange via `com.google.android.gm.exchange`) appear. `DayWindow` has 14 unit tests. |
-| M2 | Tasks: CRUD, both recurrence kinds, first step, quick-capture tile and share target | Dog-bowl task re-due 3 days after completion |
+| M2 | Tasks: CRUD, both recurrence kinds, first step, quick-capture tile and share target | Dog-bowl task re-due 3 days after completion. **Status 2026-11-27:** implemented, with 55 unit tests and an end-to-end run on the emulator (`tools/e2e/m2_flow.py`), which passes incl. the exit criterion, share target, QS tile and German strings. Recurring-task adaptation (FR-TSK-9) is included; its estimate rule waits for check-in data (M7). **Pending:** the user's check on the nubia. |
 | M3 | Engine: slot finder and ranker, with unit tests | All §8.5 test cases green |
 | M4 | Session tunnel: today, snapshot diff, foresight screen, event writer, reconciler, minimal mode, end note | A full session writes a correctly formatted block to the primary calendar |
 | M5 | Lock: accessibility blocker, overlay, emergency access, state machine, NebulaOS battery onboarding | A blocked app shows the overlay; completing a session unlocks |
@@ -656,6 +656,7 @@ BlockRule(packageName, label, source: SUGGESTED|USER), WebBlockRule(domain, sour
 | D-48 | New installs that match a suggestion category are blocked automatically, with a notification and immediate Undo | User choice |
 | D-49 | Brand scheme uses the Fidelity style (Violet) with Amber as a custom tertiary; generated values committed in `brand/tokens/scheme.json` | Tonal Spot desaturated the brand violet; Fidelity keeps `primaryContainer` = Violet and `tertiaryContainer` = Amber |
 | D-50 | Tagline "Plane vorsätzlich." / "Plan on purpose."; welcome "Mit Vorsatz in den Tag." / "Into the day, on purpose."; end of session "Tag vorsätzlich geplant." / "Day planned on purpose." Text only, never a lockup (D-46) | User choice; recorded in brand/STYLEGUIDE.md §4 |
+| D-51 | Recurrence details: a new "N days after done" task is due on its creation day; a fixed-schedule task completed late skips the missed dates | Decided during M2 implementation, consistent with "nothing piles up" (D-17); change if it feels wrong in use |
 
 ## 12. References
 

@@ -28,6 +28,7 @@ ADB="$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe"
 ```
 
 - `local.properties` (git-ignored) holds `sdk.dir=C:/Users/Kirill/AppData/Local/Android/Sdk`. Use forward slashes.
+- End-to-end UI checks: [tools/e2e/](tools/e2e/README.md) (emulator only; they wipe app data).
 - Screenshots: `adb shell screencap -p /sdcard/x.png` then `adb pull`. Never pipe binary output through PowerShell `>`. A locked phone gives black screenshots.
 - Device: nubia Z60 Ultra (NX721J), Android 15 / API 35, NebulaOS. Emulator AVD: `Pixel_9a` (API 37).
 
