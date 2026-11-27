@@ -17,7 +17,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.material3.Surface
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -41,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import de.kronhardt.vorsatz.R
 import de.kronhardt.vorsatz.calendar.EventInstance
 import de.kronhardt.vorsatz.ui.calendarTint
+import de.kronhardt.vorsatz.ui.rememberTimeFormatter
 import de.kronhardt.vorsatz.ui.textOnCalendarTint
 import java.time.Instant
 import java.time.ZoneId
@@ -50,7 +56,7 @@ import java.time.format.FormatStyle
 /** M1: today's agenda across all visible device calendars (Google + Exchange …). Read-only (D-40). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TodayScreen(state: TodayState, onShowCalendars: () -> Unit) {
+fun TodayScreen(state: TodayState, onShowCalendars: () -> Unit, onPlan: () -> Unit) {
     val dateText = remember(state.day) { state.day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)) }
     Scaffold(
         topBar = {
@@ -76,24 +82,25 @@ fun TodayScreen(state: TodayState, onShowCalendars: () -> Unit) {
                     Text(stringResource(R.string.today_loading), modifier = Modifier.padding(top = 16.dp))
                 }
                 state.error != null -> Text(stringResource(R.string.today_error, state.error), modifier = Modifier.padding(24.dp))
-                state.events.isEmpty() -> Text(
-                    stringResource(R.string.today_empty),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.align(Alignment.Center).padding(24.dp),
-                )
-                else -> Agenda(state)
+                else -> Agenda(state, onPlan)
             }
         }
     }
 }
 
 @Composable
-private fun Agenda(state: TodayState) {
+private fun Agenda(state: TodayState, onPlan: () -> Unit) {
     val allDay = state.events.filter { it.allDay }
     val timed = state.events.filterNot { it.allDay }
     val time = rememberTimeFormatter(state.zone)
     LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        item { PlanCard(state, onPlan) }
+        if (state.events.isEmpty()) item {
+            Text(
+                stringResource(R.string.today_empty), style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 24.dp),
+            )
+        }
         if (allDay.isNotEmpty()) item {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 // non-interactive (read-only in M1), so a plain outlined label rather than a clickable chip
@@ -109,19 +116,21 @@ private fun Agenda(state: TodayState) {
                 }
             }
         }
-        items(timed, key = { it.instanceKey }) { e -> EventRow(e, time) }
+        items(timed, key = { it.instanceKey }) { e -> EventRow(e, time, planned = e.eventId in state.plannedEventIds) }
     }
 }
 
 @Composable
-private fun EventRow(e: EventInstance, time: (Instant) -> String) {
-    val bg = calendarTint(e.color)
-    val fg = textOnCalendarTint(bg)
+private fun EventRow(e: EventInstance, time: (Instant) -> String, planned: Boolean) {
+    // blocks written by Vorsatz are "planned": tertiary (brand/STYLEGUIDE.md, orange = planned only)
+    val bg = if (planned) MaterialTheme.colorScheme.tertiaryContainer else calendarTint(e.color)
+    val fg = if (planned) MaterialTheme.colorScheme.onTertiaryContainer else textOnCalendarTint(bg)
     val shape = RoundedCornerShape(12.dp)
     val range = stringResource(R.string.event_time_range, time(e.begin), time(e.end))
     val notes = buildList {
         if (e.showsAsFree) add(stringResource(R.string.shows_as_free))
         if (e.declined) add(stringResource(R.string.declined))
+        if (planned) add(stringResource(R.string.planned_label))
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
@@ -151,13 +160,31 @@ private fun EventRow(e: EventInstance, time: (Instant) -> String) {
     }
 }
 
-/** Follows the phone's 12/24-hour setting. */
+/** Plan status card (FR-PLN-14, FR-PLN-8): start a session, or what today's session did. */
 @Composable
-private fun rememberTimeFormatter(zone: ZoneId): (Instant) -> String {
-    val is24 = DateFormat.is24HourFormat(LocalContext.current)
-    return remember(is24, zone) {
-        val f = DateTimeFormatter.ofPattern(if (is24) "HH:mm" else "h:mm a").withZone(zone)
-        val format: (Instant) -> String = { i -> f.format(i) }
-        format
+private fun PlanCard(state: TodayState, onPlan: () -> Unit) {
+    val done = state.plannedToday
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (done == null) {
+                Text(stringResource(R.string.plan_card_title), style = MaterialTheme.typography.titleLarge)
+                Text(
+                    state.usualMinutes?.let { stringResource(R.string.plan_time_usual, it) } ?: stringResource(R.string.plan_time_few),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Button(onClick = onPlan) { Text(stringResource(R.string.plan_card_start)) }
+            } else {
+                Text(stringResource(R.string.planned_card_title), style = MaterialTheme.typography.titleLarge)
+                Text(
+                    if (done.blocksWritten > 0) pluralStringResource(R.plurals.planned_card_blocks, done.blocksWritten, done.blocksWritten)
+                    else stringResource(R.string.planned_card_confirmed),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                FilledTonalButton(onClick = onPlan) { Text(stringResource(R.string.plan_again)) }
+            }
+        }
     }
 }

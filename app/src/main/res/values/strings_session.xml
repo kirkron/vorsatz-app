@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Planning session (M4, FR-PLN). English (default); every key also in values-de/strings_session.xml. -->
+<resources>
+    <!-- Today tab card (FR-PLN-8, -14) -->
+    <string name="plan_card_title">Plan your day</string>
+    <string name="plan_card_start">Plan now</string>
+    <string name="plan_time_few">Takes a few minutes.</string>
+    <string name="plan_time_usual">Usually takes you about %1$d min.</string>
+    <string name="planned_card_title">Day planned</string>
+    <plurals name="planned_card_blocks">
+        <item quantity="one">%d block added to your calendar.</item>
+        <item quantity="other">%d blocks added to your calendar.</item>
+    </plurals>
+    <string name="planned_card_confirmed">Confirmed as it was.</string>
+    <string name="plan_again">Plan again</string>
+
+    <!-- Session frame -->
+    <string name="session_leave_cd">Leave planning</string>
+    <string name="session_leave_title">Leave planning?</string>
+    <string name="session_leave_body">Your progress is kept.</string>
+    <string name="session_stay">Stay</string>
+    <string name="session_leave">Leave</string>
+    <string name="session_progress">%1$d / %2$d</string>
+    <string name="session_loading">Reading your day…</string>
+
+    <!-- Today step (FR-PLN-3/4/6) -->
+    <string name="step_today">Today</string>
+    <string name="today_heading">Your day</string>
+    <string name="today_sub">%1$s · all calendars</string>
+    <string name="window_over">Today’s planning window is over. You can still confirm today and look ahead.</string>
+    <string name="chip_suggestion">Suggestion</string>
+    <string name="chip_set_aside">Set aside (%1$d)</string>
+    <string name="chip_calendar">Calendar</string>
+    <string name="chip_minimal">Minimal</string>
+    <string name="nofit">Doesn’t fit today: %1$s</string>
+    <plurals name="new_blocks">
+        <item quantity="one">%d new block</item>
+        <item quantity="other">%d new blocks</item>
+    </plurals>
+    <string name="changed_in_calendar">Changed in Calendar</string>
+    <string name="stays_same">Today stays as it is</string>
+    <string name="stays_same_confirm">Tap again to confirm</string>
+    <string name="continue_">Continue</string>
+    <string name="why_due">Due today</string>
+    <string name="why_due_on">Due %1$s</string>
+    <string name="why_deadline">Deadline %1$s</string>
+    <string name="why_planning">Needs planning · 30 min to break it down</string>
+    <string name="why_list">From your list</string>
+    <string name="no_estimate_note">no estimate</string>
+    <string name="add">Add</string>
+    <string name="not_today">Not today</string>
+    <string name="drag_cd">Drag to move %1$s</string>
+    <string name="block_new">new</string>
+    <string name="block_cd">%1$s, %2$s, will be added. Touch and hold, then drag to move.</string>
+    <string name="block_hint">Touch and hold to move it, drag the bottom edge to change the length.</string>
+    <string name="keep">Keep</string>
+    <string name="remove_from_plan">Remove from plan</string>
+    <string name="resize_cd">Change length of %1$s</string>
+    <string name="free_label">Free · %1$s</string>
+    <string name="planned_label">planned</string>
+    <string name="now_label">Now</string>
+    <string name="edit_in_calendar">Edit in Calendar</string>
+    <string name="set_aside_title">Set aside today</string>
+    <string name="set_aside_note">They stay on your task list either way.</string>
+    <string name="bring_back">Bring back</string>
+    <string name="plan_prefix">Plan: </string>
+
+    <!-- Snackbars -->
+    <string name="s_added">Added “%1$s”.</string>
+    <string name="s_set_aside">“%1$s” set aside for today.</string>
+    <string name="s_doesnt_fit">It doesn’t fit anywhere today.</string>
+    <string name="s_nothing_else">Nothing else fits today.</string>
+    <string name="s_back_to_suggestion">Back to a suggestion.</string>
+    <string name="s_no_room">No free time there, so it went back.</string>
+    <string name="s_moved">Moved.</string>
+    <string name="s_minimal_no_fit">It doesn’t fit anywhere today. It stays on your list.</string>
+    <string name="s_write_failed">Couldn’t write to the calendar: %1$s</string>
+    <string name="s_calendar_missing">Calendar app not found.</string>
+
+    <!-- Writing (D-3, D-20, D-39) -->
+    <plurals name="write_title">
+        <item quantity="one">Add %1$d block to %2$s?</item>
+        <item quantity="other">Add %1$d blocks to %2$s?</item>
+    </plurals>
+    <string name="write_reminder">Each gets a reminder %1$d minutes before it starts.</string>
+    <string name="choose_calendar_title">Which calendar should your blocks go to?</string>
+    <string name="choose_calendar_body">Vorsatz writes planned blocks to one Google calendar. You can change this later.</string>
+    <string name="no_target_title">No Google calendar to write to</string>
+    <string name="no_target_body">Vorsatz writes blocks to the main calendar of a Google account on this phone. Add a Google account in Android settings, then try again.</string>
+    <string name="write_permission_denied">Without permission to add events, Vorsatz can’t put your blocks in the calendar. You can allow it in the app settings.</string>
+
+    <!-- Minimal mode (FR-PLN-9) -->
+    <string name="step_minimal">Minimal</string>
+    <string name="minimal_q">Pick at most one thing that must happen today</string>
+    <string name="minimal_sub">That’s enough for a rough day.</string>
+    <string name="minimal_none">Nothing today. Just get through it.</string>
+    <string name="full_planning">Full planning</string>
+
+    <!-- Foresight (FR-PLN-7) -->
+    <string name="step_foresight">Looking ahead</string>
+    <string name="foresight_q">Same day, further out</string>
+    <string name="foresight_sub">Anything to prepare? Use the + next to an event to add a prep task.</string>
+    <plurals name="in_weeks">
+        <item quantity="one">In %d week</item>
+        <item quantity="other">In %d weeks</item>
+    </plurals>
+    <string name="due_by_then">Due by then</string>
+    <string name="task_for_day">Task for this day</string>
+    <string name="prep_cd">Add a prep task for %1$s</string>
+    <string name="prep_title">Prepare: %1$s</string>
+    <string name="foresight_nothing">Nothing in your calendars.</string>
+    <string name="scroll_to_finish">Scroll to the end to finish</string>
+    <string name="done">Done</string>
+
+    <!-- End note (FR-PLN-12, D-50) -->
+    <string name="done_title">Day planned on purpose.</string>
+    <plurals name="done_blocks">
+        <item quantity="one">%d block added to your calendar.</item>
+        <item quantity="other">%d blocks added to your calendar.</item>
+    </plurals>
+    <string name="done_confirmed">Confirmed as it was.</string>
+    <string name="done_changed">Your changes in Calendar count.</string>
+    <string name="a11y_earlier">15 minutes earlier</string>
+    <string name="a11y_later">15 minutes later</string>
+    <string name="a11y_longer">5 minutes longer</string>
+    <string name="a11y_shorter">5 minutes shorter</string>
+</resources>

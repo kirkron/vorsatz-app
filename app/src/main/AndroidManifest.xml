@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- M1: read all device calendars incl. Exchange (§7, D-1). WRITE_CALENDAR comes with M4.
-         INTERNET is added only with the look-up browser (FR-WEB, D-4). -->
+    <!-- M1: read all device calendars incl. Exchange (§7, D-1). M4: write accepted blocks to the
+         primary Google calendar (D-20). INTERNET is added only with the look-up browser (FR-WEB, D-4). -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
 
     <application
         android:name=".VorsatzApp"

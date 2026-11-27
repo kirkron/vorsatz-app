@@ -72,6 +72,64 @@ data class AttachmentEntity(
     val createdAt: Instant,
 )
 
+/** Outcome of a planned block (FR-PLN-2, answered by check-ins from M7 on). */
+enum class BlockOutcome { NONE, DONE, PARTIAL, NOT_DONE }
+
+/**
+ * A block Vorsatz wrote to the calendar (§8.6). The local mapping Events._ID ↔ block (§7.3 "Linking"); the
+ * description marker is the secondary key. [scheduled] turns false when the event was deleted in the calendar.
+ */
+@Entity(
+    tableName = "planned_blocks",
+    foreignKeys = [ForeignKey(entity = TaskEntity::class, parentColumns = ["id"], childColumns = ["taskId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("taskId"), Index("day"), Index("eventId")],
+)
+data class PlannedBlockEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val taskId: Long,
+    val sessionId: Long?,
+    /** "FULL" or "PLAN" (engine BlockKind). */
+    val kind: String,
+    val calendarId: Long,
+    val eventId: Long,
+    val title: String,
+    val day: LocalDate,
+    val start: Instant,
+    val end: Instant,
+    val scheduled: Boolean = true,
+    val outcome: BlockOutcome = BlockOutcome.NONE,
+    val actualMin: Int? = null,
+    val outcomeAt: Instant? = null,
+)
+
+enum class SessionMode { NORMAL, MINIMAL, EVENING, RECHECK, VOLUNTARY }
+enum class TodayResult { CHANGED, CONFIRMED_UNCHANGED }
+
+/** One planning session (FR-PLN-8 duration, FR-PLN-13 evening start times). */
+@Entity(tableName = "planning_sessions", indices = [Index("forDate")])
+data class PlanningSessionEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val forDate: LocalDate,
+    val startedAt: Instant,
+    val mode: SessionMode,
+    val completedAt: Instant? = null,
+    val durationSec: Long? = null,
+    val todayResult: TodayResult? = null,
+    val blocksWritten: Int = 0,
+)
+
+enum class SuggestionAction { ACCEPTED, REJECTED, BROUGHT_BACK, MOVED }
+
+/** What happened to a suggestion (§8.6), for the rejection penalty and later self-monitoring. */
+@Entity(tableName = "suggestion_log", indices = [Index("taskId")])
+data class SuggestionLogEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val sessionId: Long,
+    val taskId: Long,
+    val action: SuggestionAction,
+    val at: Instant,
+)
+
 class Converters {
     @TypeConverter fun dateToLong(d: LocalDate?): Long? = d?.toEpochDay()
     @TypeConverter fun longToDate(v: Long?): LocalDate? = v?.let(LocalDate::ofEpochDay)

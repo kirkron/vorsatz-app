@@ -11,7 +11,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import de.kronhardt.vorsatz.VorsatzApp
+import de.kronhardt.vorsatz.data.PlanningSessionEntity
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -22,6 +25,12 @@ data class TodayState(
     val calendars: List<DeviceCalendar> = emptyList(),
     val events: List<EventInstance> = emptyList(),
     val error: String? = null,
+    /** Today's completed planning session, if any (FR-PLN-14 status card). */
+    val plannedToday: PlanningSessionEntity? = null,
+    /** Median of the last 14 session durations in minutes; null with fewer than 3 sessions (FR-PLN-8). */
+    val usualMinutes: Int? = null,
+    /** Events Vorsatz wrote, drawn as "planned" (tertiary). */
+    val plannedEventIds: Set<Long> = emptySet(),
 ) {
     private val byId by lazy { calendars.associateBy { it.id } }
     fun calendarOf(e: EventInstance): DeviceCalendar? = byId[e.calendarId]
@@ -30,6 +39,7 @@ data class TodayState(
 /** Today's agenda across all visible device calendars (M1, FR-PLN-3 data source). */
 class TodayViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = CalendarRepository(app.contentResolver)
+    private val planning = (app as VorsatzApp).database.planning()
     private val _state = MutableStateFlow(TodayState())
     val state: StateFlow<TodayState> = _state.asStateFlow()
     private var watching: Job? = null
@@ -54,9 +64,17 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
             val (from, to) = DayWindow.queryRange(day, zone)
             repo.calendars() to DayWindow.forDay(repo.instances(from, to), day, zone)
         }.onSuccess { (cals, events) ->
-            _state.value = TodayState(loading = false, day = day, zone = zone, calendars = cals, events = events)
+            val durations = planning.recentDurations(14)
+            _state.value = TodayState(
+                loading = false, day = day, zone = zone, calendars = cals, events = events,
+                plannedToday = planning.observeCompletedFor(day).first(),
+                usualMinutes = if (durations.size < 3) null else median(durations).let { ((it + 59) / 60).toInt().coerceAtLeast(1) },
+                plannedEventIds = planning.observeScheduledEventIds().first().toSet(),
+            )
         }.onFailure { e ->
             _state.value = _state.value.copy(loading = false, error = e.message ?: e.javaClass.simpleName)
         }
     }
 }
+
+private fun median(xs: List<Long>): Long = xs.sorted().let { s -> if (s.size % 2 == 1) s[s.size / 2] else (s[s.size / 2 - 1] + s[s.size / 2]) / 2 }

@@ -4,12 +4,20 @@ Scripted UI flows driven through `adb` + `uiautomator`: they find elements by vi
 so they double as a check that every control is labelled (FR-UI-5). Screenshots go to `%TEMP%` (or `E2E_OUT`).
 
 ```bash
-# emulator: AVD Pixel_9a, booted; English system language
+# emulator: AVD Pixel_9a on the hardware GPU (software rendering, e.g. -gpu swiftshader_indirect, is several times slower)
+"$LOCALAPPDATA/Android/Sdk/emulator/emulator.exe" -avd Pixel_9a -no-snapshot-save -no-boot-anim -gpu host &
 export MSYS_NO_PATHCONV=1                       # Git Bash: keep /sdcard paths intact
 adb install -r app/build/outputs/apk/debug/app-debug.apk
-python tools/e2e/m2_flow.py                     # SERIAL=<device> to target another device
+cd tools/e2e && python m2_flow.py               # SERIAL=<device> to target another device
 ```
 
 - `m2_flow.py`: tasks, tunnel, recurrence (exit criterion of M2), Undo, swipes, share target, Quick Settings tile, German strings.
-  It runs `pm clear` first, so **never run it against the user's phone with real data**.
-- Disable animations on the emulator for stable runs (`settings put global *_animation_scale 0`).
+- `m4_flow.py`: planning session. Adds a throw-away "com.google" calendar (`vorsatz.e2e@example.com`) through the
+  provider's sync-adapter URI, because the emulator has no Google account. Covers set aside / Undo / Bring back,
+  dragging a card, Add, the WRITE_CALENDAR request, the write confirmation, foresight, the end note, "Today stays
+  as it is", a prep task and minimal mode, and checks the written event in the provider (title, `[Vorsatz]`
+  marker, time zone, 15-min reminder): the M4 exit criterion.
+- Both run `pm clear` first, so **never run them against the user's phone with real data** (they refuse unless
+  `E2E_ALLOW_DEVICE=1`).
+- Run them from `tools/e2e` with plain `python` (not `python -I`), so `ui.py` is importable.
+- Animations are switched off by `m4_flow.py`; for `m2_flow.py` do it yourself (`settings put global *_animation_scale 0`).

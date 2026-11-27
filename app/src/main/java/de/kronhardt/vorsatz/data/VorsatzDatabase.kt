@@ -13,6 +13,7 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
+import java.time.LocalDate
 
 @Dao
 interface TaskDao {
@@ -52,16 +53,46 @@ interface TaskDao {
     suspend fun deleteAttachmentsExcept(taskId: Long, keep: List<String>)
 }
 
-// v2 (D-52): attachments table, added by an automatic migration (schemas/ holds v1 and v2)
+@Dao
+interface PlanningDao {
+    @Insert suspend fun insertSession(s: PlanningSessionEntity): Long
+    @Update suspend fun updateSession(s: PlanningSessionEntity)
+    @Query("SELECT * FROM planning_sessions WHERE id = :id") suspend fun session(id: Long): PlanningSessionEntity?
+
+    /** Durations of the last completed sessions, newest first (FR-PLN-8). */
+    @Query("SELECT durationSec FROM planning_sessions WHERE completedAt IS NOT NULL AND durationSec IS NOT NULL ORDER BY completedAt DESC LIMIT :n")
+    suspend fun recentDurations(n: Int): List<Long>
+
+    @Query("SELECT * FROM planning_sessions WHERE forDate = :day AND completedAt IS NOT NULL ORDER BY completedAt DESC LIMIT 1")
+    fun observeCompletedFor(day: LocalDate): Flow<PlanningSessionEntity?>
+
+    @Insert suspend fun insertBlock(b: PlannedBlockEntity): Long
+    @Update suspend fun updateBlocks(b: List<PlannedBlockEntity>)
+    @Query("SELECT * FROM planned_blocks WHERE day = :day AND scheduled = 1 ORDER BY start")
+    suspend fun blocksOn(day: LocalDate): List<PlannedBlockEntity>
+    @Query("SELECT * FROM planned_blocks WHERE day >= :from AND scheduled = 1")
+    suspend fun scheduledFrom(from: LocalDate): List<PlannedBlockEntity>
+    @Query("SELECT eventId FROM planned_blocks WHERE scheduled = 1")
+    fun observeScheduledEventIds(): Flow<List<Long>>
+
+    @Insert suspend fun log(e: SuggestionLogEntity): Long
+    @Query("DELETE FROM suggestion_log WHERE id = :id") suspend fun deleteLog(id: Long)
+}
+
+// v2 (D-52): attachments table; v3 (M4): planned blocks, sessions, suggestion log. Both automatic migrations.
 @Database(
-    entities = [TaskEntity::class, OccurrenceEntity::class, AttachmentEntity::class],
-    version = 2,
+    entities = [
+        TaskEntity::class, OccurrenceEntity::class, AttachmentEntity::class,
+        PlannedBlockEntity::class, PlanningSessionEntity::class, SuggestionLogEntity::class,
+    ],
+    version = 3,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 @TypeConverters(Converters::class)
 abstract class VorsatzDatabase : RoomDatabase() {
     abstract fun tasks(): TaskDao
+    abstract fun planning(): PlanningDao
 
     companion object {
         fun create(context: Context): VorsatzDatabase =

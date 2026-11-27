@@ -1,0 +1,420 @@
+package de.kronhardt.vorsatz.planning
+
+import android.app.Application
+import android.content.Context
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.room.withTransaction
+import de.kronhardt.vorsatz.BuildConfig
+import de.kronhardt.vorsatz.R
+import de.kronhardt.vorsatz.VorsatzApp
+import de.kronhardt.vorsatz.calendar.CalendarRepository
+import de.kronhardt.vorsatz.calendar.DayWindow
+import de.kronhardt.vorsatz.calendar.DeviceCalendar
+import de.kronhardt.vorsatz.calendar.EventInstance
+import de.kronhardt.vorsatz.calendar.EventWriter
+import de.kronhardt.vorsatz.calendar.NewEvent
+import de.kronhardt.vorsatz.data.PlannedBlockEntity
+import de.kronhardt.vorsatz.data.PlanningSessionEntity
+import de.kronhardt.vorsatz.data.SessionMode
+import de.kronhardt.vorsatz.data.SuggestionAction
+import de.kronhardt.vorsatz.data.SuggestionLogEntity
+import de.kronhardt.vorsatz.data.TaskEntity
+import de.kronhardt.vorsatz.data.TaskStatus
+import de.kronhardt.vorsatz.data.TodayResult
+import de.kronhardt.vorsatz.engine.Candidate
+import de.kronhardt.vorsatz.engine.Engine
+import de.kronhardt.vorsatz.engine.EngineConfig
+import de.kronhardt.vorsatz.engine.Interval
+import de.kronhardt.vorsatz.engine.Layout
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+
+enum class SessionStep { TODAY, MINIMAL, FORESIGHT, DONE }
+
+/** One section of the foresight screen (FR-PLN-7). */
+data class ForesightDay(val offsetDays: Int, val date: LocalDate, val events: List<EventInstance>, val due: List<TaskEntity>)
+
+/** Minimal mode's answer (FR-PLN-9): not chosen yet, "nothing today", or one task. */
+sealed interface MinimalPick { data object None : MinimalPick; data class Task(val id: Long) : MinimalPick }
+
+data class SessionUi(
+    val loading: Boolean = true,
+    val step: SessionStep = SessionStep.TODAY,
+    val day: LocalDate = LocalDate.now(),
+    val zone: ZoneId = ZoneId.systemDefault(),
+    val now: Instant = Instant.now(),
+    val config: EngineConfig = EngineConfig(),
+    /** The plannable part of the day (from now); null when the day window is over. */
+    val window: Interval? = null,
+    /** The whole day window (dayStart–dayEnd) drawn by the grid. */
+    val grid: Interval? = null,
+    val events: List<EventInstance> = emptyList(),
+    val calendars: List<DeviceCalendar> = emptyList(),
+    /** Events Vorsatz wrote (drawn as "planned", in tertiary). */
+    val plannedEventIds: Set<Long> = emptySet(),
+    val tasks: Map<Long, TaskEntity> = emptyMap(),
+    val plan: TodayPlan = TodayPlan(),
+    /** FR-PLN-6 (a): today's instances differ from the session-start snapshot. */
+    val changed: Boolean = false,
+    val minimalCandidates: List<Candidate> = emptyList(),
+    val minimalPick: MinimalPick? = null,
+    val foresight: List<ForesightDay> = emptyList(),
+    val written: Int = 0,
+    val result: TodayResult? = null,
+    val writeTargets: List<DeviceCalendar> = emptyList(),
+    val error: String? = null,
+    /** Tasks that already have a block on this day (§8.5 step 3: not suggested again). */
+    val scheduledTaskIds: Set<Long> = emptySet(),
+) {
+    /** The today step may continue: something changed (here or in Calendar), or blocks are waiting to be written. */
+    val canContinue: Boolean get() = changed || plan.accepted.isNotEmpty()
+    fun ctx(): PlanContext = PlanContext(day, window, Engine.busy(events, window ?: Interval(now, now)), tasks.values.toList(), scheduledTaskIds, config)
+}
+
+/** A snackbar to show; [undo] restores the state before the action (D-30). */
+data class SessionSnack(val text: String, val undo: (() -> Unit)? = null)
+
+/**
+ * The planning session (FR-PLN-1 … -12, M4): today step with suggestions → foresight → end note.
+ * Lives as long as the activity, so leaving and coming back keeps the progress ("Your progress is kept").
+ */
+class SessionViewModel(app: Application) : AndroidViewModel(app) {
+    private val vapp = app as VorsatzApp
+    private val calendarRepo = CalendarRepository(app.contentResolver)
+    private val writer = EventWriter(app.contentResolver)
+    private val db = vapp.database
+    private val prefs = app.getSharedPreferences("settings", Context.MODE_PRIVATE)
+
+    private val _ui = MutableStateFlow(SessionUi())
+    val ui: StateFlow<SessionUi> = _ui.asStateFlow()
+    private val _snacks = MutableSharedFlow<SessionSnack>(extraBufferCapacity = 4)
+    val snacks: SharedFlow<SessionSnack> = _snacks
+
+    private var snapshot: Set<SnapshotDiff.Key> = emptySet()
+    private var sessionId: Long? = null
+    private var startedAt: Instant = Instant.now()
+    private var watching: Job? = null
+    private var mode = SessionMode.NORMAL
+
+    val active: Boolean get() = sessionId != null && _ui.value.step != SessionStep.DONE && _ui.value.day == LocalDate.now(_ui.value.zone)
+
+    /** Debug-only e2e hook: tools/e2e creates this file so a local calendar can stand in for Google (no account on emulators). */
+    private fun e2eLocalCalendar(): Boolean = BuildConfig.DEBUG && java.io.File(getApplication<Application>().filesDir, "e2e_write_local").exists()
+
+    private fun str(id: Int, vararg args: Any) = getApplication<Application>().getString(id, *args)
+
+    /**
+     * Starts a session for today, or keeps the running one. [visualMinMin] = minutes a suggestion card needs on
+     * screen at the current font scale (D-31).
+     */
+    fun start(visualMinMin: Long) {
+        if (active) return
+        val zone = ZoneId.systemDefault()
+        val now = Instant.now()
+        val day = LocalDate.now(zone)
+        val config = EngineConfig(visualMinMin = visualMinMin)
+        startedAt = now
+        _ui.value = SessionUi(loading = true, day = day, zone = zone, now = now, config = config)
+        watching?.cancel()
+        viewModelScope.launch {
+            reconcile(zone)
+            mode = if (db.planning().observeCompletedFor(day).first() != null) SessionMode.VOLUNTARY else SessionMode.NORMAL
+            sessionId = db.planning().insertSession(PlanningSessionEntity(forDate = day, startedAt = now, mode = mode))
+            val events = loadDay(day, zone)
+            snapshot = SnapshotDiff.of(events)
+            val tasks = vapp.tasks.observeOpen().first().associateBy { it.id }
+            val scheduled = db.planning().blocksOn(day).mapTo(HashSet()) { it.taskId }
+            val cals = calendarRepo.calendars()
+            val window = Engine.window(day, zone, now, config)
+            val s = _ui.value.copy(
+                loading = false, events = events, calendars = cals, tasks = tasks, window = window,
+                grid = Engine.window(day, zone, day.atStartOfDay(zone).toInstant(), config),
+                plannedEventIds = plannedEventIds(), writeTargets = EventWriter.targets(cals, allowLocal = e2eLocalCalendar()), scheduledTaskIds = scheduled,
+            )
+            _ui.value = s.copy(plan = PlanOps.initial(s.ctx()))
+            watching = launch { calendarRepo.changes().collect { onCalendarChanged() } }
+        }
+    }
+
+    // ---------------- calendar ----------------
+
+    private suspend fun loadDay(day: LocalDate, zone: ZoneId): List<EventInstance> {
+        val (from, to) = DayWindow.queryRange(day, zone)
+        return DayWindow.forDay(calendarRepo.instances(from, to), day, zone)
+    }
+
+    private suspend fun plannedEventIds(): Set<Long> = db.planning().observeScheduledEventIds().first().toSet()
+
+    /** §7.3: deleted events → unscheduled; moved events → new start/end. */
+    private suspend fun reconcile(zone: ZoneId) {
+        val blocks = db.planning().scheduledFrom(LocalDate.now(zone).minusDays(1))
+        val changed = Reconciler.reconcile(blocks, writer.lookup(blocks.map { it.eventId }), zone)
+        if (changed.isNotEmpty()) db.planning().updateBlocks(changed)
+    }
+
+    /** Any provider change (sync, Google Calendar, our own writes): reload, diff against the snapshot, keep suggestions valid. */
+    private suspend fun onCalendarChanged() {
+        val s = _ui.value
+        if (s.loading || sessionId == null) return
+        reconcile(s.zone)
+        val events = loadDay(s.day, s.zone)
+        val scheduled = db.planning().blocksOn(s.day).mapTo(HashSet()) { it.taskId }
+        val planned = plannedEventIds()
+        // Apply to the state as it is *now*: while we were loading, the session may have moved on (e.g. our own
+        // write finished and switched to foresight). Writing back the stale copy would undo that.
+        val cur = _ui.value
+        val next = cur.copy(events = events, changed = cur.changed || SnapshotDiff.changed(snapshot, events), plannedEventIds = planned, scheduledTaskIds = cur.scheduledTaskIds + scheduled)
+        _ui.value = if (next.step == SessionStep.TODAY) next.copy(plan = keepValid(next.ctx(), next.plan)) else next
+    }
+
+    /** Suggestions that now collide with an event move to their nearest free place, or are set aside. */
+    private fun keepValid(ctx: PlanContext, p: TodayPlan): TodayPlan {
+        val w = ctx.window ?: return p
+        val c = ctx.config
+        var plan = p.copy(proposals = p.proposals.filter { it.taskId !in ctx.scheduledTaskIds })
+        for (item in plan.proposals) {
+            if (ctx.busy.none { it.overlaps(item.footprint(c.visualMinMin)) }) continue
+            val others = ctx.busy + plan.accepted.map { it.interval } + plan.proposals.filter { it.id != item.id }.map { it.footprint(c.visualMinMin) }
+            val start = Layout.nearestFree(maxOf(item.durationMin, c.visualMinMin), item.start, others, w, c.bufferMin)
+            plan = if (start != null) plan.copy(proposals = plan.proposals.map { if (it.id == item.id) it.copy(start = start) else it })
+                   else plan.copy(proposals = plan.proposals - item, setAside = plan.setAside + item.taskId)
+        }
+        return plan
+    }
+
+    /** Refresh "now" (current-time line, dimming); the plannable window itself stays as it was at session start. */
+    fun tick() { _ui.value = _ui.value.copy(now = Instant.now()) }
+
+    // ---------------- today step ----------------
+
+    private fun setPlan(p: TodayPlan) { val s = _ui.value; _ui.value = s.copy(plan = p) }
+
+    private fun undoTo(before: TodayPlan, extra: suspend () -> Unit = {}): () -> Unit = { setPlan(before); viewModelScope.launch { extra() } }
+
+    private fun titleOf(taskId: Long) = _ui.value.tasks[taskId]?.title.orEmpty()
+
+    fun accept(id: Long) {
+        val before = _ui.value.plan
+        val item = before.proposals.find { it.id == id } ?: return
+        setPlan(PlanOps.accept(before, id) ?: return)
+        _snacks.tryEmit(SessionSnack(str(R.string.s_added, blockTitle(item)), undoTo(before)))
+    }
+
+    fun reject(id: Long) {
+        val before = _ui.value.plan
+        val item = before.proposals.find { it.id == id } ?: return
+        setPlan(PlanOps.reject(before, id) ?: return)
+        viewModelScope.launch {
+            val logId = changeRejected(item.taskId, +1, SuggestionAction.REJECTED)
+            _snacks.emit(SessionSnack(str(R.string.s_set_aside, titleOf(item.taskId)), undoTo(before) { changeRejected(item.taskId, -1, null); logId?.let { db.planning().deleteLog(it) } }))
+        }
+    }
+
+    fun bringBack(taskId: Long) {
+        val s = _ui.value
+        val next = PlanOps.bringBack(s.ctx(), s.plan, taskId)
+        if (next == null) { _snacks.tryEmit(SessionSnack(str(R.string.s_doesnt_fit))); return }
+        setPlan(next)
+        viewModelScope.launch { changeRejected(taskId, -1, SuggestionAction.BROUGHT_BACK) }
+    }
+
+    fun more() {
+        val s = _ui.value
+        val next = PlanOps.more(s.ctx(), s.plan)
+        if (next == null) _snacks.tryEmit(SessionSnack(str(R.string.s_nothing_else))) else setPlan(next)
+    }
+
+    fun unaccept(id: Long) {
+        val s = _ui.value
+        val before = s.plan
+        setPlan(PlanOps.unaccept(s.ctx(), before, id) ?: return)
+        _snacks.tryEmit(SessionSnack(str(R.string.s_back_to_suggestion), undoTo(before)))
+    }
+
+    /** Preview for live dragging (D-41): the plan as it would be after dropping at [want], or null (springs back). */
+    fun previewDrop(id: Long, want: Instant): TodayPlan? { val s = _ui.value; return PlanOps.dropSuggestion(s.ctx(), s.plan, id, want) }
+
+    fun dropSuggestion(id: Long, want: Instant) {
+        val s = _ui.value
+        val before = s.plan
+        val next = PlanOps.dropSuggestion(s.ctx(), before, id, want)
+        if (next == null) { _snacks.tryEmit(SessionSnack(str(R.string.s_no_room))); return }
+        if (next == before) return
+        setPlan(next)
+        _snacks.tryEmit(SessionSnack(str(R.string.s_moved), undoTo(before)))
+    }
+
+    fun moveAccepted(id: Long, want: Instant) {
+        val s = _ui.value
+        val before = s.plan
+        val next = PlanOps.moveAccepted(s.ctx(), before, id, want)
+        if (next == null) { _snacks.tryEmit(SessionSnack(str(R.string.s_no_room))); return }
+        if (next != before) { setPlan(next); _snacks.tryEmit(SessionSnack(str(R.string.s_moved), undoTo(before))) }
+    }
+
+    fun maxDuration(id: Long): Long { val s = _ui.value; return PlanOps.maxDuration(s.ctx(), s.plan, id) }
+
+    fun resizeAccepted(id: Long, durationMin: Long) { val s = _ui.value; setPlan(PlanOps.resizeAccepted(s.ctx(), s.plan, id, durationMin)) }
+
+    /** "Today stays as it is" (FR-PLN-6 b). */
+    fun confirmUnchanged() {
+        _ui.value = _ui.value.copy(result = TodayResult.CONFIRMED_UNCHANGED)
+        toForesight()
+    }
+
+    /** Continue without blocks to write (a change was made in Calendar). */
+    fun continueChanged() {
+        _ui.value = _ui.value.copy(result = TodayResult.CHANGED)
+        toForesight()
+    }
+
+    // ---------------- minimal mode ----------------
+
+    fun openMinimal() {
+        val s = _ui.value
+        mode = SessionMode.MINIMAL
+        val cands = Engine.candidates(s.tasks.values.toList(), s.day, s.scheduledTaskIds, emptySet(), s.config).take(5)
+        _ui.value = s.copy(step = SessionStep.MINIMAL, minimalCandidates = cands, minimalPick = null)
+    }
+
+    fun pickMinimal(p: MinimalPick) { _ui.value = _ui.value.copy(minimalPick = p) }
+
+    fun fullPlanning() {
+        mode = if (mode == SessionMode.MINIMAL) SessionMode.NORMAL else mode
+        _ui.value = _ui.value.copy(step = SessionStep.TODAY)
+    }
+
+    /** Returns true if a block is waiting to be confirmed and written; false if the session moved on directly. */
+    fun continueMinimal(): Boolean {
+        val s = _ui.value
+        when (val p = s.minimalPick) {
+            null -> return false
+            MinimalPick.None -> { _ui.value = s.copy(result = TodayResult.CONFIRMED_UNCHANGED); toForesight(); return false }
+            is MinimalPick.Task -> {
+                val plan = PlanOps.minimal(s.ctx(), p.id)
+                if (plan == null) {
+                    _snacks.tryEmit(SessionSnack(str(R.string.s_minimal_no_fit)))
+                    _ui.value = s.copy(result = TodayResult.CONFIRMED_UNCHANGED)
+                    toForesight(); return false
+                }
+                setPlan(plan); return true
+            }
+        }
+    }
+
+    // ---------------- writing (D-3, D-20, §7.3) ----------------
+
+    fun blockTitle(item: PlanItem): String {
+        val t = _ui.value.tasks[item.taskId] ?: return ""
+        return BlockFormat.title(t.title, t.firstStep, item.kind, str(R.string.plan_prefix))
+    }
+
+    /** The calendar blocks go to: the remembered choice if still valid, the only candidate, or null (ask). */
+    fun writeTarget(): DeviceCalendar? {
+        val targets = _ui.value.writeTargets
+        val saved = prefs.getLong(KEY_WRITE_CALENDAR, -1)
+        return targets.find { it.id == saved } ?: targets.singleOrNull()
+    }
+
+    fun rememberWriteTarget(id: Long) = prefs.edit().putLong(KEY_WRITE_CALENDAR, id).apply()
+
+    /** Writes all added blocks (each was accepted with [Add], D-3) and moves on to foresight. */
+    fun writeAccepted(calendar: DeviceCalendar) {
+        val s = _ui.value
+        val items = s.plan.accepted.sortedBy { it.start }
+        if (items.isEmpty()) return
+        viewModelScope.launch {
+            var written = 0
+            val failed = runCatching {
+                for (item in items) {
+                    val t = s.tasks[item.taskId] ?: continue
+                    val title = blockTitle(item)
+                    val eventId = writer.insert(calendar.id, NewEvent(title, BlockFormat.description(t.notes), item.start, item.end), s.zone, REMINDER_MIN)
+                    db.withTransaction {
+                        db.planning().insertBlock(PlannedBlockEntity(
+                            taskId = t.id, sessionId = sessionId, kind = item.kind.name, calendarId = calendar.id, eventId = eventId,
+                            title = title, day = s.day, start = item.start, end = item.end,
+                        ))
+                        sessionId?.let { db.planning().log(SuggestionLogEntity(sessionId = it, taskId = t.id, action = SuggestionAction.ACCEPTED, at = Instant.now())) }
+                    }
+                    written++
+                    setPlan(_ui.value.plan.let { p -> p.copy(accepted = p.accepted.filterNot { it.id == item.id }) })
+                }
+            }.exceptionOrNull()
+            val now = _ui.value
+            _ui.value = now.copy(written = now.written + written, result = TodayResult.CHANGED, changed = true, scheduledTaskIds = now.scheduledTaskIds + items.map { it.taskId })
+            if (failed != null) _snacks.emit(SessionSnack(str(R.string.s_write_failed, failed.message ?: failed.javaClass.simpleName)))
+            else toForesight()
+        }
+    }
+
+    // ---------------- foresight (FR-PLN-7) ----------------
+
+    private fun toForesight() {
+        val s = _ui.value
+        _ui.value = s.copy(step = SessionStep.FORESIGHT, foresight = emptyList())
+        viewModelScope.launch { loadForesight() }
+    }
+
+    /** Reloads the foresight sections (also after a prep task was added). */
+    fun loadForesight() = viewModelScope.launch {
+        val s = _ui.value
+        val tasks = vapp.tasks.observeOpen().first()
+        val scheduledAhead = db.planning().scheduledFrom(s.day).mapTo(HashSet()) { it.taskId }
+        // Each section lists what falls due since the previous one, so a task appears once (D-53).
+        val offsets = listOf(7, 14, 28)
+        val days = offsets.mapIndexed { i, off ->
+            val date = s.day.plusDays(off.toLong())
+            val from = if (i == 0) s.day else s.day.plusDays(offsets[i - 1].toLong())
+            val due = tasks.filter { it.status == TaskStatus.OPEN && it.deadline != null && it.deadline.isAfter(from) && !it.deadline.isAfter(date) && it.id !in scheduledAhead }
+                .sortedBy { it.deadline }
+            ForesightDay(off, date, loadDay(date, s.zone), due)
+        }
+        _ui.value = _ui.value.copy(foresight = days)
+    }
+
+    /** [Done] on foresight: the session is complete (FR-PLN-7/8). */
+    fun finish() {
+        val s = _ui.value
+        val id = sessionId ?: return
+        viewModelScope.launch {
+            val end = Instant.now()
+            db.planning().session(id)?.let { row ->
+                db.planning().updateSession(row.copy(
+                    mode = mode, completedAt = end, durationSec = Duration.between(startedAt, end).seconds,
+                    todayResult = s.result ?: TodayResult.CHANGED, blocksWritten = s.written,
+                ))
+            }
+            watching?.cancel(); watching = null
+            _ui.value = s.copy(step = SessionStep.DONE)
+        }
+    }
+
+    // ---------------- helpers ----------------
+
+    /** Persists the rejection penalty (§8.5) and logs the action; returns the log id. */
+    private suspend fun changeRejected(taskId: Long, delta: Int, action: SuggestionAction?): Long? {
+        val t = vapp.tasks.get(taskId) ?: return null
+        db.tasks().update(t.copy(rejectedCount = (t.rejectedCount + delta).coerceAtLeast(0)))
+        val s = _ui.value
+        _ui.value = s.copy(tasks = s.tasks + (taskId to t.copy(rejectedCount = (t.rejectedCount + delta).coerceAtLeast(0))))
+        val sid = sessionId ?: return null
+        return action?.let { db.planning().log(SuggestionLogEntity(sessionId = sid, taskId = taskId, action = it, at = Instant.now())) }
+    }
+
+    companion object {
+        const val REMINDER_MIN = 15          // D-39 (default, editable later)
+        private const val KEY_WRITE_CALENDAR = "write_calendar_id"
+    }
+}

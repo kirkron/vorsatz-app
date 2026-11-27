@@ -40,7 +40,11 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.ui.platform.LocalDensity
 import de.kronhardt.vorsatz.onboarding.CalendarPermissionScreen
+import de.kronhardt.vorsatz.planning.SessionScreen
+import de.kronhardt.vorsatz.planning.SessionViewModel
+import de.kronhardt.vorsatz.planning.cardMinMinutes
 import de.kronhardt.vorsatz.tasks.CompletionOutcome
 import de.kronhardt.vorsatz.tasks.TaskEditorViewModel
 import de.kronhardt.vorsatz.tasks.TaskEvent
@@ -66,17 +70,22 @@ class MainActivity : ComponentActivity() {
 }
 
 private enum class Tab { TODAY, TASKS }
-private enum class Overlay { NONE, CALENDARS, EDITOR }
+private enum class Overlay { NONE, CALENDARS, EDITOR, SESSION }
 
 @Composable
 private fun App(
     todayVm: TodayViewModel = viewModel(),
     tasksVm: TasksViewModel = viewModel(),
     editorVm: TaskEditorViewModel = viewModel(),
+    sessionVm: SessionViewModel = viewModel(),
 ) {
     var tab by rememberSaveable { mutableStateOf(Tab.TODAY) }
     var overlay by rememberSaveable { mutableStateOf(Overlay.NONE) }
     var editorSession by rememberSaveable { mutableLongStateOf(0L) }
+    /** Where the task tunnel returns to: the session (prep task, FR-PLN-7) or the main tabs. */
+    var editorFromSession by rememberSaveable { mutableStateOf(false) }
+    val fontScale = LocalDensity.current.fontScale
+    fun startSession() { sessionVm.start(cardMinMinutes(fontScale)); overlay = Overlay.SESSION }
     val snackbar = remember { SnackbarHostState() }
 
     LifecycleResumeEffect(Unit) {
@@ -94,11 +103,21 @@ private fun App(
         }
         Overlay.EDITOR -> {
             val state by editorVm.state.collectAsStateWithLifecycle()
+            fun back() { if (editorFromSession) { sessionVm.loadForesight(); overlay = Overlay.SESSION } else overlay = Overlay.NONE }
             TaskTunnelScreen(
                 vm = editorVm, state = state, today = tasksVm.today(),
-                onClose = { overlay = Overlay.NONE },
-                onSaved = { edited -> overlay = Overlay.NONE; tasksVm.announceSaved(edited) },
+                onClose = { back() },
+                onSaved = { edited -> back(); if (!editorFromSession) tasksVm.announceSaved(edited) },
                 onDelete = { id, title -> overlay = Overlay.NONE; tasksVm.delete(id, title) },
+            )
+            return
+        }
+        Overlay.SESSION -> {
+            val s by sessionVm.ui.collectAsStateWithLifecycle()
+            SessionScreen(
+                s, sessionVm,
+                onClose = { overlay = Overlay.NONE; todayVm.refresh() },
+                onNewTask = { prefill -> editorSession++; editorFromSession = true; editorVm.open("prep-$editorSession", prefill = prefill); overlay = Overlay.EDITOR },
             )
             return
         }
@@ -108,13 +127,13 @@ private fun App(
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f)) {
             when (tab) {
-                Tab.TODAY -> TodayTab(todayVm, onShowCalendars = { overlay = Overlay.CALENDARS })
+                Tab.TODAY -> TodayTab(todayVm, onShowCalendars = { overlay = Overlay.CALENDARS }, onPlan = ::startSession)
                 Tab.TASKS -> {
                     val groups by tasksVm.groups.collectAsStateWithLifecycle()
                     TasksScreen(
                         groups = groups, today = tasksVm.today(), snackbar = snackbar,
-                        onNew = { editorSession++; editorVm.open("new-$editorSession"); overlay = Overlay.EDITOR },
-                        onEdit = { id -> editorSession++; editorVm.open("edit-$editorSession", editId = id); overlay = Overlay.EDITOR },
+                        onNew = { editorSession++; editorFromSession = false; editorVm.open("new-$editorSession"); overlay = Overlay.EDITOR },
+                        onEdit = { id -> editorSession++; editorFromSession = false; editorVm.open("edit-$editorSession", editId = id); overlay = Overlay.EDITOR },
                         onComplete = tasksVm::complete,
                         onDelete = { t -> tasksVm.delete(t.id, t.title) },
                     )
@@ -136,7 +155,7 @@ private fun App(
 
 /** Today tab: asks for READ_CALENDAR first (one onboarding step, FR-SET-1), then the agenda (M1). */
 @Composable
-private fun TodayTab(vm: TodayViewModel, onShowCalendars: () -> Unit) {
+private fun TodayTab(vm: TodayViewModel, onShowCalendars: () -> Unit, onPlan: () -> Unit) {
     val context = LocalContext.current
     fun granted() = ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED
     var hasCalendar by rememberSaveable { mutableStateOf(granted()) }
@@ -154,7 +173,7 @@ private fun TodayTab(vm: TodayViewModel, onShowCalendars: () -> Unit) {
         return
     }
     val state by vm.state.collectAsStateWithLifecycle()
-    TodayScreen(state, onShowCalendars = onShowCalendars)
+    TodayScreen(state, onShowCalendars = onShowCalendars, onPlan = onPlan)
 }
 
 /** Undo snackbars for task actions (D-30, FR-UI-9), incl. the adaptation notice (FR-TSK-9). */
