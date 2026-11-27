@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Deutsch. Gleiche Schlüssel wie values/strings.xml (FR-SET-4). -->
+<resources>
+    <string name="m0_title">Plane den Tag, bevor er dich plant.</string>
+    <string name="m0_body">Das ist der erste Build von Vorsatz. Planung, Aufgaben und die Morgensperre kommen in den nächsten Meilensteinen.</string>
+    <string name="m0_version">Build %1$s</string>
+    <string name="logo_description">Vorsatz-Logo: ein Sprung von heute zu einem geplanten Tag</string>
+</resources>

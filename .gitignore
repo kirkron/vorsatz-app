@@ -1,5 +1,6 @@
 # Android / Gradle build output (from M0 on)
 .gradle/
+.kotlin/
 build/
 local.properties
 captures/

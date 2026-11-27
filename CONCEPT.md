@@ -1,9 +1,9 @@
 # Vorsatz: Concept & Specification
 
-> **Status:** v0.7 (2026-11-27). Includes the decisions from prototype v0.1 feedback (D-30 to D-39) and v0.2 feedback (D-40, D-41), the name (D-42), the CPT positioning (§5.5, D-43), the logo, color theme and brand rules (D-44 to D-46, D-49, brand/STYLEGUIDE.md), and blocked-app management (D-47, D-48). Prototype v0.3 implements everything up to D-39, plus the brand theme and D-47/D-48. D-40 is only partly implemented (events, not suggestion cards), and D-41 exists only in this spec. No app code yet.
+> **Status:** v0.7 (2026-11-27). Includes the decisions from prototype v0.1 feedback (D-30 to D-39) and v0.2 feedback (D-40, D-41), the name (D-42), the CPT positioning (§5.5, D-43), the logo, color theme and brand rules (D-44 to D-46, D-49, brand/STYLEGUIDE.md), and blocked-app management (D-47, D-48). Prototype v0.3 implements everything up to D-39, plus the brand theme and D-47/D-48. D-40 is only partly implemented (events, not suggestion cards), and D-41 exists only in this spec. **App: M0 complete** (project skeleton, theme, font, icon); next is M1.
 > **Owner:** Kirill, who is both the designer and the only user. All goals are self-set.
 > **Name:** Vorsatz (German for "intention"; see `D-42`). Repo: `vorsatz-app`. Formerly the working name "AlarmPlanner".
-> **Target device:** nubia Z60 Ultra, Android 15 (nubia MyOS). Other phones may follow later.
+> **Target device:** nubia Z60 Ultra, Android 15 (nubia NebulaOS 1.0.9, model NX721J, API 35; verified at M0). Other phones may follow later.
 
 ## 0. How to read this document
 
@@ -370,7 +370,7 @@ If a later feature would weaken any of these properties, it MUST be discussed wi
   - choosing the clock app,
   - the alarm-free lock times in three steps: the mode (same every day / weekdays vs. weekend / each day), the time(s), and the latest postpone time,
   - choosing the Google account whose primary calendar receives blocks,
-  - the battery-optimisation and autostart exceptions on nubia MyOS.
+  - the battery-optimisation and autostart exceptions on nubia NebulaOS.
 - **FR-SET-2** Every value marked *(default, editable)* in this document is a setting.
 - **FR-SET-3** `D-6`: changes that **weaken** the commitment, made while locked, take effect the next day. These are: removing an app from the blocklist, adding to the allowlist, removing a domain from the web blocklist, a later fallback or latest time, a longer emergency duration, and disabling the lock. Strengthening changes apply immediately.
 - **FR-SET-4** UI in **German and English** (`D-19`): all strings in `values/strings.xml` (EN) and `values-de/strings.xml` (DE), following the system language. No hard-coded user-visible strings.
@@ -485,7 +485,7 @@ app/
 | `RECEIVE_BOOT_COMPLETED` | Re-arm triggers | |
 | `INTERNET` | **Look-up browser only** | `D-4` |
 | `<queries>` for launcher and `http(s)` VIEW intents | Building the blocklist | No `QUERY_ALL_PACKAGES` |
-| Battery: unrestricted, plus autostart allowed | Keep the accessibility service and alarms alive on nubia MyOS | Exact menu names on MyOS 15 MUST be verified on the device during M5 and written into onboarding |
+| Battery: unrestricted, plus autostart allowed | Keep the accessibility service and alarms alive on nubia NebulaOS | Exact menu names on NebulaOS MUST be verified on the device during M5 and written into onboarding |
 
 ### 8.4 Blocking mechanism
 
@@ -561,7 +561,7 @@ BlockRule(packageName, label, source: SUGGESTED|USER), WebBlockRule(domain, sour
 
 | ID | Risk | Mitigation |
 |---|---|---|
-| R-1 | Trigger missed (MyOS kills, alarm changed late at night) | Re-read the next alarm on every broadcast and app start; catch up per `FR-TRG-7`; fallback time; battery and autostart exemptions |
+| R-1 | Trigger missed (NebulaOS kills, alarm changed late at night) | Re-read the next alarm on every broadcast and app start; catch up per `FR-TRG-7`; fallback time; battery and autostart exemptions |
 | R-2 | Clock app doesn't use `setAlarmClock` (so `getNextAlarmClock` misses it) | Verify in M6 with the real clock app. If invisible, ask the user (alternative: the app's own alarm) |
 | R-3 | Accessibility unavailable (restricted settings, Advanced Protection, OS change) | Guided unlock. Fallback blocker via `UsageStatsManager` polling plus an overlay, which is less reliable |
 | R-4 | Blocking gaps (PiP, in-app browsers, iframes) | Accepted; the goal is friction, not a prison |
@@ -578,12 +578,12 @@ BlockRule(packageName, label, source: SUGGESTED|USER), WebBlockRule(domain, sour
 
 | M | Content | Exit criterion |
 |---|---|---|
-| M0 | `git init`, Gradle/Compose scaffold, DE+EN string setup, `CLAUDE.md` pointing to this document | `gradlew assembleDebug` succeeds; the app installs on the nubia |
+| M0 ✅ | `git init`, Gradle/Compose scaffold, DE+EN string setup, `CLAUDE.md` pointing to this document | `gradlew assembleDebug` succeeds; the app installs on the nubia. **Done 2026-11-27:** builds; installs and launches on the NX721J (Android 15), showing the brand theme, Atkinson font, DE strings and the adaptive icon. Toolchain pins are in `CLAUDE.md`. |
 | M1 | Calendar read: calendar list with account types, today timeline | **Exchange events visible in the app on the phone** |
 | M2 | Tasks: CRUD, both recurrence kinds, first step, quick-capture tile and share target | Dog-bowl task re-due 3 days after completion |
 | M3 | Engine: slot finder and ranker, with unit tests | All §8.5 test cases green |
 | M4 | Session tunnel: today, snapshot diff, foresight screen, event writer, reconciler, minimal mode, end note | A full session writes a correctly formatted block to the primary calendar |
-| M5 | Lock: accessibility blocker, overlay, emergency access, state machine, MyOS battery onboarding | A blocked app shows the overlay; completing a session unlocks |
+| M5 | Lock: accessibility blocker, overlay, emergency access, state machine, NebulaOS battery onboarding | A blocked app shows the overlay; completing a session unlocks |
 | M6 | Trigger: alarm observer, fallback, postpone, boot and catch-up; evening pre-planning and re-check | Lock engages at the real alarm time for 7 consecutive days |
 | M7 | Check-ins, Yesterday card, breakdown flow, calibration | A check-in after a block updates the task correctly |
 | M8 | Look-up browser with domain blocklist | Blocked domain refused; search works while locked |

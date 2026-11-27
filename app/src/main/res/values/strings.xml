@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English (default). Every key must also exist in values-de/strings.xml (FR-SET-4). -->
+<resources>
+    <string name="app_name" translatable="false">Vorsatz</string>
+    <string name="m0_title">Plan the day before it plans you.</string>
+    <string name="m0_body">This is the first build of Vorsatz. Planning, tasks and the morning lock arrive in the next milestones.</string>
+    <string name="m0_version">Build %1$s</string>
+    <string name="logo_description">Vorsatz logo: a leap from today to a planned day</string>
+</resources>

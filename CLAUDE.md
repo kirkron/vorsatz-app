@@ -1,0 +1,64 @@
+# Vorsatz: working notes for Claude Code
+
+Vorsatz is a personal Android app: a self-chosen morning planning commitment (alarm → lock of distracting apps → plan the day → unlock).
+
+## Sources of truth (read before changing behaviour)
+
+| What | Where |
+|---|---|
+| Behaviour and requirements (`FR-*`), decisions (`D-*`), milestones | [CONCEPT.md](CONCEPT.md) |
+| Screens, copy and flow (UX reference) | [prototype/index.html](prototype/index.html). Open it in a browser. |
+| Colors, logo and brand rules | [brand/STYLEGUIDE.md](brand/STYLEGUIDE.md) |
+
+- If code, prototype and spec disagree, **ask the user** which is right (with the question tool), then fix the others. Never guess. Record answers as new `D-n` entries in CONCEPT.md §11.
+- Reference `FR-`/`D-` IDs in code comments and commit messages.
+- The ethics properties in CONCEPT.md §5.5 are binding (autogenic goal, disclosure, unconditional exit, deferred weakening, no outcome policing).
+
+## Build and run (Windows)
+
+The JDK is the one bundled with Android Studio, and adb isn't on PATH:
+
+```bash
+export JAVA_HOME="C:/Program Files/Android/Android Studio/jbr"
+./gradlew assembleDebug                 # build
+./gradlew testDebugUnitTest             # unit tests (from M3 on)
+ADB="$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe"
+"$ADB" install -r app/build/outputs/apk/debug/app-debug.apk
+"$ADB" shell am start -n de.kronhardt.vorsatz/.MainActivity
+```
+
+- `local.properties` (git-ignored) holds `sdk.dir=C:/Users/Kirill/AppData/Local/Android/Sdk`. Use forward slashes.
+- Screenshots: `adb shell screencap -p /sdcard/x.png` then `adb pull`. Never pipe binary output through PowerShell `>`. A locked phone gives black screenshots.
+- Device: nubia Z60 Ultra (NX721J), Android 15 / API 35, NebulaOS. Emulator AVD: `Pixel_9a` (API 37).
+
+## Toolchain pins and why
+
+- **AGP 9.3.x**: the installed Android Studio 2026.1.2 supports AGP up to 9.3. Upgrade AGP only together with Studio.
+- Gradle 9.9.2 (wrapper, with SHA-256 pinned). Kotlin 2.4.21 (AGP 9 has built-in Kotlin, so there is no `kotlin-android` plugin; only the Compose compiler plugin).
+- `compileSdk` 37.1 (required by current AndroidX), `targetSdk` 36, `minSdk` 29 (D-21).
+- Versions live in [gradle/libs.versions.toml](gradle/libs.versions.toml).
+
+## Code conventions
+
+- Kotlin, Jetpack Compose, Material 3 components (FR-UI-1). Don't build custom components where M3 has one.
+- **Colors:** only `MaterialTheme.colorScheme` roles in composables. Orange (tertiary) means "planned/committed" and nothing else. No red or orange to judge the user. The only brand hex values allowed in code are the icon/brand-mark gradient (Lavender → Dusk).
+- **Generated files are not edited by hand.** Re-run the generator instead:
+  - `ui/theme/Color.kt` ← `node brand/tools/scheme-to-kotlin.cjs` (from `brand/tokens/scheme.json`, which comes from `brand/tools/generate-scheme.cjs`)
+  - `res/drawable/ic_launcher_*.xml` ← `python brand/tools/make-android-icons.py` (from `brand/vorsatz-leap-mono.svg`)
+- **Strings:** every user-visible string goes in `res/values/strings.xml` (EN) **and** `res/values-de/strings.xml` (DE). No hard-coded UI text (FR-SET-4).
+- **Typography:** Atkinson Hyperlegible Next through `VorsatzTypography` only (FR-UI-3). No wordmark: the app name is never set as a logo (D-46).
+- **UI patterns:** tunnels (one question per screen) instead of forms (D-26/27), and Undo snackbars instead of confirmation dialogs (D-30).
+- **Permissions:** add only when the milestone that needs them starts. INTERNET only for the look-up browser (D-4).
+
+## Repo layout
+
+```
+CONCEPT.md            spec
+CLAUDE.md             this file
+app/                  Android app (package de.kronhardt.vorsatz)
+brand/                logo, style guide, tokens, generators (tools/), explorations/
+prototype/            HTML click prototype + feedback files
+licenses/             third-party licenses (font: SIL OFL 1.1)
+```
+
+The parent folder (outside this repo) holds the literature and lecture slides. Don't add them to the repo.
