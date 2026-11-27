@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -79,11 +80,13 @@ fun BrandMark(size: Int) {
             .background(Brush.verticalGradient(listOf(Color(0xFFC49AFF), Color(0xFF4F3F68)))),
         contentAlignment = Alignment.Center,
     ) {
-        // the foreground layer is 108 dp with a 72 dp visible area -> draw it at 1.5x the tile size
+        // The foreground layer is a 108 dp canvas whose middle 72 dp is the visible icon (FR-UI-10),
+        // so it is drawn at 1.5x the tile and clipped. requiredSize() is needed: size() would be capped
+        // by the parent's constraints and squeeze the whole 108 dp canvas into the tile.
         Image(
             painter = painterResource(R.drawable.ic_launcher_foreground),
             contentDescription = stringResource(R.string.logo_description),
-            modifier = Modifier.size((size * 1.5f).dp),
+            modifier = Modifier.requiredSize((size * 1.5f).dp),
         )
     }
 }
