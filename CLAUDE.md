@@ -32,6 +32,8 @@ ADB="$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe"
 - End-to-end UI checks: [tools/e2e/](tools/e2e/README.md) (emulator only; they wipe app data).
   - **Keep emulator tests minimal.** Drive through the UI only what the milestone is about; set up everything else by seeding (debug-only `SeedReceiver`, add presets there; calendar data via `adb shell content`). Never type test data through a tunnel unless the tunnel itself is under test.
   - Start the emulator with `-gpu host`. Software rendering (`swiftshader_indirect`) is several times slower.
+  - uiautomator suspends accessibility services while it reads the screen, so the block overlay disappears during a dump. While the overlay is up, use the debug log (`VorsatzBlocker`, `VorsatzE2E` button positions) instead; see `m5_flow.py`.
+  - Run the e2e scripts with `PYTHONIOENCODING=utf-8` (Windows console).
 - Screenshots: `adb shell screencap -p /sdcard/x.png` then `adb pull`. Never pipe binary output through PowerShell `>`. A locked phone gives black screenshots.
 - Device: nubia Z60 Ultra (NX721J), Android 15 / API 35, NebulaOS. Emulator AVD: `Pixel_9a` (API 37).
 

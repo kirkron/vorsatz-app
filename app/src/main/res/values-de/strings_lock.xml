@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sperre (M5, FR-LCK). Deutsch. -->
+<resources>
+    <string name="blocker_service_description">Damit sieht Vorsatz, welche App geöffnet ist, sodass von dir gewählte Apps warten, bis dein Tag geplant ist. Vorsatz liest keine Bildschirminhalte.</string>
+
+    <string name="overlay_title">%1$s pausiert, bis heute geplant ist</string>
+    <string name="overlay_setup">Das hast du am %1$s selbst so eingerichtet.</string>
+    <string name="overlay_no_alarm">Heute kein Wecker. Noch nicht wach?</string>
+    <string name="overlay_postpone_30">30 Min. später</string>
+    <string name="overlay_postpone_60">1 Std. später</string>
+    <string name="overlay_postpone_until">Möglich bis %1$s.</string>
+    <string name="overlay_home">Zum Startbildschirm</string>
+    <string name="emergency_hold">Gedrückt halten für Notfallzugang</string>
+    <string name="emergency_q">Notfallzugang</string>
+    <string name="emergency_sub">Für wie lange? Gesperrte Apps öffnen sich bis dahin normal.</string>
+    <string name="emergency_minutes">%1$d Min.</string>
+
+    <string name="channel_blocklist">Gesperrte Apps</string>
+    <string name="auto_blocked_title">%1$s wurde zu den gesperrten Apps hinzugefügt</string>
+    <string name="auto_blocked_text">Passt zu %1$s</string>
+
+    <string name="cat_social_video">Social Media &amp; Video</string>
+    <string name="cat_games">Spiele</string>
+    <string name="cat_browsers">Browser</string>
+    <string name="source_user">Von dir hinzugefügt</string>
+
+    <plurals name="snack_blocked">
+        <item quantity="one">%d App gesperrt.</item>
+        <item quantity="other">%d Apps gesperrt.</item>
+    </plurals>
+    <string name="snack_unblocked">%1$s ist nicht mehr gesperrt.</string>
+    <string name="snack_unblocked_tomorrow">%1$s ist ab morgen nicht mehr gesperrt, weil gerade eine Sperre läuft.</string>
+
+    <string name="nav_settings">Einstellungen</string>
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_lock">Sperre</string>
+    <string name="settings_lock_state">Sperre</string>
+    <string name="lock_state_unlocked">Entsperrt</string>
+    <string name="lock_state_locked">Gesperrt, bis heute geplant ist</string>
+    <string name="lock_state_postponed">Verschoben bis %1$s</string>
+    <string name="lock_state_emergency">Notfallzugang bis %1$s</string>
+    <string name="settings_setup_lock">Sperre einrichten</string>
+    <string name="settings_setup_lock_sub">Wähle, was warten soll, bis du geplant hast, und schalte den Blocker ein.</string>
+    <string name="settings_blocker">Blocker</string>
+    <string name="settings_blocker_on">An</string>
+    <string name="settings_blocker_off">Aus · zum Einschalten tippen</string>
+    <plurals name="blocked_count">
+        <item quantity="one">%d App · hinzufügen oder entfernen</item>
+        <item quantity="other">%d Apps · hinzufügen oder entfernen</item>
+    </plurals>
+    <string name="settings_battery">Im Hintergrund laufen lassen</string>
+    <string name="settings_battery_ok">Akkunutzung uneingeschränkt</string>
+    <string name="settings_battery_todo">Akku-Optimierung ist an · zum Ändern tippen</string>
+    <string name="settings_emergency">Notfallzugang</string>
+    <string name="settings_emergency_sub">3 Sek. halten · 5, 15 oder 30 Min. · so oft du willst</string>
+    <string name="settings_setup_again">Sperre neu einrichten</string>
+    <string name="settings_debug">Debug-Build</string>
+    <string name="settings_test_lock">Test: jetzt sperren</string>
+    <string name="settings_test_lock_sub">Sperrt wie an einem Tag ohne Wecker. Nur in Debug-Builds.</string>
+
+    <string name="blocked_apps_title">Gesperrte Apps</string>
+    <string name="add_apps">Apps hinzufügen</string>
+    <string name="blocked_during_lock">Gerade läuft eine Sperre. Entfernen gilt ab morgen, Hinzufügen sofort.</string>
+    <string name="blocked_empty">Keine Apps gesperrt. Die Sperre schränkt nichts ein.</string>
+    <plurals name="blocked_intro">
+        <item quantity="one">Diese Apps warten, bis dein Tag geplant ist. %d App.</item>
+        <item quantity="other">Diese Apps warten, bis dein Tag geplant ist. %d Apps.</item>
+    </plurals>
+    <string name="unblocked_from_tomorrow">Ab morgen nicht mehr gesperrt</string>
+    <string name="keep_blocked">Gesperrt lassen</string>
+    <string name="remove_blocked_cd">%1$s aus den gesperrten Apps entfernen</string>
+    <string name="select_apps">Apps auswählen</string>
+    <plurals name="block_n_apps">
+        <item quantity="one">%d App sperren</item>
+        <item quantity="other">%d Apps sperren</item>
+    </plurals>
+    <string name="search_apps">Apps suchen</string>
+    <string name="always_allowed">Immer erlaubt</string>
+    <string name="suggested_cat">Vorgeschlagen · %1$s</string>
+    <string name="installed_app">Installierte App</string>
+
+    <string name="setup_lock_title">Sperre einrichten</string>
+    <string name="setup_finish">Fertig</string>
+    <string name="setup_later">Später</string>
+    <string name="setup_why_q">Ablenkende Apps warten, bis du geplant hast</string>
+    <string name="setup_why_body">Wenn die Sperre an ist, pausieren die Apps, die du wählst, bis dein Tag geplant ist. Anrufe, Nachrichten, Karten und KI-Assistenten funktionieren weiter.</string>
+    <string name="setup_why_body2">Du bestimmst die Regeln, und du kommst immer raus.</string>
+    <string name="setup_block_q">Was soll warten, bis du geplant hast?</string>
+    <string name="setup_block_sub">Vorschläge aus deinen installierten Apps. Entferne den Haken bei allem, was du morgens brauchst.</string>
+    <string name="setup_block_none">Keine deiner Apps wird vorgeschlagen. Apps kannst du jederzeit unter Einstellungen → Gesperrte Apps hinzufügen.</string>
+    <string name="setup_block_more">Unter Einstellungen → Gesperrte Apps kannst du später Apps hinzufügen oder entfernen.</string>
+    <string name="setup_allow_q">Das bleibt immer verfügbar</string>
+    <string name="setup_allow_1">Telefon, Nachrichten, Kalender, Uhr, Einstellungen, Tastatur</string>
+    <string name="setup_allow_2">KI-Assistenten, zum Nachschlagen</string>
+    <string name="setup_allow_3">Karten und Authenticator-Apps. Messenger und E-Mail werden nicht zum Sperren vorgeschlagen.</string>
+    <string name="setup_acc_q">Blocker einschalten</string>
+    <string name="setup_acc_sub">Vorsatz nutzt den Bedienungshilfen-Dienst von Android nur, um zu sehen, welche App geöffnet ist. Inhalte liest es nicht.</string>
+    <string name="setup_acc_1">1. Tippe auf „Bedienungshilfen öffnen“ und wähle Vorsatz (oft unter „Heruntergeladene Apps“).</string>
+    <string name="setup_acc_2">2. Steht dort „Eingeschränkte Einstellung“: Komm zurück, tippe auf „App-Info öffnen“, dann ⋮ → Eingeschränkte Einstellungen zulassen, und versuch es noch einmal.</string>
+    <string name="setup_acc_3">3. Schalte es ein und komm hierher zurück.</string>
+    <string name="setup_acc_open">Bedienungshilfen öffnen</string>
+    <string name="setup_open_app_info">App-Info öffnen</string>
+    <string name="setup_acc_done">Blocker ist an</string>
+    <string name="setup_notif_q">Benachrichtigungen</string>
+    <string name="setup_notif_sub">Vorsatz sagt dir einmal Bescheid, wenn es eine neu installierte App sperrt, mit Rückgängig. Später auch ein leiser Check-in nach geplanten Blöcken.</string>
+    <string name="setup_notif_allow">Benachrichtigungen erlauben</string>
+    <string name="setup_allowed">Erlaubt</string>
+    <string name="setup_battery_q">Im Hintergrund laufen lassen</string>
+    <string name="setup_battery_sub">Telefone beenden Hintergrund-Apps, um Akku zu sparen. Das würde den Blocker ausschalten.</string>
+    <string name="setup_battery_allow">Uneingeschränkte Akkunutzung erlauben</string>
+    <string name="setup_battery_done">Akkunutzung uneingeschränkt</string>
+    <string name="setup_autostart">nubia-Telefone brauchen außerdem Autostart für Vorsatz. Du findest es in der App-Info oder in den App-Start-Einstellungen des Telefons.</string>
+    <string name="setup_exit_q">Du kommst immer raus</string>
+    <string name="setup_exit_body">Halte den Notfall-Knopf 3 Sekunden gedrückt, um für 5, 15 oder 30 Minuten zu entsperren. So oft du brauchst. Ohne schlechtes Gewissen.</string>
+    <string name="setup_exit_body2">Schwerer Tag? Der Minimal-Modus fragt nur nach einer Sache.</string>
+
+    <string name="today_locked_title">Apps pausieren</string>
+    <string name="today_locked_body">Sie öffnen sich wieder, sobald heute geplant ist.</string>
+    <string name="service_off_notice">Das Sperren war seit %1$s aus.</string>
+    <string name="service_off_turn_on">Einschalten</string>
+    <string name="done_continue">Weiter zu %1$s</string>
+</resources>

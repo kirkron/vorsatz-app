@@ -129,6 +129,7 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         watching?.cancel()
         viewModelScope.launch {
             reconcile(zone)
+            launch { runCatching { vapp.blocklist.reconcileInstalled() } }   // FR-LCK-3: catch missed installs
             mode = if (db.planning().observeCompletedFor(day).first() != null) SessionMode.VOLUNTARY else SessionMode.NORMAL
             sessionId = db.planning().insertSession(PlanningSessionEntity(forDate = day, startedAt = now, mode = mode))
             val events = loadDay(day, zone)
@@ -397,6 +398,7 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
                 ))
             }
             watching?.cancel(); watching = null
+            vapp.lock.sessionComplete(s.day)                 // FR-LCK-6
             _ui.value = s.copy(step = SessionStep.DONE)
         }
     }

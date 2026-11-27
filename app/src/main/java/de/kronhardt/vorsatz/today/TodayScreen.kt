@@ -56,7 +56,7 @@ import java.time.format.FormatStyle
 /** M1: today's agenda across all visible device calendars (Google + Exchange …). Read-only (D-40). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TodayScreen(state: TodayState, onShowCalendars: () -> Unit, onPlan: () -> Unit) {
+fun TodayScreen(state: TodayState, onShowCalendars: () -> Unit, onPlan: () -> Unit, onTurnOnBlocker: () -> Unit) {
     val dateText = remember(state.day) { state.day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)) }
     Scaffold(
         topBar = {
@@ -82,18 +82,29 @@ fun TodayScreen(state: TodayState, onShowCalendars: () -> Unit, onPlan: () -> Un
                     Text(stringResource(R.string.today_loading), modifier = Modifier.padding(top = 16.dp))
                 }
                 state.error != null -> Text(stringResource(R.string.today_error, state.error), modifier = Modifier.padding(24.dp))
-                else -> Agenda(state, onPlan)
+                else -> Agenda(state, onPlan, onTurnOnBlocker)
             }
         }
     }
 }
 
 @Composable
-private fun Agenda(state: TodayState, onPlan: () -> Unit) {
+private fun Agenda(state: TodayState, onPlan: () -> Unit, onTurnOnBlocker: () -> Unit) {
     val allDay = state.events.filter { it.allDay }
     val timed = state.events.filterNot { it.allDay }
     val time = rememberTimeFormatter(state.zone)
     LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        state.serviceOffSince?.let { since ->
+            item {
+                // FR-LCK-7: neutral, once; never nags
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh), modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                    Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.service_off_notice, time(since)), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                        androidx.compose.material3.TextButton(onClick = onTurnOnBlocker) { Text(stringResource(R.string.service_off_turn_on)) }
+                    }
+                }
+            }
+        }
         item { PlanCard(state, onPlan) }
         if (state.events.isEmpty()) item {
             Text(
@@ -169,7 +180,11 @@ private fun PlanCard(state: TodayState, onPlan: () -> Unit) {
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (done == null) {
+            if (done == null && state.locked) {
+                Text(stringResource(R.string.today_locked_title), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.today_locked_body), style = MaterialTheme.typography.bodyMedium)
+                Button(onClick = onPlan) { Text(stringResource(R.string.plan_card_start)) }
+            } else if (done == null) {
                 Text(stringResource(R.string.plan_card_title), style = MaterialTheme.typography.titleLarge)
                 Text(
                     state.usualMinutes?.let { stringResource(R.string.plan_time_usual, it) } ?: stringResource(R.string.plan_time_few),

@@ -42,6 +42,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.platform.LocalDensity
 import de.kronhardt.vorsatz.onboarding.CalendarPermissionScreen
+import de.kronhardt.vorsatz.lock.AddAppsScreen
+import de.kronhardt.vorsatz.lock.BlockedAppsScreen
+import de.kronhardt.vorsatz.lock.LockSetupScreen
+import de.kronhardt.vorsatz.lock.LockSetupStep
+import de.kronhardt.vorsatz.lock.LockViewModel
+import de.kronhardt.vorsatz.lock.SettingsScreen
 import de.kronhardt.vorsatz.planning.SessionScreen
 import de.kronhardt.vorsatz.planning.SessionViewModel
 import de.kronhardt.vorsatz.planning.cardMinMinutes
@@ -57,27 +63,52 @@ import de.kronhardt.vorsatz.today.TodayScreen
 import de.kronhardt.vorsatz.today.TodayViewModel
 import de.kronhardt.vorsatz.ui.theme.VorsatzTheme
 
+/** "Plan now" from the block overlay (FR-LCK-2): start a session, then offer to continue to [returnPkg] (FR-PLN-12). */
+data class PlanRequest(val returnPkg: String?, val at: Long = System.nanoTime())
+
 class MainActivity : ComponentActivity() {
+    private val planRequest = mutableStateOf<PlanRequest?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (savedInstanceState == null) readPlanRequest(intent)
         setContent {
             VorsatzTheme {
-                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) { App() }
+                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+                    App(planRequest = planRequest.value, consumePlanRequest = { planRequest.value = null })
+                }
             }
         }
     }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        readPlanRequest(intent)
+    }
+
+    private fun readPlanRequest(i: Intent?) {
+        if (i?.getBooleanExtra(EXTRA_PLAN, false) == true) planRequest.value = PlanRequest(i.getStringExtra(EXTRA_RETURN_PKG))
+    }
+
+    companion object {
+        const val EXTRA_PLAN = "de.kronhardt.vorsatz.PLAN"
+        const val EXTRA_RETURN_PKG = "de.kronhardt.vorsatz.RETURN_PKG"
+    }
 }
 
-private enum class Tab { TODAY, TASKS }
-private enum class Overlay { NONE, CALENDARS, EDITOR, SESSION }
+private enum class Tab { TODAY, TASKS, SETTINGS }
+private enum class Overlay { NONE, CALENDARS, EDITOR, SESSION, BLOCKED_APPS, ADD_APPS, LOCK_SETUP }
 
 @Composable
 private fun App(
+    planRequest: PlanRequest?,
+    consumePlanRequest: () -> Unit,
     todayVm: TodayViewModel = viewModel(),
     tasksVm: TasksViewModel = viewModel(),
     editorVm: TaskEditorViewModel = viewModel(),
     sessionVm: SessionViewModel = viewModel(),
+    lockVm: LockViewModel = viewModel(),
 ) {
     var tab by rememberSaveable { mutableStateOf(Tab.TODAY) }
     var overlay by rememberSaveable { mutableStateOf(Overlay.NONE) }
@@ -86,6 +117,16 @@ private fun App(
     var editorFromSession by rememberSaveable { mutableStateOf(false) }
     val fontScale = LocalDensity.current.fontScale
     fun startSession() { sessionVm.start(cardMinMinutes(fontScale)); overlay = Overlay.SESSION }
+    /** The app the block overlay intercepted; the end note offers to continue there (FR-PLN-12). */
+    var returnPkg by rememberSaveable { mutableStateOf<String?>(null) }
+    var setupStart by rememberSaveable { mutableStateOf(LockSetupStep.WHY) }
+    val context = LocalContext.current
+    LaunchedEffect(planRequest) {
+        val r = planRequest ?: return@LaunchedEffect
+        returnPkg = r.returnPkg
+        consumePlanRequest()
+        startSession()
+    }
     val snackbar = remember { SnackbarHostState() }
 
     LifecycleResumeEffect(Unit) {
@@ -114,11 +155,32 @@ private fun App(
         }
         Overlay.SESSION -> {
             val s by sessionVm.ui.collectAsStateWithLifecycle()
+            val app = context.applicationContext as VorsatzApp
+            val target = returnPkg
             SessionScreen(
                 s, sessionVm,
-                onClose = { overlay = Overlay.NONE; todayVm.refresh() },
+                returnLabel = target?.let { app.catalog.label(it) },
+                onContinueTo = {
+                    overlay = Overlay.NONE; returnPkg = null; todayVm.refresh()
+                    target?.let { pkg -> app.catalog.launchIntent(pkg)?.let { context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
+                },
+                onClose = { overlay = Overlay.NONE; returnPkg = null; todayVm.refresh() },
                 onNewTask = { prefill -> editorSession++; editorFromSession = true; editorVm.open("prep-$editorSession", prefill = prefill); overlay = Overlay.EDITOR },
             )
+            return
+        }
+        Overlay.BLOCKED_APPS -> {
+            BackHandler { overlay = Overlay.NONE }
+            BlockedAppsScreen(lockVm, onBack = { overlay = Overlay.NONE }, onAdd = { overlay = Overlay.ADD_APPS })
+            return
+        }
+        Overlay.ADD_APPS -> {
+            BackHandler { overlay = Overlay.BLOCKED_APPS }
+            AddAppsScreen(lockVm, onClose = { overlay = Overlay.BLOCKED_APPS })
+            return
+        }
+        Overlay.LOCK_SETUP -> {
+            LockSetupScreen(lockVm, setupStart, onClose = { overlay = Overlay.NONE; lockVm.refreshStatus() })
             return
         }
         Overlay.NONE -> {}
@@ -127,7 +189,10 @@ private fun App(
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f)) {
             when (tab) {
-                Tab.TODAY -> TodayTab(todayVm, onShowCalendars = { overlay = Overlay.CALENDARS }, onPlan = ::startSession)
+                Tab.TODAY -> TodayTab(todayVm, onShowCalendars = { overlay = Overlay.CALENDARS }, onPlan = ::startSession,
+                    onTurnOnBlocker = { setupStart = LockSetupStep.ACCESSIBILITY; overlay = Overlay.LOCK_SETUP })
+                Tab.SETTINGS -> SettingsScreen(lockVm, onBlockedApps = { overlay = Overlay.BLOCKED_APPS },
+                    onSetup = { step -> setupStart = step; overlay = Overlay.LOCK_SETUP })
                 Tab.TASKS -> {
                     val groups by tasksVm.groups.collectAsStateWithLifecycle()
                     TasksScreen(
@@ -149,13 +214,17 @@ private fun App(
                 selected = tab == Tab.TASKS, onClick = { tab = Tab.TASKS },
                 icon = { Icon(painterResource(R.drawable.ic_list), contentDescription = null) }, label = { Text(stringResource(R.string.nav_tasks)) },
             )
+            NavigationBarItem(
+                selected = tab == Tab.SETTINGS, onClick = { tab = Tab.SETTINGS },
+                icon = { Icon(painterResource(R.drawable.ic_settings), contentDescription = null) }, label = { Text(stringResource(R.string.nav_settings)) },
+            )
         }
     }
 }
 
 /** Today tab: asks for READ_CALENDAR first (one onboarding step, FR-SET-1), then the agenda (M1). */
 @Composable
-private fun TodayTab(vm: TodayViewModel, onShowCalendars: () -> Unit, onPlan: () -> Unit) {
+private fun TodayTab(vm: TodayViewModel, onShowCalendars: () -> Unit, onPlan: () -> Unit, onTurnOnBlocker: () -> Unit) {
     val context = LocalContext.current
     fun granted() = ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED
     var hasCalendar by rememberSaveable { mutableStateOf(granted()) }
@@ -173,7 +242,7 @@ private fun TodayTab(vm: TodayViewModel, onShowCalendars: () -> Unit, onPlan: ()
         return
     }
     val state by vm.state.collectAsStateWithLifecycle()
-    TodayScreen(state, onShowCalendars = onShowCalendars, onPlan = onPlan)
+    TodayScreen(state, onShowCalendars = onShowCalendars, onPlan = onPlan, onTurnOnBlocker = onTurnOnBlocker)
 }
 
 /** Undo snackbars for task actions (D-30, FR-UI-9), incl. the adaptation notice (FR-TSK-9). */

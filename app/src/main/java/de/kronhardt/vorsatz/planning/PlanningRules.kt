@@ -49,3 +49,13 @@ object Reconciler {
             }
         }
 }
+
+/** FR-PLN-8: "Usually takes you about n min" = median of the last 14 durations; no number with fewer than 3. */
+object SessionStats {
+    fun usualMinutes(durationsSec: List<Long>): Int? {
+        if (durationsSec.size < 3) return null
+        val s = durationsSec.sorted()
+        val median = if (s.size % 2 == 1) s[s.size / 2] else (s[s.size / 2 - 1] + s[s.size / 2]) / 2
+        return ((median + 59) / 60).toInt().coerceAtLeast(1)
+    }
+}

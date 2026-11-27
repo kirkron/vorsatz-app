@@ -17,7 +17,11 @@ cd tools/e2e && python m2_flow.py               # SERIAL=<device> to target anot
   dragging a card, Add, the WRITE_CALENDAR request, the write confirmation, foresight, the end note, "Today stays
   as it is", a prep task and minimal mode, and checks the written event in the provider (title, `[Vorsatz]`
   marker, time zone, 15-min reminder): the M4 exit criterion.
-- Both run `pm clear` first, so **never run them against the user's phone with real data** (they refuse unless
+- `m5_flow.py`: the lock. Seeds "block Chrome + lock" through the SeedReceiver, turns the blocker on with
+  `settings put secure`, checks the overlay, Plan now → session → "Continue to Chrome" (M5 exit criterion),
+  emergency access, Settings and the setup tunnel. uiautomator suspends accessibility services, so while the overlay
+  is up the script reads the debug log and taps the button positions the overlay logs.
+- All run `pm clear` first, so **never run them against the user's phone with real data** (they refuse unless
   `E2E_ALLOW_DEVICE=1`).
 - Run them from `tools/e2e` with plain `python` (not `python -I`), so `ui.py` is importable.
 - Animations are switched off by `m4_flow.py`; for `m2_flow.py` do it yourself (`settings put global *_animation_scale 0`).

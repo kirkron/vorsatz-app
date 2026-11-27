@@ -25,7 +25,7 @@ Built milestone by milestone (full list in [CONCEPT.md §9](CONCEPT.md#9-milesto
 | M2 | Tasks: one-question-per-screen entry, recurrence, quick-capture tile, share target with images | ✅ done |
 | M3 | Suggestion engine: free slots, ranking, drag/snap geometry (unit-tested) | ✅ done |
 | M4 | Planning session: day calendar with suggestions, writing blocks to the calendar, look-ahead screen | ✅ implemented, phone check pending |
-| M5 | Lock: pausing distracting apps until the day is planned | 🚧 in progress |
+| M5 | Lock: pausing distracting apps until the day is planned | ✅ implemented, phone check pending |
 | M6 | Trigger: lock at the real alarm; evening pre-planning | planned |
 | M7 | Check-ins after blocks, "Yesterday" review, estimate calibration | planned |
 | M8 | Look-up browser for research while locked | planned |

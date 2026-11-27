@@ -31,6 +31,10 @@ data class TodayState(
     val usualMinutes: Int? = null,
     /** Events Vorsatz wrote, drawn as "planned" (tertiary). */
     val plannedEventIds: Set<Long> = emptySet(),
+    /** Blocked apps are paused right now (FR-LCK-1). */
+    val locked: Boolean = false,
+    /** FR-LCK-7: shown once, neutrally, when the blocker was switched off. */
+    val serviceOffSince: java.time.Instant? = null,
 ) {
     private val byId by lazy { calendars.associateBy { it.id } }
     fun calendarOf(e: EventInstance): DeviceCalendar? = byId[e.calendarId]
@@ -68,13 +72,13 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
             _state.value = TodayState(
                 loading = false, day = day, zone = zone, calendars = cals, events = events,
                 plannedToday = planning.observeCompletedFor(day).first(),
-                usualMinutes = if (durations.size < 3) null else median(durations).let { ((it + 59) / 60).toInt().coerceAtLeast(1) },
+                usualMinutes = de.kronhardt.vorsatz.planning.SessionStats.usualMinutes(durations),
                 plannedEventIds = planning.observeScheduledEventIds().first().toSet(),
+                locked = (getApplication<VorsatzApp>()).lock.isBlocking(),
+                serviceOffSince = _state.value.serviceOffSince ?: (getApplication<VorsatzApp>()).lock.takeServiceOffNotice(),
             )
         }.onFailure { e ->
             _state.value = _state.value.copy(loading = false, error = e.message ?: e.javaClass.simpleName)
         }
     }
 }
-
-private fun median(xs: List<Long>): Long = xs.sorted().let { s -> if (s.size % 2 == 1) s[s.size / 2] else (s[s.size / 2 - 1] + s[s.size / 2]) / 2 }

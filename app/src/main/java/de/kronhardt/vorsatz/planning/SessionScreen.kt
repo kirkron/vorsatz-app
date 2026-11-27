@@ -101,7 +101,10 @@ private enum class WriteStage { NONE, CHOOSE, CONFIRM, NO_TARGET, DENIED }
 /** The planning session tunnel (FR-PLN-1): today (or minimal) → foresight → end note. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SessionScreen(s: SessionUi, vm: SessionViewModel, onClose: () -> Unit, onNewTask: (TaskDraft) -> Unit) {
+fun SessionScreen(
+    s: SessionUi, vm: SessionViewModel, onClose: () -> Unit, onNewTask: (TaskDraft) -> Unit,
+    returnLabel: String? = null, onContinueTo: () -> Unit = onClose,
+) {
     val c = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
     var leaving by remember { mutableStateOf(false) }
@@ -133,7 +136,7 @@ fun SessionScreen(s: SessionUi, vm: SessionViewModel, onClose: () -> Unit, onNew
         else permission.launch(Manifest.permission.WRITE_CALENDAR)
     }
 
-    if (s.step == SessionStep.DONE) { DoneNote(s, onClose); return }
+    if (s.step == SessionStep.DONE) { DoneNote(s, onClose, returnLabel, onContinueTo); return }
 
     BackHandler { leaving = true }
     val (stepNo, title) = when (s.step) {
@@ -522,7 +525,7 @@ private fun ForesightSection(s: SessionUi, d: ForesightDay, onNewTask: (TaskDraf
 // ---------------------------------------------------------------- end note (FR-PLN-12, D-50)
 
 @Composable
-private fun DoneNote(s: SessionUi, onClose: () -> Unit) {
+private fun DoneNote(s: SessionUi, onClose: () -> Unit, returnLabel: String?, onContinueTo: () -> Unit) {
     Column(Modifier.fillMaxSize().navigationBarsPadding()) {
         Column(
             Modifier.weight(1f).fillMaxWidth().padding(32.dp),
@@ -539,6 +542,8 @@ private fun DoneNote(s: SessionUi, onClose: () -> Unit) {
                 style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
             )
         }
-        Button(onClick = onClose, modifier = Modifier.fillMaxWidth().padding(16.dp)) { Text(stringResource(R.string.close)) }
+        // FR-PLN-12: back to where the user came from (the intercepted app), otherwise just close
+        if (returnLabel != null) Button(onClick = onContinueTo, modifier = Modifier.fillMaxWidth().padding(16.dp)) { Text(stringResource(R.string.done_continue, returnLabel)) }
+        else Button(onClick = onClose, modifier = Modifier.fillMaxWidth().padding(16.dp)) { Text(stringResource(R.string.close)) }
     }
 }

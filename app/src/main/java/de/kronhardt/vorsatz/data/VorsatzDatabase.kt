@@ -79,20 +79,37 @@ interface PlanningDao {
     @Query("DELETE FROM suggestion_log WHERE id = :id") suspend fun deleteLog(id: Long)
 }
 
-// v2 (D-52): attachments table; v3 (M4): planned blocks, sessions, suggestion log. Both automatic migrations.
+@Dao
+interface LockDao {
+    @Query("SELECT * FROM block_rules ORDER BY label COLLATE NOCASE")
+    fun observeRules(): Flow<List<BlockRuleEntity>>
+    @Query("SELECT * FROM block_rules") suspend fun rules(): List<BlockRuleEntity>
+    @Query("SELECT * FROM block_rules WHERE packageName = :pkg") suspend fun rule(pkg: String): BlockRuleEntity?
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertRules(r: List<BlockRuleEntity>)
+    @Query("DELETE FROM block_rules WHERE packageName IN (:pkgs)") suspend fun deleteRules(pkgs: List<String>)
+    /** Deferred removals (D-6) whose day has come. */
+    @Query("DELETE FROM block_rules WHERE removeFrom IS NOT NULL AND removeFrom <= :today") suspend fun applyDueRemovals(today: LocalDate)
+
+    @Insert suspend fun log(e: LockEventEntity): Long
+}
+
+// v2 (D-52): attachments; v3 (M4): planned blocks, sessions, suggestion log; v4 (M5): block rules, lock events.
+// All automatic migrations (schemas/ holds every version).
 @Database(
     entities = [
         TaskEntity::class, OccurrenceEntity::class, AttachmentEntity::class,
         PlannedBlockEntity::class, PlanningSessionEntity::class, SuggestionLogEntity::class,
+        BlockRuleEntity::class, LockEventEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)],
 )
 @TypeConverters(Converters::class)
 abstract class VorsatzDatabase : RoomDatabase() {
     abstract fun tasks(): TaskDao
     abstract fun planning(): PlanningDao
+    abstract fun lock(): LockDao
 
     companion object {
         fun create(context: Context): VorsatzDatabase =

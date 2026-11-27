@@ -130,6 +130,30 @@ data class SuggestionLogEntity(
     val at: Instant,
 )
 
+/**
+ * A blocked app (FR-LCK-3, D-47). [source]: "SOCIAL_VIDEO", "GAME", "BROWSER" (accepted suggestion), "USER" (added by
+ * hand) or "AUTO_<category>" (new install, D-48). [removeFrom]: removal made during a lock takes effect that day (D-6).
+ */
+@Entity(tableName = "block_rules")
+data class BlockRuleEntity(
+    @PrimaryKey val packageName: String,
+    val label: String,
+    val source: String,
+    val addedAt: Instant,
+    val removeFrom: LocalDate? = null,
+)
+
+enum class LockEventType { LOCK, UNLOCK, POSTPONE, EMERGENCY, SERVICE_DISABLED_DETECTED, AUTO_BLOCKED }
+
+/** Neutral log of lock events (§8.6), for the Yesterday card (M7) and self-monitoring. */
+@Entity(tableName = "lock_events", indices = [Index("at")])
+data class LockEventEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val at: Instant,
+    val type: LockEventType,
+    val detail: String? = null,
+)
+
 class Converters {
     @TypeConverter fun dateToLong(d: LocalDate?): Long? = d?.toEpochDay()
     @TypeConverter fun longToDate(v: Long?): LocalDate? = v?.let(LocalDate::ofEpochDay)
