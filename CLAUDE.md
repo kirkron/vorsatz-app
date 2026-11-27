@@ -12,6 +12,7 @@ Vorsatz is a personal Android app: a self-chosen morning planning commitment (al
 
 - If code, prototype and spec disagree, **ask the user** which is right (with the question tool), then fix the others. Never guess. Record answers as new `D-n` entries in CONCEPT.md §11.
 - Reference `FR-`/`D-` IDs in code comments and commit messages.
+- Keep [README.md](README.md) (the GitHub front page) current: update its status table and anything else that changed in the same commit that finishes or changes a milestone, build steps or repo layout.
 - The ethics properties in CONCEPT.md §5.5 are binding (autogenic goal, disclosure, unconditional exit, deferred weakening, no outcome policing).
 
 ## Build and run (Windows)
