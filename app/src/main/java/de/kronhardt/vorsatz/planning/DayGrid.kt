@@ -54,6 +54,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.input.pointer.pointerInput
 import de.kronhardt.vorsatz.R
@@ -257,7 +258,7 @@ private fun AddedBlock(
     val c = LocalContext.current
     val a11y = stringResource(R.string.block_cd, title, range)
     Box(
-        Modifier.offset(x = x, y = top + with(density) { moveDy.toDp() }).width(w).height(maxOf((shownDur * DP_PER_MIN).dp - 2.dp, 14.dp))
+        Modifier.offset(x = x, y = top + with(density) { moveDy.toDp() }).width(w).height(maxOf((shownDur * DP_PER_MIN).dp - 2.dp, 20.dp))   // like calendar apps: short blocks get a readable minimum
             .zIndex(if (moveDy != 0f || resizing) 5f else 1f)
             .clip(shape).background(MaterialTheme.colorScheme.tertiaryContainer).border(2.dp, MaterialTheme.colorScheme.tertiary, shape)
             .pointerInput(item.id, item.start) {
@@ -278,9 +279,12 @@ private fun AddedBlock(
                 )
             },
     ) {
-        BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 2.dp)) {
-            Column {
-                Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onTertiaryContainer, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 1.dp)) {
+            val tiny = this.maxHeight < 26.dp
+            // short blocks (10–15 min): one small centred line instead of a clipped title
+            Column(Modifier.fillMaxSize(), verticalArrangement = if (tiny) Arrangement.Center else Arrangement.Top) {
+                Text(title, style = if (tiny) MaterialTheme.typography.labelSmall.copy(lineHeight = 12.sp) else MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (this@BoxWithConstraints.maxHeight > 30.dp) Text("$range · ${stringResource(if (item.committed != null) R.string.planned_label else R.string.block_new)}", style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onTertiaryContainer, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }

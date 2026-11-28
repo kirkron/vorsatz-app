@@ -190,7 +190,7 @@ private fun App(
         Overlay.CALENDARS -> {
             BackHandler { overlay = Overlay.NONE }
             val state by todayVm.state.collectAsStateWithLifecycle()
-            CalendarsScreen(state.calendars, onBack = { overlay = Overlay.NONE })
+            CalendarsScreen(state.calendars, onBack = { overlay = Overlay.NONE; todayVm.refresh() })
             return
         }
         Overlay.EDITOR -> {

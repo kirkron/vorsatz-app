@@ -1,6 +1,6 @@
 # Vorsatz: Concept & Specification
 
-> **Status:** v0.7 (2026-11-27). Includes the decisions from prototype v0.1 feedback (D-30 to D-39) and v0.2 feedback (D-40, D-41), the name (D-42), the CPT positioning (§5.5, D-43), the logo, color theme and brand rules (D-44 to D-46, D-49, brand/STYLEGUIDE.md), and blocked-app management (D-47, D-48). Prototype v0.3 implements everything up to D-39, plus the brand theme and D-47/D-48. D-40 is only partly implemented (events, not suggestion cards), and D-41 exists only in this spec. **App: M0–M3 complete; M4 (planning session), M5 (lock), M6 (trigger) and M7 (check-ins) implemented, pending phone checks;** v0.9 feedback round done (D-67…D-76); next is M8 (look-up browser).
+> **Status:** v0.10 (2026-11-28; first public release 0.10.0). Since v0.7: D-50 to D-83 (§11); the look-up browser is dropped (D-79). Includes the decisions from prototype v0.1 feedback (D-30 to D-39) and v0.2 feedback (D-40, D-41), the name (D-42), the CPT positioning (§5.5, D-43), the logo, color theme and brand rules (D-44 to D-46, D-49, brand/STYLEGUIDE.md), and blocked-app management (D-47, D-48). Prototype v0.3 implements everything up to D-39, plus the brand theme and D-47/D-48. D-40 is only partly implemented (events, not suggestion cards), and D-41 exists only in this spec. **App: M0–M3 complete; M4 (planning session), M5 (lock), M6 (trigger) and M7 (check-ins) implemented, pending phone checks;** v0.9 feedback round done (D-67…D-76); v0.10 round done (D-77…D-83); next is M9 (two-week self-test).
 > **Owner:** Kirill, who is both the designer and the only user. All goals are self-set.
 > **Name:** Vorsatz (German for "intention"; see `D-42`). Repo: `vorsatz-app`. Formerly the working name "AlarmPlanner".
 > **Target device:** nubia Z60 Ultra, Android 15 (nubia NebulaOS 1.0.9, model NX721J, API 35; verified at M0). Other phones may follow later.
@@ -13,7 +13,7 @@ This document has two readers: a human reading it top to bottom, and Claude Code
 - **Keywords.** MUST, SHOULD and MAY follow RFC 2119.
 - **Source of truth.** If code and this document disagree, this document wins until it is amended. Amend it in the same change that alters behavior.
 - **New questions.** If implementation raises a question this document doesn't answer, Claude Code MUST ask the user (question tool), not guess. It then records the answer in §11 and updates the affected section.
-- **UX reference.** [prototype/index.html](prototype/index.html) is the click prototype. Open it in a browser; it needs internet for fonts and icons. It defines screens, copy and flow; this document defines behavior. If the two disagree, ask the user which is right and fix the other.
+- **UX reference.** The app itself. The HTML click prototype that defined screens, copy and flow up to v0.9 now lives outside the repo (D-81); earlier references to "the prototype" refer to it. This document defines behavior. If the two disagree, ask the user which is right and fix the other.
 - **Defaults.** Numbers marked *(default, editable)* are starting values exposed in settings, not fixed behavior.
 - **Theory vocabulary** follows the lecture *Verhaltensbeeinflussende Technologien im Kontext Inklusion und Teilhabe* (DTT, 2026-11-24): ICF, then B = MAP (Fogg), then PSD (Oinas-Kukkonen & Harjumaa), then an SDT and ethics check.
 
@@ -30,7 +30,7 @@ When the alarm in the user's normal clock app first rings, chosen distracting ap
 
 Planned blocks go into the user's **primary Google calendar**, and Google Calendar delivers the reminders as usual. After each planned block, a silent check-in asks how it went. During the day the app is a fast capture tool for tasks, which can have optional deadlines, time estimates, recurrence, a "needs planning" flag and a "first tiny step".
 
-While locked, LLM apps (Gemini, Claude, etc.) stay usable and the app offers a **look-up browser** with blocked feed domains, so planning never stalls for lack of information. The day can also be planned **the evening before**; the morning then only needs a quick re-check.
+While locked, LLM apps (Gemini, Claude, etc.) stay usable, and anything else that needs looking up can be done through **emergency access** (D-79), so planning never stalls for lack of information. The day can also be planned **the evening before**; the morning then only needs a quick re-check.
 
 **Persuasion stance:** this is a **self-chosen commitment device** (a Ulysses contract), not parental control. The user defines every rule. Every restriction is transparent, and every restriction has an exit that adds friction but carries no shame.
 
@@ -237,7 +237,10 @@ If a later feature would weaken any of these properties, it MUST be discussed wi
 - **FR-LCK-7** If the accessibility service was disabled, the app detects it on next start and says so once, neutrally ("Blocking was off since 07:12."). It never nags.
 - **FR-LCK-8** v1 is friction-based, not tamper-proof (`D-7`): no device admin, and Settings is not blocked.
 
-### 6.3 Look-up browser (FR-WEB)
+### 6.3 Look-up browser (FR-WEB): dropped (D-79)
+
+> Not built. Look-ups while locked go through emergency access; the app has no `INTERNET` permission. The requirements below are kept for the record.
+
 
 - **FR-WEB-1** An in-app `WebView` browser, usable at all times and especially while locked. It opens to a search page (default: a configurable search URL).
 - **FR-WEB-2** **Domain blocklist** (`D-12`): top-level navigations to listed domains and their subdomains are refused with a neutral page. The list is seeded with social, short-video and feed domains (instagram.com, tiktok.com, reddit.com, x.com, twitter.com, youtube.com, facebook.com, …) and is user-editable. Edits that weaken the list follow `D-6`.
@@ -487,7 +490,7 @@ app/
 | `USE_EXACT_ALARM` | Exact trigger, fallback, postpone, check-ins | Auto-granted on API 33+. For API 29–32 use `SCHEDULE_EXACT_ALARM` (granted by default there). |
 | `POST_NOTIFICATIONS` | Check-ins | Runtime on 13+ |
 | `RECEIVE_BOOT_COMPLETED` | Re-arm triggers | |
-| `INTERNET` | **Look-up browser only** | `D-4` |
+| `INTERNET` | **Not requested** (the look-up browser was dropped, `D-79`) | `D-4`, `D-79` |
 | `<queries>` for launcher and `http(s)` VIEW intents | Building the blocklist | No `QUERY_ALL_PACKAGES` |
 | Battery: unrestricted, plus autostart allowed | Keep the accessibility service and alarms alive on nubia NebulaOS | Exact menu names on NebulaOS MUST be verified on the device during M5 and written into onboarding |
 
@@ -590,7 +593,7 @@ BlockRule(packageName, label, source: SUGGESTED|USER), WebBlockRule(domain, sour
 | M5 | Lock: accessibility blocker, overlay, emergency access, state machine, NebulaOS battery onboarding | A blocked app shows the overlay; completing a session unlocks. **Status 2026-11-27:** implemented (`lock/`: state machine, blocker service with Compose overlay, blocklist with deferred removal and auto-block of new installs, Settings tab, Blocked apps / Add apps, lock setup tunnel incl. restricted-settings help, notifications and battery; DB v4). 8 new unit tests (111 in total). `tools/e2e/m5_flow.py` passes on the emulator incl. the exit criterion (Chrome blocked → Plan now → session → "Continue to Chrome" without overlay) and emergency access. Without the trigger (M6), a lock is engaged by the debug-only "Test: lock now" in Settings. **Pending on the nubia:** the restricted-settings path, the exact NebulaOS battery/auto-start menu names (§8.3), and a real lock. Not yet built: split-screen detection via `TYPE_WINDOWS_CHANGED` (§8.4), the look-up browser and assistant chips on the overlay (M8). |
 | M6 | Trigger: alarm observer, fallback, postpone, boot and catch-up; evening pre-planning and re-check | Lock engages at the real alarm time for 7 consecutive days. **Status 2026-11-27:** implemented (`trigger/`: rules in `TriggerPlanner` with 11 unit tests incl. DST, snooze, planned-in-advance and catch-up; exact alarm via `USE_EXACT_ALARM`; re-planning on next-alarm change, boot, update, time and zone change; auto-open on the first unlock after an alarm lock; evening card and reminder with learned time; morning re-check; alarm steps in the lock setup; "Next lock" on the Today tab and in Settings). `tools/e2e/m6_flow.py` passes on the emulator: fallback lock on time, catch-up after a missed trigger, evening pre-planning, re-check. **Pending:** the 7-day field test on the nubia (watch "Next lock"), and auto-open on the first unlock (FR-TRG-8, needs a real lock screen). |
 | M7 | Check-ins, Yesterday card, breakdown flow, calibration | A check-in after a block updates the task correctly. **Status 2026-11-27:** implemented (`monitor/`: rules in `CheckInRules` with 5 unit tests, i.e. changeable answers and calibration median/offer, 127 in total; silent check-in at the block's end after reconciling with the calendar, re-armed after boot; Yesterday card with changeable answers and optional "took about"; breakdown tunnel; calibration offer on Today; DB v5). `tools/e2e/m7_flow.py` passes on the emulator incl. the exit criterion (notification "Done" completes the task), the Today check button with take-back, and Yesterday card → breakdown → subtask. **Pending:** a real day on the nubia. Also in this round: D-63…D-66. |
-| M8 | Look-up browser with domain blocklist | Blocked domain refused; search works while locked |
+| M8 | ~~Look-up browser with domain blocklist~~ | **Dropped** (D-79): look-ups go through emergency access |
 | M9 | Two-week self-test, then a revision of this document | Written retrospective in §11 |
 
 ---
@@ -685,6 +688,13 @@ BlockRule(packageName, label, source: SUGGESTED|USER), WebBlockRule(domain, sour
 | D-74 | The planning grid covers the whole day (00:00–24:00; from now on today): blocks can be moved and resized anywhere, e.g. for night tasks or night owls. Suggestions still go into the day window (08–22, editable later). Continue asks once ("This may be too much") when less than 60 min of the day window stays free; the plan is kept if the user says so | User request |
 | D-75 | Wording: everyday screens speak of planning ("Nächste Planung" / "Next planning session", paused apps), Settings keeps "Sperre" / "Lock" | Feedback from a test user: "Nächste Sperre" would make her delete the app; user decision |
 | D-76 | Fix: a task's age (suggestion score) uses its creation day in the user's time zone, not UTC (a task added at 00:30 in Berlin counted as a day old) | Found in a code review; regression test in EngineTest |
+| D-77 | Impressum and privacy policy are formatted documents: headings, bullets, the "In short" part as an info card, the address as a contact card with a tappable email, notes for disclaimers, a "Stand" footer; the English impressum marks the German text as binding. A small line markup in the string resources (`lock/LegalMarkup.kt`, unit-tested); explicit `\n` because aapt collapses raw newlines | User feedback: the pages read as one unformatted block, which is not legally required |
+| D-78 | Settings → Planning → Calendars has a switch per calendar: switched-off calendars are ignored everywhere (busy time, Today, planning, look-ahead). Default: all on. Writing blocks is unaffected | User request |
+| D-79 | The look-up browser (M8, FR-WEB) is dropped. Anything that needs looking up while locked goes through emergency access; the app requests no `INTERNET` permission | User decision before the first release; simpler, and the privacy policy can say "no internet access" |
+| D-80 | Framing: About and README address the audience with questions ("Does planning your day feel hard? …") and say Vorsatz is a planning tool, not a medical product, that diagnoses or treats nothing. No diagnoses or conditions are named as the intended purpose | Helps people with executive-function difficulties without a medical intended purpose (EU MDR) |
+| D-81 | The HTML click prototype and its feedback files move out of the repo (to the parent folder); the app is the UX reference from v0.10 on | It was outdated after v0.9 |
+| D-82 | Releases: release APKs are signed with a release key kept outside the repo (`keystore.properties`, git-ignored); debug builds carry the suffix `-debug` (e.g. `0.10.0-debug`). A release build cannot be installed over a debug build without uninstalling (different signatures) | First public release 0.10.0 |
+| D-83 | Short planned blocks (10–15 min) are drawn at least 20 dp high with a small single-line title, like calendar apps do | The title of a 10-min block was clipped |
 | D-62 | The calendar for blocks can be changed any time (Settings → Write blocks to, and "Other calendar" in the write confirmation); the chooser shows calendar name and account | User test on M5: a wrong pick had no way back (sync error) |
 
 ## 12. References

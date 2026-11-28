@@ -1,7 +1,14 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)   // AGP 9: Kotlin support is built in
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+}
+
+// D-82: release signing from keystore.properties (git-ignored; the key itself lives outside the repo)
+val keystoreProps = Properties().apply {
+    rootProject.file("keystore.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }
 
 android {
@@ -18,13 +25,27 @@ android {
         applicationId = "de.kronhardt.vorsatz"   // D-42
         minSdk = 29                               // D-21
         targetSdk = 36
-        versionCode = 9
-        versionName = "0.9.0"
+        versionCode = 10
+        versionName = "0.10.0"
+    }
+
+    signingConfigs {
+        if (keystoreProps.isNotEmpty()) create("release") {
+            storeFile = file(keystoreProps.getProperty("storeFile"))
+            storePassword = keystoreProps.getProperty("storePassword")
+            keyAlias = keystoreProps.getProperty("keyAlias")
+            keyPassword = keystoreProps.getProperty("keyPassword")
+        }
     }
 
     buildTypes {
+        debug {
+            // D-82; -PdebugBuild=2 gives "0.10.0-debug-2" for successive phone installs of one version
+            versionNameSuffix = "-debug" + (findProperty("debugBuild")?.let { "-$it" } ?: "")
+        }
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release")
         }
     }
     compileOptions {

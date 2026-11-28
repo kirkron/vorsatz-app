@@ -139,4 +139,8 @@
     <string name="too_much_body_tomorrow">Less than an hour of tomorrow stays free. That’s fine if it’s what you want. Keep it like this?</string>
     <string name="too_much_keep">Keep it</string>
     <string name="too_much_change">Change the plan</string>
+    <plurals name="in_weeks_phrase">
+        <item quantity="one">in %d week</item>
+        <item quantity="other">in %d weeks</item>
+    </plurals>
 </resources>

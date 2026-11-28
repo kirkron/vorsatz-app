@@ -30,7 +30,9 @@
     <string name="legal_licenses">Licenses</string>
     <string name="legal_licenses_sub">Vorsatz is open source (Apache-2.0); fonts and libraries</string>
 
-    <string name="about_short">A morning planning ritual you set up for yourself.</string>
+    <string name="about_short">Plan your day before the feeds plan it for you.</string>
+    <string name="about_for_h">Is this for you?</string>
+    <string name="about_for">Does planning your day feel hard? Does the morning disappear into feeds before you have decided what matters? Do tasks wait until they turn urgent, and do big ones never seem to start? Vorsatz aims to help with exactly that: getting from “I want to” to “I did”. It is a planning tool, not a medical product, and it does not diagnose or treat anything.</string>
     <string name="about_what_h">What Vorsatz is</string>
     <string name="about_what">When your alarm rings, apps you chose as distracting pause until you have planned your day: a look at today, suggestions from your task list placed into free time, and a glance at the weeks ahead. Planned blocks go into your calendar. Vorsatz is a self-chosen commitment device, not parental control: you set every rule, every restriction says why, and there is always a way out without shame.</string>
     <string name="about_background_h">The ideas behind it</string>
@@ -38,51 +40,42 @@
     <string name="about_dev_h">Developer</string>
     <string name="about_dev">Kirill Kronhardt, TU Dortmund University. Vorsatz is a personal, non-commercial project.</string>
 
-    <!-- Impressum: German legal text with an English translation. %1$s = email. -->
-    <string name="legal_impressum_body">Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG)
-
-Kirill Kronhardt
-c/o Technische Universität Dortmund
-z. H. Kirill Kronhardt
-Emil-Figge-Str. 50
-44227 Dortmund
-Deutschland
-
-E-Mail: %1$s
-
-Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV: Kirill Kronhardt, Anschrift wie oben.
-
-Vorsatz ist ein privates, nicht-kommerzielles Projekt und kein Angebot der Technischen Universität Dortmund. Die Anschrift der TU Dortmund dient als ladungsfähige Anschrift.
-
-—
-
-Legal notice (translation; the German text above applies): Kirill Kronhardt, c/o TU Dortmund University, attn. Kirill Kronhardt, Emil-Figge-Str. 50, 44227 Dortmund, Germany. Email: %1$s. Vorsatz is a private, non-commercial project and not a service of TU Dortmund University; its address serves as the address for service.</string>
+    <!-- Impressum: German legal text with an English translation. %1$s = email. Markup: see LegalMarkup.kt (D-77). -->
+    <string name="legal_impressum_body"># Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG)\n
+@ Kirill Kronhardt\n
+@ c/o Technische Universität Dortmund\n
+@ z. H. Kirill Kronhardt\n
+@ Emil-Figge-Str. 50\n
+@ 44227 Dortmund, Deutschland\n
+@ E-Mail: %1$s\n
+# Verantwortlich für den Inhalt\n
+Verantwortlich nach § 18 Abs. 2 MStV: Kirill Kronhardt, Anschrift wie oben.\n
+> Vorsatz ist ein privates, nicht-kommerzielles Projekt und kein Angebot der Technischen Universität Dortmund. Die Anschrift der TU Dortmund dient als ladungsfähige Anschrift.\n
+# Legal notice (English translation)\n
+> This translation is for convenience. The German text above is the legally binding one.\n
+Kirill Kronhardt, c/o TU Dortmund University, attn. Kirill Kronhardt, Emil-Figge-Str. 50, 44227 Dortmund, Germany. Email: %1$s\n
+Vorsatz is a private, non-commercial project and not a service of TU Dortmund University; its address serves as the address for service.</string>
 
     <!-- Privacy policy (English). %1$s = email. -->
-    <string name="legal_privacy_body">Privacy policy
-
-1. Who is responsible
-Kirill Kronhardt, c/o TU Dortmund University, Emil-Figge-Str. 50, 44227 Dortmund, Germany. Email: %1$s
-
-2. In short
-Vorsatz processes everything on your phone. There is no account, no server, no analytics and no advertising. The developer receives no data from the app. The app has no internet access.
-
-3. What the app uses, and why
-• Calendars: Vorsatz reads all calendars visible on your phone (including work accounts such as Exchange) to show your day and find free time. It writes only the blocks you accept into the calendar you chose, marked “[Vorsatz]”, with your notes in the description. Your calendar provider (for example Google) synchronises these entries according to your account settings; its own privacy policy applies to that.
-• Tasks, notes, images you attach, plans, check-in answers and lock events: stored only in the app’s private storage, for planning and for your own overview.
-• Accessibility service (if you turn it on): it only sees which app is in front, so blocked apps can wait. It reads no screen content. Only lock events (for example “emergency access used”) are stored.
-• Installed apps: the list of apps on your phone, to offer and keep the list of blocked apps.
-• Alarm: the time of your next alarm from Android, to lock at the first ring.
-• Notifications: shown locally (check-ins, evening reminder, newly blocked apps).
-
-4. Legal basis
-Because no personal data leaves your phone and the developer has no access to it, the developer does not process personal data of yours. You control the processing on your phone: you can delete everything at any time (Settings → App → Reset Vorsatz) or uninstall the app. Backups follow your Android backup settings.
-
-5. Your rights
-You have the rights under Articles 15–21 GDPR (access, rectification, erasure, restriction, data portability, objection). Contact the developer at the address above. You can also lodge a complaint with a supervisory authority, for example the Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen.
-
-6. Changes
-If a later version adds features that use the internet (a planned look-up browser), this policy will be updated before that version is released.
-
-Version: November 2026</string>
+    <string name="legal_privacy_body">! In short\n
+! Vorsatz processes everything on your phone. No account, no server, no analytics, no advertising, no internet access. The developer receives no data from the app.\n
+# 1. Who is responsible\n
+@ Kirill Kronhardt\n
+@ c/o TU Dortmund University, Emil-Figge-Str. 50, 44227 Dortmund, Germany\n
+@ Email: %1$s\n
+# 2. What the app uses, and why\n
+• Calendars: Vorsatz reads the calendars on your phone that you switched on under Settings → Planning → Calendars (all of them by default, including work accounts such as Exchange) to show your day and find free time. It writes only the blocks you accept into the calendar you chose, marked “[Vorsatz]”, with your notes in the description. Your calendar provider (for example Google) synchronises these entries according to your account settings; its own privacy policy applies to that.\n
+• Tasks, notes, images you attach, plans, check-in answers and lock events: stored only in the app’s private storage, for planning and for your own overview.\n
+• Accessibility service (if you turn it on): it only sees which app is in front, so blocked apps can wait. It reads no screen content. Only lock events (for example “emergency access used”) are stored.\n
+• Installed apps: the list of apps on your phone, to offer and keep the list of blocked apps.\n
+• Alarm: the time of your next alarm from Android, to lock at the first ring.\n
+• Notifications: shown locally (check-ins, evening reminder, newly blocked apps).\n
+# 3. Legal basis\n
+Because no personal data leaves your phone and the developer has no access to it, the developer does not process personal data of yours. You control the processing on your phone: you can delete everything at any time (Settings → App → Reset Vorsatz) or uninstall the app. Backups follow your Android backup settings.\n
+# 4. Your rights\n
+You have the rights under Articles 15–21 GDPR (access, rectification, erasure, restriction, data portability, objection). Contact the developer at the address above. You can also lodge a complaint with a supervisory authority, for example the Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen.\n
+# 5. Changes\n
+If a later version changes how data is processed, this policy will be updated before that version is released.\n
+> This English version is a translation. The German version (switch the app language to German) is the legally binding one.\n
+~ Version: November 2026</string>
 </resources>

@@ -1,5 +1,8 @@
 package de.kronhardt.vorsatz.today
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,10 +36,12 @@ import de.kronhardt.vorsatz.R
 import de.kronhardt.vorsatz.calendar.AccountKind
 import de.kronhardt.vorsatz.calendar.DeviceCalendar
 
-/** M1 exit check (CONCEPT §9): every device calendar with its account type, incl. Exchange (§7). */
+/** Every device calendar with its account type, incl. Exchange (§7); a switch per calendar decides if it counts (D-78). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CalendarsScreen(calendars: List<DeviceCalendar>, onBack: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var ignored by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(de.kronhardt.vorsatz.calendar.CalendarSelection.ignored(context)) }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -67,7 +72,12 @@ fun CalendarsScreen(calendars: List<DeviceCalendar>, onBack: () -> Unit) {
                         )
                     }
                 }
-                items(cals, key = { it.id }) { CalendarRow(it) }
+                items(cals, key = { it.id }) { cal ->
+                    CalendarRow(cal, counted = cal.id !in ignored) { on ->
+                        de.kronhardt.vorsatz.calendar.CalendarSelection.setCounted(context, cal.id, on)
+                        ignored = de.kronhardt.vorsatz.calendar.CalendarSelection.ignored(context)
+                    }
+                }
                 item(key = "d_$kind") { HorizontalDivider(Modifier.padding(top = 8.dp)) }
             }
         }
@@ -75,14 +85,16 @@ fun CalendarsScreen(calendars: List<DeviceCalendar>, onBack: () -> Unit) {
 }
 
 @Composable
-private fun CalendarRow(c: DeviceCalendar) {
+private fun CalendarRow(c: DeviceCalendar, counted: Boolean, onToggle: (Boolean) -> Unit) {
     val notes = buildList {
         if (c.isPrimary) add(stringResource(R.string.calendar_primary))
         if (!c.visible) add(stringResource(R.string.calendar_hidden))
         if (c.accessLevel < Calendars.CAL_ACCESS_CONTRIBUTOR) add(stringResource(R.string.calendar_read_only))
     }
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth()
+            .toggleable(counted, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onToggle)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -95,6 +107,7 @@ private fun CalendarRow(c: DeviceCalendar) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        androidx.compose.material3.Switch(checked = counted, onCheckedChange = null)
     }
 }
 

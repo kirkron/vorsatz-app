@@ -24,7 +24,7 @@
     <string name="back">Zurück</string>
 
     <string name="calendars_title">Kalender</string>
-    <string name="calendars_intro">Alle Kalender auf diesem Handy. Sichtbare zählen für deinen Tag.</string>
+    <string name="calendars_intro">Alle Kalender auf diesem Telefon. Eingeschaltete Kalender zählen: Ihre Termine sind belegte Zeit und erscheinen unter Heute, beim Planen und beim Vorausschauen.</string>
     <string name="account_google">Google</string>
     <string name="account_exchange">Exchange</string>
     <string name="account_local">Auf diesem Handy</string>

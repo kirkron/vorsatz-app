@@ -49,7 +49,7 @@
 
     <!-- Settings -->
     <string name="settings_calendars">Calendars</string>
-    <string name="settings_calendars_sub">Which calendars Vorsatz sees</string>
+    <string name="settings_calendars_sub">Choose which calendars count for your day</string>
     <string name="settings_about">About Vorsatz</string>
     <string name="about_body">Version %1$s. Your data stays on this phone.</string>
     <string name="block_start">Start</string>

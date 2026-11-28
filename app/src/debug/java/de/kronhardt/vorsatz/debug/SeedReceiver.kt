@@ -88,6 +88,15 @@ class SeedReceiver : BroadcastReceiver() {
                 TaskDraft(title = "E2E_Ink", needsPlanning = false, estimateMin = 15, deadline = today.plusDays(2), repeat = RepeatKind.NONE),
                 TaskDraft(title = "E2E_Landlord", needsPlanning = false, estimateMin = 15, repeat = RepeatKind.NONE),
             )
+            // realistic tasks for README screenshots (tools/e2e/screenshots.py)
+            "demo" -> listOf(
+                TaskDraft(title = "Write seminar feedback", needsPlanning = false, estimateMin = 60, deadline = today.plusDays(3), repeat = RepeatKind.NONE),
+                TaskDraft(title = "Tax return 2025", needsPlanning = true, deadline = today.plusDays(20), repeat = RepeatKind.NONE),
+                TaskDraft(title = "Reply to landlord", needsPlanning = false, estimateMin = 15, repeat = RepeatKind.NONE),
+                TaskDraft(title = "Water the plants", needsPlanning = false, estimateMin = 10, repeat = RepeatKind.AFTER, afterDays = 3),
+                TaskDraft(title = "Order printer ink", needsPlanning = false, estimateMin = 5, deadline = today.plusDays(5), repeat = RepeatKind.NONE),
+                TaskDraft(title = "Prepare lecture slides", needsPlanning = true, deadline = today.plusDays(9), repeat = RepeatKind.NONE),
+            )
             else -> emptyList()
         }
         val pending = goAsync()

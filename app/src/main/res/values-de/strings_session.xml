@@ -131,4 +131,8 @@
     <string name="too_much_body_tomorrow">Weniger als eine Stunde von morgen bleibt frei. Das ist in Ordnung, wenn du es so willst. So lassen?</string>
     <string name="too_much_keep">So lassen</string>
     <string name="too_much_change">Plan ändern</string>
+    <plurals name="in_weeks_phrase">
+        <item quantity="one">in %d Woche</item>
+        <item quantity="other">in %d Wochen</item>
+    </plurals>
 </resources>

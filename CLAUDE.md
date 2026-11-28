@@ -7,10 +7,10 @@ Vorsatz is a personal Android app: a self-chosen morning planning commitment (al
 | What | Where |
 |---|---|
 | Behaviour and requirements (`FR-*`), decisions (`D-*`), milestones | [CONCEPT.md](CONCEPT.md) |
-| Screens, copy and flow (UX reference) | [prototype/index.html](prototype/index.html). Open it in a browser. |
+| Screens, copy and flow (UX reference) | The app itself (the old HTML prototype is outside the repo, D-81) |
 | Colors, logo and brand rules | [brand/STYLEGUIDE.md](brand/STYLEGUIDE.md) |
 
-- If code, prototype and spec disagree, **ask the user** which is right (with the question tool), then fix the others. Never guess. Record answers as new `D-n` entries in CONCEPT.md §11.
+- If code and spec disagree, **ask the user** which is right (with the question tool), then fix the others. Never guess. Record answers as new `D-n` entries in CONCEPT.md §11.
 - Reference `FR-`/`D-` IDs in code comments and commit messages.
 - Keep [README.md](README.md) (the GitHub front page) current: update its status table and anything else that changed in the same commit that finishes or changes a milestone, build steps or repo layout.
 - The ethics properties in CONCEPT.md §5.5 are binding (autogenic goal, disclosure, unconditional exit, deferred weakening, no outcome policing).
@@ -23,6 +23,7 @@ The JDK is the one bundled with Android Studio, and adb isn't on PATH:
 export JAVA_HOME="C:/Program Files/Android/Android Studio/jbr"
 ./gradlew assembleDebug                 # build
 ./gradlew testDebugUnitTest             # unit tests (from M3 on)
+./gradlew assembleRelease               # signed release APK (needs keystore.properties, D-82)
 ADB="$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe"
 "$ADB" install -r app/build/outputs/apk/debug/app-debug.apk
 "$ADB" shell am start -n de.kronhardt.vorsatz/.MainActivity
@@ -51,10 +52,11 @@ ADB="$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe"
 - **Generated files are not edited by hand.** Re-run the generator instead:
   - `ui/theme/Color.kt` ← `node brand/tools/scheme-to-kotlin.cjs` (from `brand/tokens/scheme.json`, which comes from `brand/tools/generate-scheme.cjs`)
   - `res/drawable/ic_launcher_*.xml` ← `python brand/tools/make-android-icons.py` (from `brand/vorsatz-leap-mono.svg`)
+  - `brand/readme-card.svg` ← `python brand/tools/make-readme-card.py` (from `brand/vorsatz-leap.svg`)
 - **Strings:** every user-visible string goes in `res/values/strings.xml` (EN) **and** `res/values-de/strings.xml` (DE). No hard-coded UI text (FR-SET-4).
 - **Typography:** Atkinson Hyperlegible Next through `VorsatzTypography` only (FR-UI-3). No wordmark: the app name is never set as a logo (D-46).
 - **UI patterns:** tunnels (one question per screen) instead of forms (D-26/27), and Undo snackbars instead of confirmation dialogs (D-30).
-- **Permissions:** add only when the milestone that needs them starts. INTERNET only for the look-up browser (D-4).
+- **Permissions:** add only when the milestone that needs them starts. No INTERNET permission (the look-up browser was dropped, D-79).
 
 ## Repo layout
 
@@ -63,7 +65,7 @@ CONCEPT.md            spec
 CLAUDE.md             this file
 app/                  Android app (package de.kronhardt.vorsatz)
 brand/                logo, style guide, tokens, generators (tools/), explorations/
-prototype/            HTML click prototype + feedback files
+docs/screenshots/     README screenshots (tools/e2e/screenshots.py)
 licenses/             third-party licenses (font: SIL OFL 1.1)
 ```
 

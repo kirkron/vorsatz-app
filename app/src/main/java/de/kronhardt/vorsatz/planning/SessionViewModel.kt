@@ -112,7 +112,7 @@ data class SessionSnack(val text: String, val undo: (() -> Unit)? = null)
  */
 class SessionViewModel(app: Application) : AndroidViewModel(app) {
     private val vapp = app as VorsatzApp
-    private val calendarRepo = CalendarRepository(app.contentResolver)
+    private val calendarRepo = de.kronhardt.vorsatz.calendar.CalendarSelection.repository(app)
     private val writer = EventWriter(app.contentResolver)
     private val db = vapp.database
 

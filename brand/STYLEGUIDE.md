@@ -75,7 +75,7 @@ The palette has three brand colors plus their working variants.
   - `tertiaryContainer` **is Amber** `#FFB547`, in light and dark,
   - dark `secondaryContainer` is `#4F3F67`, practically Dusk,
   - every role pair (`onX` on `X`) measures ≥ 4.5:1.
-- The app's `Color.kt` and the prototype's CSS tokens are **copied from `scheme.json`**. Never hand-pick or hand-edit tonal values. If the brand colors change, re-run the script.
+- The app's `Color.kt` (and the former prototype's CSS tokens) are **copied from `scheme.json`**. Never hand-pick or hand-edit tonal values. If the brand colors change, re-run the script.
 - Composables use `MaterialTheme.colorScheme` roles only, never hex values.
 - **Dynamic color** (Material You from the wallpaper) is an **opt-in** setting. When it's on, the role meanings below still apply to whatever the system generates.
 

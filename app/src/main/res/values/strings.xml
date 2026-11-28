@@ -28,7 +28,7 @@
 
     <!-- Calendars (M1 exit check: which calendars Vorsatz sees) -->
     <string name="calendars_title">Calendars</string>
-    <string name="calendars_intro">All calendars on this phone. Visible ones count for your day.</string>
+    <string name="calendars_intro">All calendars on this phone. Switched-on calendars count: their events are busy time and appear on Today, when planning and in the look-ahead.</string>
     <string name="account_google">Google</string>
     <string name="account_exchange">Exchange</string>
     <string name="account_local">On this phone</string>

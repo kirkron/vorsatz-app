@@ -1,50 +1,101 @@
 <p align="center">
-  <img src="brand/vorsatz-leap.svg" width="128" alt="The Vorsatz mark: a leap from today onto a planned day">
+  <img src="brand/readme-card.svg" width="720" alt="Vorsatz. Plan on purpose. Your morning alarm pauses distracting apps until you've planned your day.">
 </p>
-<p align="center"><b>Plan on purpose.</b> · <i>Plane vorsätzlich.</i></p>
+
+<p align="center">
+  <a href="https://github.com/kirkron/vorsatz-app/releases/latest"><b>Download the APK</b></a> ·
+  Android 10+ · Free and open source · No account, no tracking, no internet access
+</p>
 
 ---
 
-**Vorsatz** is a personal Android app that ties a short **daily planning ritual** to the **morning alarm**. When the alarm first rings, apps you chose as distracting (social media, short video, games, browsers) are paused. They come back once you have:
+## Is Vorsatz for you?
 
-1. looked at **today** and either changed it or explicitly confirmed it, with suggestions from your task list fitted into free calendar time, and
-2. glanced at the same weekday **1, 2 and 4 weeks ahead**.
+- Does planning your day feel hard, or does it simply never happen?
+- Does the morning disappear into feeds before you've decided what matters?
+- Do tasks wait until they turn urgent, and do the big ones never quite start?
+- Do you *know* what you want to do, but the getting-started part keeps slipping?
 
-Planned blocks go into your primary Google calendar, so the usual calendar reminders work. The app reads every calendar on the phone through Android's calendar provider, including Exchange accounts synced to the device. Nothing leaves the phone: there's no backend, no account and no analytics.
+**Vorsatz** (German for *intention*) ties a short planning ritual to the moment you wake up. When your alarm first rings, the apps you chose as distracting pause. They come back as soon as you have looked at your day and decided what goes into it. That takes a few minutes, and the rest of the day has a plan made by you.
 
-It's a **self-chosen commitment device**, not parental control. You set every rule, every restriction is visible, and there's always a way out (with some friction, never shame). For the design rationale (ICF, Fogg's B = MAP, Persuasive Systems Design, SDT, and the Counteractive Persuasive Technology framing), see [CONCEPT.md](CONCEPT.md) §3–§5.
+## How it works
+
+<table>
+  <tr>
+    <td align="center" width="25%"><img src="docs/screenshots/today.png" width="200" alt="Today: the day's calendar and a card to plan it"></td>
+    <td align="center" width="25%"><img src="docs/screenshots/planning.png" width="200" alt="Planning: suggestions from the task list placed into free time"></td>
+    <td align="center" width="25%"><img src="docs/screenshots/tasks.png" width="200" alt="Tasks, ordered by when they are due"></td>
+    <td align="center" width="25%"><img src="docs/screenshots/about.png" width="200" alt="About Vorsatz"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>1. Your alarm rings</b><br>The apps you chose pause. Messengers, calls and AI assistants keep working.</td>
+    <td align="center"><b>2. Plan your day</b><br>Vorsatz suggests tasks for your free time. Drag, add or skip, then it writes them to your calendar.</td>
+    <td align="center"><b>3. Look ahead</b><br>A glance at the weeks ahead, so nothing big sneaks up on you.</td>
+    <td align="center"><b>4. Done</b><br>Your apps are back. Short check-ins after each block help your estimates get better.</td>
+  </tr>
+</table>
+
+## Features
+
+- **Morning lock at your real alarm.** Works with your normal clock app; no second alarm to set.
+- **Plan in minutes.** Suggestions come from your task list, ranked by deadline and age, and placed into actual free time across **all your calendars** (Google, Exchange, local). You choose which calendars count.
+- **Your calendar stays the source of truth.** Planned blocks land in the calendar you pick, with your notes, so normal calendar reminders work.
+- **Tasks without forms.** One question per screen, quick capture from a tile or the share menu, recurring tasks, tasks that need planning first, and a break-down for the big ones.
+- **Plan tomorrow tonight.** An evening reminder lets you plan ahead, so the morning is a quick check.
+- **Check-ins.** After a block: done, partly, or not yet. Your estimates adjust to how long things really take.
+- **Always a way out.** Hold the emergency button for 3 seconds for 5, 15 or 30 minutes, as often as you need.
+
+## Built on purpose
+
+Vorsatz is a **self-chosen commitment device**, not parental control and not another attention trap:
+
+- **You set every rule.** Which apps pause, when, and for how long. Every restriction says why it's there.
+- **There's always a way out.** Emergency access works any time. Unblocking an app during a lock takes effect the next day, not in a weak moment.
+- **No dark patterns.** No streaks to lose, no guilt, no notifications designed to pull you back in.
+- **Private by design.** Everything stays on your phone. No account, no server, no analytics, no ads, and no internet permission at all.
+
+The design draws on Counteractive Persuasive Technology, Fogg's behaviour model, Persuasive Systems Design, self-determination theory and implementation intentions. The full rationale is in [CONCEPT.md](CONCEPT.md) and in the app (Settings → App → About).
+
+> Vorsatz is a planning and self-organisation tool. It is not a medical product and does not diagnose or treat anything.
+
+## Install
+
+1. Download `vorsatz-<version>.apk` from the [latest release](https://github.com/kirkron/vorsatz-app/releases/latest) on your Android phone (Android 10 or newer).
+2. Open it and allow installing from your browser or file manager when Android asks.
+3. Follow the setup in the app: calendar access, the apps to pause, and the accessibility service that does the pausing (it only sees which app is in front, never screen content).
+
+Vorsatz isn't on Google Play. Updates are published as [releases](https://github.com/kirkron/vorsatz-app/releases); a new APK installs over the old one and keeps your data.
 
 ## Status
 
-Built milestone by milestone (full list in [CONCEPT.md §9](CONCEPT.md#9-milestones)).
+Built milestone by milestone (details in [CONCEPT.md §9](CONCEPT.md#9-milestones)). **Current release: 0.10.0.**
 
 | Milestone | What | State |
 |---|---|---|
-| M0 | Project skeleton, brand theme, font, icon | ✅ done |
-| M1 | Reads all device calendars incl. Exchange; Today agenda | ✅ done |
-| M2 | Tasks: one-question-per-screen entry, recurrence, quick-capture tile, share target with images | ✅ done |
-| M3 | Suggestion engine: free slots, ranking, drag/snap geometry (unit-tested) | ✅ done |
-| M4 | Planning session: day calendar with suggestions, writing blocks to the calendar, look-ahead screen | ✅ implemented, phone check pending |
-| M5 | Lock: pausing distracting apps until the day is planned | ✅ implemented, phone check pending |
-| M6 | Trigger: lock at the real alarm; evening pre-planning | ✅ implemented, 7-day field test pending |
-| M7 | Check-ins after blocks, "Yesterday" review, estimate calibration | ✅ implemented, phone check pending |
-| v0.9 | Feedback round: task cards by date, Settings hierarchy with About/legal, editable calendar blocks, look-ahead quiz, all apps in the lock setup | ✅ implemented |
-| M8 | Look-up browser for research while locked | planned |
-| M9 | Two-week self-test and revision | planned |
+| M0–M3 | Skeleton and brand; all device calendars; tasks; suggestion engine (unit-tested) | ✅ done |
+| M4 | Planning session: day calendar with suggestions, writing blocks, look-ahead | ✅ done |
+| M5 | Lock: pausing distracting apps until the day is planned | ✅ done |
+| M6 | Trigger: lock at the real alarm; evening pre-planning | ✅ done, field test running |
+| M7 | Check-ins after blocks, "Yesterday" review, estimate calibration | ✅ done |
+| v0.9 | Feedback round: task cards, Settings with About and legal pages, editable blocks, look-ahead quiz | ✅ done |
+| v0.10 | Calendar selection, formatted legal pages, first public release | ✅ done |
+| ~~M8~~ | ~~Look-up browser~~: dropped, look-ups go through emergency access (D-79) | — |
+| M9 | Two-week self-test and revision | next |
 
-The current target device is a nubia Z60 Ultra (Android 15). `minSdk` is 29 (Android 10).
+Main test device: nubia Z60 Ultra (Android 15). Other phones should work; NebulaOS-style battery savers may need Vorsatz exempted (the setup shows how).
 
-## Build
+## Build from source
 
 You need Android Studio (2026.1.x) for its bundled JDK and the Android SDK. On Windows, from Git Bash:
 
 ```bash
 export JAVA_HOME="C:/Program Files/Android/Android Studio/jbr"
-./gradlew assembleDebug          # APK in app/build/outputs/apk/debug/
-./gradlew testDebugUnitTest      # unit tests (engine, recurrence, tunnel logic, …)
+./gradlew assembleDebug          # debug APK in app/build/outputs/apk/debug/ (version suffix -debug)
+./gradlew testDebugUnitTest      # unit tests (engine, planning, recurrence, lock rules, …)
+./gradlew assembleRelease        # signed release APK; needs keystore.properties (not in the repo)
 ```
 
-`local.properties` (not committed) must point to the SDK, e.g. `sdk.dir=C:/Users/<you>/AppData/Local/Android/Sdk`. Toolchain versions and the reasons for them are in [CLAUDE.md](CLAUDE.md).
+`local.properties` (not committed) must point to the SDK, e.g. `sdk.dir=C:/Users/<you>/AppData/Local/Android/Sdk`. Toolchain versions and the reasons for them are in [CLAUDE.md](CLAUDE.md). A release build can't be installed over a debug build (different signatures): uninstall first, which deletes the app's data.
 
 ## Repository layout
 
@@ -52,15 +103,15 @@ export JAVA_HOME="C:/Program Files/Android/Android Studio/jbr"
 |---|---|
 | [CONCEPT.md](CONCEPT.md) | The spec: requirements (`FR-*`), decisions (`D-*`), architecture, milestones |
 | [app/](app/) | The Android app (Kotlin, Jetpack Compose, Material 3, Room), package `de.kronhardt.vorsatz` |
-| [prototype/](prototype/) | HTML click prototype that defines the screens and wording. Open `index.html` in a browser. |
-| [brand/](brand/) | Logo, [style guide](brand/STYLEGUIDE.md), color tokens and the generators for theme colors and icons |
+| [brand/](brand/) | Logo, [style guide](brand/STYLEGUIDE.md), color tokens and the generators for theme colors, icons and the card above |
+| [docs/screenshots/](docs/screenshots/) | The screenshots on this page, made with seeded demo data ([tools/e2e/screenshots.py](tools/e2e/screenshots.py)) |
 | [tools/e2e/](tools/e2e/) | End-to-end UI scripts for the emulator (adb + uiautomator) |
 | [CLAUDE.md](CLAUDE.md) | Working notes for Claude Code, which writes most of the code |
 | [licenses/](licenses/) | Third-party licenses |
 
 ## Brand
 
-The mark (top of this page) shows a leap (*Satz*) from today across an empty day onto a planned one, in amber, the app's color for "planned". It always stands alone: there's no wordmark (D-46). In the app it animates: open [brand/leap-animation.html](brand/leap-animation.html) for a preview.
+The mark shows a leap (*Satz*) from today across an empty day onto a planned one, in amber, the app's color for "planned". It always stands alone: there's no wordmark (D-46). In the app it animates: open [brand/leap-animation.html](brand/leap-animation.html) for a preview.
 
 | | Name | Hex | Used for |
 |---|---|---|---|
@@ -73,7 +124,7 @@ Full rules (all colors, contrast, where each one goes, taglines) are in [brand/S
 ## License
 
 - **Code** (`app/`, `tools/`, `brand/tools/`, build files): [Apache License 2.0](LICENSE).
-- **Concept, docs, prototype and brand assets**: [CC BY 4.0](LICENSE-docs.txt). Attribution: "Vorsatz by Kirill Kronhardt".
+- **Concept, docs and brand assets**: [CC BY 4.0](LICENSE-docs.txt). Attribution: "Vorsatz by Kirill Kronhardt".
 - Details and third-party components: [NOTICE](NOTICE).
 
 Third-party: [Atkinson Hyperlegible Next](https://www.brailleinstitute.org/freefont/) (Braille Institute, SIL OFL 1.1, [licenses/](licenses/)); Material Symbols, AndroidX, Jetpack Compose, Room, Kotlin (Apache 2.0).

@@ -52,7 +52,7 @@ data class TodayState(
 
 /** Today's agenda across all visible device calendars (M1, FR-PLN-3 data source). */
 class TodayViewModel(app: Application) : AndroidViewModel(app) {
-    private val repo = CalendarRepository(app.contentResolver)
+    private val repo = de.kronhardt.vorsatz.calendar.CalendarSelection.repository(app)
     private val planning = (app as VorsatzApp).database.planning()
     private val _state = MutableStateFlow(TodayState())
     val state: StateFlow<TodayState> = _state.asStateFlow()

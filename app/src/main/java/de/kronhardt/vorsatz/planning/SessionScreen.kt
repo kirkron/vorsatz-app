@@ -724,6 +724,11 @@ private fun offsetLabel(days: Int): String =
     if (days == 1) stringResource(R.string.rel_tomorrow).replaceFirstChar { it.uppercase() }
     else pluralStringResource(R.plurals.in_weeks, days / 7, days / 7)
 
+/** "tomorrow" / "in 2 weeks" inside a sentence (German nouns keep their capital: "in 2 Wochen"). */
+@Composable
+private fun inPhrase(days: Int): String =
+    if (days == 1) stringResource(R.string.rel_tomorrow) else pluralStringResource(R.plurals.in_weeks_phrase, days / 7, days / 7)
+
 /** The look-ahead quiz (D-72): neutral wording; a wrong answer just brings another event. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -734,7 +739,7 @@ private fun QuizCard(s: SessionUi, q: ForesightQuiz.Question, vm: SessionViewMod
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(R.drawable.ic_check), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.quiz_right, q.title, offsetLabel(q.offsetDays).lowercase()), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.quiz_right, q.title, inPhrase(q.offsetDays)), style = MaterialTheme.typography.titleSmall)
                 }
             } else {
                 Text(stringResource(R.string.quiz_q, q.title), style = MaterialTheme.typography.titleMedium)

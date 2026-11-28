@@ -43,7 +43,7 @@
     <string name="calib_snack">Vorschläge planen jetzt %1$d Min. für je 30 Min.</string>
 
     <string name="settings_calendars">Kalender</string>
-    <string name="settings_calendars_sub">Welche Kalender Vorsatz sieht</string>
+    <string name="settings_calendars_sub">Wähle, welche Kalender für deinen Tag zählen</string>
     <string name="settings_about">Über Vorsatz</string>
     <string name="about_body">Version %1$s. Deine Daten bleiben auf diesem Telefon.</string>
     <string name="block_start">Beginn</string>

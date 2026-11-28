@@ -56,6 +56,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -333,7 +334,9 @@ private fun AboutPage() {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
         InfoCard(listOf(stringResource(R.string.tagline), stringResource(R.string.about_short)), mark = { AnimatedBrandMark(56) })
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.about_what_h), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+            Text(stringResource(R.string.about_for_h), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+            Text(stringResource(R.string.about_for), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.about_what_h), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.about_what), style = MaterialTheme.typography.bodyMedium)
             Text(stringResource(R.string.about_background_h), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.about_background), style = MaterialTheme.typography.bodyMedium)
@@ -366,10 +369,54 @@ private val REFERENCES = listOf(
     "WHO / DIMDI (2005). ICF – International Classification of Functioning, Disability and Health." to null,
 )
 
+/** Impressum and privacy policy as structured documents (D-77, [LegalMarkup]); the email is a mailto link. */
 @Composable
 private fun LegalText(body: Int) {
-    Text(stringResource(body, DEVELOPER_EMAIL), style = MaterialTheme.typography.bodyMedium,
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp))
+    val text = stringResource(body, DEVELOPER_EMAIL)
+    val blocks = remember(text) { LegalMarkup.parse(text) }
+    val link = MaterialTheme.colorScheme.primary
+    fun linked(s: String) = androidx.compose.ui.text.buildAnnotatedString {
+        val i = s.indexOf(DEVELOPER_EMAIL)
+        if (i < 0) { append(s); return@buildAnnotatedString }
+        append(s.substring(0, i))
+        withLink(androidx.compose.ui.text.LinkAnnotation.Url("mailto:$DEVELOPER_EMAIL",
+            androidx.compose.ui.text.TextLinkStyles(androidx.compose.ui.text.SpanStyle(color = link)))) { append(DEVELOPER_EMAIL) }
+        append(s.substring(i + DEVELOPER_EMAIL.length))
+    }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+        blocks.forEach { b ->
+            when (b) {
+                is LegalMarkup.Info -> InfoCard(b.lines)
+                is LegalMarkup.Contact -> androidx.compose.material3.OutlinedCard(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                ) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        b.lines.forEachIndexed { i, l ->
+                            Text(linked(l), style = if (i == 0) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                }
+                is LegalMarkup.Heading -> Text(b.text, style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 4.dp))
+                is LegalMarkup.Paragraph -> Text(linked(b.text), style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+                is LegalMarkup.Bullet -> Row(Modifier.padding(start = 20.dp, end = 16.dp, top = 3.dp, bottom = 3.dp)) {
+                    Text("•", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(end = 10.dp))
+                    Text(linked(b.text), style = MaterialTheme.typography.bodyMedium)
+                }
+                is LegalMarkup.Note -> androidx.compose.material3.Surface(
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                ) {
+                    Text(linked(b.text), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(12.dp))
+                }
+                is LegalMarkup.Footer -> Text(b.text, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp))
+            }
+        }
+    }
 }
 
 private data class Lic(val name: String, val by: String, val license: String, val raw: Int)
