@@ -32,6 +32,7 @@ cd tools/e2e && python m2_flow.py               # SERIAL=<device> to target anot
   `E2E_ALLOW_DEVICE=1`).
 - Run them from `tools/e2e` with plain `python` (not `python -I`), so `ui.py` is importable.
 - Animations are switched off by `m4_flow.py` … `m7_flow.py`; for `m2_flow.py` do it yourself (`settings put global *_animation_scale 0`).
-- `screenshots.py`: not a test. Seeds realistic demo data (preset `demo`, a "Personal" calendar) and saves the README
-  screenshots (Today, Tasks, planning, Calendars, About, privacy, impressum) to `E2E_OUT`. Resize the chosen ones to
-  360 px wide into `docs/screenshots/`.
+- `screenshots.py`: not a test. Seeds realistic demo data (preset `demo`, a "Personal" calendar, Chrome blocked and
+  locked) and walks the morning flow: paused app → planning → look-ahead → done (the four README screenshots), plus
+  Today, Tasks, About and the legal pages, to `E2E_OUT`. Resize the README ones to 360 px wide into `docs/screenshots/`.
+  It switches the blocker off and removes its calendar at the end, so the e2e flows find the state they expect.

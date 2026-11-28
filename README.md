@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="brand/readme-card.svg" width="720" alt="Vorsatz. Plan on purpose. Your morning alarm pauses distracting apps until you've planned your day.">
+  <img src="brand/readme-card.svg" width="720" alt="Vorsatz: plan on purpose. Your morning alarm pauses distracting apps until you've planned your day.">
 </p>
 
 <p align="center">
@@ -22,16 +22,16 @@
 
 <table>
   <tr>
-    <td align="center" width="25%"><img src="docs/screenshots/today.png" width="200" alt="Today: the day's calendar and a card to plan it"></td>
-    <td align="center" width="25%"><img src="docs/screenshots/planning.png" width="200" alt="Planning: suggestions from the task list placed into free time"></td>
-    <td align="center" width="25%"><img src="docs/screenshots/tasks.png" width="200" alt="Tasks, ordered by when they are due"></td>
-    <td align="center" width="25%"><img src="docs/screenshots/about.png" width="200" alt="About Vorsatz"></td>
+    <td align="center" width="25%"><img src="docs/screenshots/1-paused.png" width="200" alt="Chrome is paused until today is planned, with Plan now and emergency access"></td>
+    <td align="center" width="25%"><img src="docs/screenshots/2-planning.png" width="200" alt="Planning: the day's calendar with one added block and a suggestion from the task list"></td>
+    <td align="center" width="25%"><img src="docs/screenshots/3-look-ahead.png" width="200" alt="Looking ahead: tomorrow, in 1 week and in 2 weeks"></td>
+    <td align="center" width="25%"><img src="docs/screenshots/4-done.png" width="200" alt="Day planned on purpose: blocks added to the calendar, continue to Chrome"></td>
   </tr>
   <tr>
     <td align="center"><b>1. Your alarm rings</b><br>The apps you chose pause. Messengers, calls and AI assistants keep working.</td>
-    <td align="center"><b>2. Plan your day</b><br>Vorsatz suggests tasks for your free time. Drag, add or skip, then it writes them to your calendar.</td>
-    <td align="center"><b>3. Look ahead</b><br>A glance at the weeks ahead, so nothing big sneaks up on you.</td>
-    <td align="center"><b>4. Done</b><br>Your apps are back. Short check-ins after each block help your estimates get better.</td>
+    <td align="center"><b>2. Plan your day</b><br>Vorsatz suggests tasks for your free time. Add, drag or skip them.</td>
+    <td align="center"><b>3. Look ahead</b><br>Tomorrow and the weeks ahead, so nothing big sneaks up on you.</td>
+    <td align="center"><b>4. Done</b><br>The blocks are in your calendar and your apps are back.</td>
   </tr>
 </table>
 
