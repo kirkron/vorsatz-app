@@ -91,7 +91,7 @@
     <string name="full_planning">Ganz planen</string>
 
     <string name="step_foresight">Vorausschauen</string>
-    <string name="foresight_q">Gleicher Tag, weiter voraus</string>
+    <string name="foresight_q">Morgen, und der gleiche Tag weiter voraus</string>
     <string name="foresight_sub">Gibt es etwas vorzubereiten? Mit dem + neben einem Termin fügst du eine Vorbereitungsaufgabe hinzu.</string>
     <plurals name="in_weeks">
         <item quantity="one">In %d Woche</item>
@@ -116,4 +116,19 @@
     <string name="a11y_later">15 Minuten später</string>
     <string name="a11y_longer">5 Minuten länger</string>
     <string name="a11y_shorter">5 Minuten kürzer</string>
+    <string name="quiz_q">Kurz geprüft: Wann ist „%1$s“?</string>
+    <string name="quiz_other">Das war’s nicht. Hier ist ein anderer Termin.</string>
+    <string name="quiz_right">Richtig: „%1$s“ ist %2$s.</string>
+    <string name="quiz_hint">Beantworte die Frage oben, um abzuschließen</string>
+    <string name="write_changes_title">Kalender ändern?</string>
+    <string name="write_moved">%1$s → %2$s (%3$s)</string>
+    <string name="write_removed">„%1$s“ entfernen</string>
+    <string name="changes_count">%1$d geändert</string>
+    <string name="removed_count">%1$d entfernt</string>
+    <string name="remove_from_calendar">Aus dem Kalender entfernen</string>
+    <string name="too_much_title">Das könnte zu viel sein</string>
+    <string name="too_much_body">Weniger als eine Stunde des Tages bleibt frei. Das ist in Ordnung, wenn du es so willst. So lassen?</string>
+    <string name="too_much_body_tomorrow">Weniger als eine Stunde von morgen bleibt frei. Das ist in Ordnung, wenn du es so willst. So lassen?</string>
+    <string name="too_much_keep">So lassen</string>
+    <string name="too_much_change">Plan ändern</string>
 </resources>

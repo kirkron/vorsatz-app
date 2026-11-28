@@ -1,6 +1,6 @@
 # Vorsatz: Concept & Specification
 
-> **Status:** v0.7 (2026-11-27). Includes the decisions from prototype v0.1 feedback (D-30 to D-39) and v0.2 feedback (D-40, D-41), the name (D-42), the CPT positioning (§5.5, D-43), the logo, color theme and brand rules (D-44 to D-46, D-49, brand/STYLEGUIDE.md), and blocked-app management (D-47, D-48). Prototype v0.3 implements everything up to D-39, plus the brand theme and D-47/D-48. D-40 is only partly implemented (events, not suggestion cards), and D-41 exists only in this spec. **App: M0–M3 complete; M4 (planning session), M5 (lock), M6 (trigger) and M7 (check-ins) implemented, pending phone checks;** next is M8 (look-up browser).
+> **Status:** v0.7 (2026-11-27). Includes the decisions from prototype v0.1 feedback (D-30 to D-39) and v0.2 feedback (D-40, D-41), the name (D-42), the CPT positioning (§5.5, D-43), the logo, color theme and brand rules (D-44 to D-46, D-49, brand/STYLEGUIDE.md), and blocked-app management (D-47, D-48). Prototype v0.3 implements everything up to D-39, plus the brand theme and D-47/D-48. D-40 is only partly implemented (events, not suggestion cards), and D-41 exists only in this spec. **App: M0–M3 complete; M4 (planning session), M5 (lock), M6 (trigger) and M7 (check-ins) implemented, pending phone checks;** v0.9 feedback round done (D-67…D-76); next is M8 (look-up browser).
 > **Owner:** Kirill, who is both the designer and the only user. All goals are self-set.
 > **Name:** Vorsatz (German for "intention"; see `D-42`). Repo: `vorsatz-app`. Formerly the working name "AlarmPlanner".
 > **Target device:** nubia Z60 Ultra, Android 15 (nubia NebulaOS 1.0.9, model NX721J, API 35; verified at M0). Other phones may follow later.
@@ -130,7 +130,7 @@ The barrier is environmental: the device that wakes you is also the one most eng
 
 **B3: capture.** Ability is the bottleneck, but its weakest link is **brain cycles** (a form with many fields at once), not time. **Facilitators:** entry points everywhere (Quick Settings tile, widget, share target) and a **tunnel with one question per screen**, answered by one tap on prefilled chips. Each step costs a few seconds of almost no thought. The trade-off of taking more steps than a title-only save is accepted, in exchange for complete data (estimates and deadlines) that the morning suggestions depend on. The prompt is internal (the thought itself), so the app lowers the cost but doesn't trigger it.
 
-**B4: do the block.** The Google Calendar notification is a **signal**. If motivation is low at that moment, the **first tiny step** in the event title acts as a **spark/facilitator** hybrid: it turns "Clean dog bowls" into "start: fill the sink", which shrinks the perceived effort of starting. The check-in afterwards closes the loop (self-monitoring). The app does **not** block apps during blocks (out of scope for v1).
+**B4: do the block.** The Google Calendar notification is a **signal**. *(The first-tiny-step field was dropped in v0.9 because it stayed empty in practice, `D-67`; the notes in the event description take its place.)* If motivation is low at that moment, the **first tiny step** in the event title acts as a **spark/facilitator** hybrid: it turns "Clean dog bowls" into "start: fill the sink", which shrinks the perceived effort of starting. The check-in afterwards closes the loop (self-monitoring). The app does **not** block apps during blocks (out of scope for v1).
 
 **B5: maintain the list.** Folded into B1 (stale tasks get one-tap defer or delete) and the check-ins (Done completes the task; a planning block leads to subtasks).
 
@@ -250,7 +250,7 @@ If a later feature would weaken any of these properties, it MUST be discussed wi
 - **FR-PLN-1** The session is a **tunnel** with a progress indicator. Steps can't be skipped, but every step can be finished quickly.
 - **FR-PLN-2** **Yesterday card** (normal mode only, if there is data): blocks planned vs. done, and every block of yesterday with its outcome as selectable chips (Done / Partly / Not done). Unanswered ones are open, and **any answer can be changed**. Neutral language, no colors that signal failure.
 - **FR-PLN-3** **Today view: a classic day calendar** (`D-32`):
-  - an hour grid over the **day window** (08:00–22:00, *default, editable*) showing today's instances from **all visible device calendars**, including Exchange (§7), at true scale,
+  - an hour grid over the **whole day** (00:00–24:00, `D-74`; suggestions stay within the day window 08:00–22:00, *default, editable*) showing today's instances from **all visible device calendars**, including Exchange (§7), at true scale,
   - **overlapping entries side by side** (`D-40`), as Google Calendar does:
     - this applies to any calendar, including **several entries in the same calendar** at the same time,
     - entries that overlap in time form a cluster, and each one gets a column of equal width within its cluster; the layout is recomputed per cluster, so a non-overlapping entry keeps full width,
@@ -277,7 +277,7 @@ If a later feature would weaken any of these properties, it MUST be discussed wi
 - **FR-PLN-6** **The today step completes** when either:
   - (a) today's instances differ from the snapshot taken at session start, whether the change came from this app or from Google Calendar (diff on instance `EVENT_ID`, `BEGIN`, `END`, `TITLE`), **or**
   - (b) the user explicitly confirms **"Today stays as it is"**. This needs one deliberate action (a slide control) and is never preselected.
-- **FR-PLN-7** **Foresight:** **one screen** with three sections for today+7, +14 and +28 (`D-15`). Each section shows that day's events plus open, unscheduled tasks whose deadline falls on or before that day and after the previous section's day, so every task appears once (`D-53`). No confirmation is needed. **[Done]** activates once the user has scrolled to the end. Completing foresight completes the session and releases the lock. From here the user can:
+- **FR-PLN-7** **Foresight:** **one screen** with four sections for tomorrow, today+7, +14 and +28 (`D-15`, `D-72`). It ends with a **quiz**: one random event from these days (only titles that occur on exactly one of them) and the question "When is …?" (Tomorrow / In 1, 2, 4 weeks). A wrong answer brings a different event; Done unlocks after a right answer (or, with no event to ask about, after scrolling to the end). Each section shows that day's events plus open, unscheduled tasks whose deadline falls on or before that day and after the previous section's day, so every task appears once (`D-53`). No confirmation is needed. **[Done]** activates once the user has scrolled to the end. Completing foresight completes the session and releases the lock. From here the user can:
   - add a **prep task** to an event: the ⊕ button on the event opens the task tunnel prefilled with title "Prepare: <event>", deadline = that day, and time = the event start. The task is linked to the event (`prepForEventId`) and competes in normal suggestions through its deadline;
   - add **"Task for this day"**: the task tunnel with that day prefilled as the deadline.
 
@@ -309,7 +309,7 @@ If a later feature would weaken any of these properties, it MUST be discussed wi
   - deadline (optional date, optional time),
   - **needs planning** (bool),
   - recurrence (optional),
-  - **first tiny step** (optional text),
+  - ~~first tiny step~~ (dropped in v0.9, `D-67`; existing ones were moved into the notes),
   - parent task (optional, set for subtasks created from a breakdown),
   - prep-for event (optional, set when created from an event, `FR-PLN-7`).
 - **FR-TSK-2** **Recurrence**, both kinds (`D-17`):
@@ -325,7 +325,7 @@ If a later feature would weaken any of these properties, it MUST be discussed wi
   3. **Estimate**, only if step 2 is No: chips for 5, 15, 30, 45, 60, 90 and 120 min, plus "Not sure".
   4. **Deadline?** Chips for none, today, tomorrow, this week and next week, plus a date picker. An optional time follows only if a date was chosen.
   5. **Repeats?** No, on a fixed schedule (one sub-screen: daily, weekdays, every N weeks, monthly on day N), or N days after last done (one sub-screen: N).
-  6. **First tiny step?** Text, or skip.
+  6. ~~First tiny step?~~ Dropped (`D-67`).
   7. **Notes?** Text, or skip (`D-38`).
   8. **Summary**: all answers listed, each tappable to jump back to its step. **[Save]**.
 
@@ -435,7 +435,7 @@ There is no Google Cloud project, no OAuth and no tokens. The REST API would mis
 - **Read via `Instances`**, never `Events`, because only `Instances` expands recurring events. Use `Instances.CONTENT_URI` with begin/end millis, joined with `Calendars.VISIBLE = 1`. Non-blocking for slot finding: `AVAILABILITY = AVAILABILITY_FREE`, `SELF_ATTENDEE_STATUS = ATTENDEE_STATUS_DECLINED`, and `ALL_DAY = 1`.
 - **Write target: the primary Google calendar** (`D-20`), meaning `ACCOUNT_TYPE = "com.google"` with `IS_PRIMARY = 1`. Fall back to `OWNER_ACCOUNT = ACCOUNT_NAME` if `IS_PRIMARY` is null. If there are several Google accounts, the user picks one in onboarding. Check `CALENDAR_ACCESS_LEVEL ≥ CAL_ACCESS_CONTRIBUTOR`.
 - **Event format** (because blocks share the primary calendar with personal events, they must be recognisable):
-  - **Title:** `<task title>`, or `<task title> · <first step>` when a first tiny step exists. The title is what Google Calendar notifications show, so this is what makes the spark visible.
+  - **Title:** `<task title>` (`Plan: <task title>` for planning blocks; the first step was dropped, `D-67`). The title is what Google Calendar notifications show.
   - **Description:** the first line is the marker `[Vorsatz]`, followed by notes.
   - `EVENT_TIMEZONE`: the device zone.
   - **Reminder:** one `Reminders` row, `METHOD_ALERT`, **15 min before** (*default, editable*; `D-39`), so notification behavior doesn't depend on calendar defaults.
@@ -675,6 +675,16 @@ BlockRule(packageName, label, source: SUGGESTED|USER), WebBlockRule(domain, sour
 | D-64 | Brand identity in the working UI: only the plan status card on Today becomes a brand surface (Violet → Dusk gradient, 12 % white leap watermark, white content); STYLEGUIDE §3.2 rule 4 amended | User choice among four flair options (hero card chosen; leap motion, day-cell motif and display typography not chosen) |
 | D-65 | Suggestion cards use icon buttons (filled "+" for Add, "×" for Not today) so the title, time and reason stay readable; amends D-31 | User feedback: card text was unreadable next to the text buttons |
 | D-66 | Today entries are tappable (calendar entry → calendar app, Vorsatz block → its task) and blocks are completable there; the calendar overview moved from Today's app bar to Settings; tab titles use the M3 Expressive large flexible top app bar (Display Small) | User feedback after M6 |
+| D-67 | The first-tiny-step field is dropped from the task tunnel, the breakdown and the event title; existing first steps were moved into the notes (DB v6). Notes keep going into the event description below `[Vorsatz]` | User feedback: the field stayed empty in practice |
+| D-68 | Task list: cards in the planning-card style (title; length · due; tags), ordered with undated tasks first (in practice the "soon" ones), then by date under the headings Today (incl. overdue), Tomorrow, This week, Later. Needs planning and the repeat rule are tags, not groups; a recurring task that is done until its next due date shows "Done · next …" | User feedback on the M7 build |
+| D-69 | Settings is a hierarchy (Lock, Planning, App, hidden Developer options); each page starts with a small brand info card holding everything informative, followed only by changeable rows with a chevron. Developer options appear after tapping the version 5 times (debug builds) | User feedback: settings cluttered; information and settings looked the same |
+| D-70 | About Vorsatz with the concept, references (Kronhardt & Gerken 2026, Fogg, PSD, SDT, Gollwitzer, …) and the developer; Impressum (c/o TU Dortmund, Emil-Figge-Str. 50, z. H. Kirill Kronhardt, kirill.kronhardt@tu-dortmund.de) and privacy policy; licenses page. License: code Apache-2.0, concept/docs/prototype/brand CC BY 4.0 (LICENSE, LICENSE-docs.txt, NOTICE) | User request and choice (CC BY alone isn't meant for code) |
+| D-71 | Lock setup lists all installed apps: "Especially distracting" (social & video, games, browsers; pre-ticked) on top, everything else under "Other"; classification extended (more known packages, Android's game flag); re-running the setup starts from the current blocklist and unticking removes (deferred during a lock) | User feedback: the setup missed apps and classified poorly |
+| D-72 | Foresight includes tomorrow and ends with the "When is …?" quiz; a wrong answer asks about a different event | User request: scrolling alone was too little friction; answer to the follow-up question |
+| D-73 | Blocks already in the calendar are editable: in the planning grid (move, resize, remove; written on Continue together with new blocks, listed in the confirmation) and on Today (tap: start time, length, open task, remove with Undo). Edits made in Google Calendar keep being followed (§7.3) | User request; user choice "both places" |
+| D-74 | The planning grid covers the whole day (00:00–24:00; from now on today): blocks can be moved and resized anywhere, e.g. for night tasks or night owls. Suggestions still go into the day window (08–22, editable later). Continue asks once ("This may be too much") when less than 60 min of the day window stays free; the plan is kept if the user says so | User request |
+| D-75 | Wording: everyday screens speak of planning ("Nächste Planung" / "Next planning session", paused apps), Settings keeps "Sperre" / "Lock" | Feedback from a test user: "Nächste Sperre" would make her delete the app; user decision |
+| D-76 | Fix: a task's age (suggestion score) uses its creation day in the user's time zone, not UTC (a task added at 00:30 in Berlin counted as a day old) | Found in a code review; regression test in EngineTest |
 | D-62 | The calendar for blocks can be changed any time (Settings → Write blocks to, and "Other calendar" in the write confirmation); the chooser shows calendar name and account | User test on M5: a wrong pick had no way back (sync error) |
 
 ## 12. References

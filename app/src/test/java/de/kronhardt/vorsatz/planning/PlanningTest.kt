@@ -34,9 +34,8 @@ class PlanningTest {
 
     // ---------- event format ----------
     @Test fun titles() {
-        assertEquals("Clean bowls", BlockFormat.title("Clean bowls", "", BlockKind.FULL, "Plan: "))
-        assertEquals("Clean bowls · fill sink", BlockFormat.title("Clean bowls", " fill sink ", BlockKind.FULL, "Plan: "))
-        assertEquals("Planen: Steuer", BlockFormat.title("Steuer", "Belege suchen", BlockKind.PLAN, "Planen: "))
+        assertEquals("Clean bowls", BlockFormat.title("Clean bowls", BlockKind.FULL, "Plan: "))
+        assertEquals("Planen: Steuer", BlockFormat.title("Steuer", BlockKind.PLAN, "Planen: "))
     }
 
     @Test fun descriptionStartsWithMarker() {
@@ -147,5 +146,61 @@ class PlanningTest {
         val c = ctx(tasks = listOf(task(1)), window = null)
         assertTrue(PlanOps.initial(c).proposals.isEmpty())
         assertNull(PlanOps.more(c, TodayPlan()))
+    }
+
+    // ---------- look-ahead quiz (D-72) ----------
+    @Test fun quizAsksOnlyUnambiguousEventsAndChangesAfterAWrongAnswer() {
+        val weekly = inst(1, "09:00", "10:00", "Team meeting")
+        val days = listOf(
+            1 to listOf(inst(2, "10:00", "11:00", "Dentist")),
+            7 to listOf(weekly, inst(3, "12:00", "13:00", "Exam board")),
+            14 to listOf(inst(4, "09:00", "10:00", "team meeting")),            // same title on two days: ambiguous
+            28 to emptyList(),
+        )
+        val c = ForesightQuiz.candidates(days)
+        assertEquals(setOf("Dentist" to 1, "Exam board" to 7), c.map { it.title to it.offsetDays }.toSet())
+        val r = kotlin.random.Random(1)
+        val first = ForesightQuiz.next(c, null, r)!!
+        repeat(10) { assertTrue(ForesightQuiz.next(c, first, r)!!.key != first.key) }   // a different one after a wrong answer
+        assertEquals(first, ForesightQuiz.next(listOf(first), first, r))                  // only one: ask it again
+        assertNull(ForesightQuiz.next(emptyList(), null, r))
+    }
+
+    // ---------- committed blocks (D-73) ----------
+    @Test fun committedBlocksAreEditableAndOnlyChangesAreWritten() {
+        val committed = PlanItem(1, 9, BlockKind.FULL, at("10:00"), 30, false,
+            PlanItem.Committed(blockId = 5, eventId = 50, title = "Report", origStart = at("10:00"), origDurationMin = 30))
+        val c = ctx(tasks = listOf(task(1, est = 30, deadlineIn = 1)))
+        val p0 = PlanOps.initial(c, listOf(committed))
+        assertEquals(listOf(committed), p0.accepted)
+        assertTrue(p0.proposals.none { it.interval.overlaps(committed.interval) })      // suggestions avoid it
+        assertFalse(p0.hasWrites)
+        val moved = PlanOps.moveAccepted(c, p0, 1, at("14:00"))!!
+        assertEquals(listOf(1L), moved.changedBlocks.map { it.id }); assertTrue(moved.hasWrites)
+        val back = PlanOps.moveAccepted(c, moved, 1, at("10:00"))!!
+        assertFalse(back.hasWrites)                                                       // moved back: nothing to write
+        val removed = PlanOps.unaccept(c, p0, 1)!!
+        assertEquals(listOf(5L), removed.removed.map { it.committed!!.blockId }); assertTrue(removed.accepted.isEmpty())
+        assertTrue(removed.hasWrites)
+    }
+
+    // ---------- whole-day planning and "too much" (D-74) ----------
+    @Test fun blocksCanBeMovedIntoTheNightButSuggestionsStayInTheDayWindow() {
+        val full = Interval(at("00:00"), day.plusDays(1).atStartOfDay(zone).toInstant())
+        val c = ctx(tasks = listOf(task(1, est = 30))).copy(planWindow = full)
+        val p0 = PlanOps.initial(c)
+        assertTrue(!p0.proposals.single().start.isBefore(at("08:00")))
+        val p1 = PlanOps.accept(p0, p0.proposals.single().id)!!
+        assertEquals("23:00", hm(PlanOps.moveAccepted(c, p1, p1.accepted.single().id, at("23:00"))!!.accepted.single().start))
+    }
+
+    @Test fun tooFullBelowAnHourFree() {
+        val c = ctx(busy = listOf(Interval(at("08:00"), at("20:30"))), tasks = listOf(task(1, est = 30)))
+        // 20:35–22:00 free = 85 min
+        assertEquals(85L, PlanOps.freeMinutes(c, TodayPlan()))
+        assertFalse(PlanOps.tooFull(c, TodayPlan()))
+        val block = PlanItem(1, 1, BlockKind.FULL, at("20:40"), 60, false)
+        assertTrue(PlanOps.tooFull(c, TodayPlan(accepted = listOf(block))))
+        assertFalse(PlanOps.tooFull(c.copy(window = null), TodayPlan(accepted = listOf(block))))   // nothing left to judge
     }
 }

@@ -39,6 +39,8 @@ data class EngineConfig(
     val calibration: Double = 1.0,
     val nofitDeadlineDays: Long = 3,
     val weights: Weights = Weights(),
+    /** The user's time zone, for calendar dates of instants (e.g. a task's creation day). */
+    val zone: ZoneId = ZoneId.systemDefault(),
 )
 
 /** Scoring constants in one place (§8.5 step 4). Same numbers as the prototype, so both rank alike. */
@@ -152,7 +154,8 @@ object Engine {
             val work = if (t.needsPlanning) w.planningWorkMin else (t.estimateMin ?: c.defaultEstimateMin).toDouble()
             s += if (days <= 0) w.overdueDeadline else minOf(w.deadlineCap, work / maxOf(days, 0.5) / 2 + w.deadlineBase)
         }
-        val ageDays = ChronoUnit.DAYS.between(t.createdAt.atZone(ZoneId.of("UTC")).toLocalDate(), day).coerceIn(0, w.ageCapDays)
+        // the creation day in the user's zone: in UTC, a task added at 00:30 in Berlin would count as created yesterday
+        val ageDays = ChronoUnit.DAYS.between(t.createdAt.atZone(c.zone).toLocalDate(), day).coerceIn(0, w.ageCapDays)
         s += ageDays * w.agePerDay
         s -= t.rejectedCount * w.perRejection
         return s

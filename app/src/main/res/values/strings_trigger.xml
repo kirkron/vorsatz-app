@@ -48,9 +48,9 @@
     <string name="setup_latest_label">Latest</string>
 
     <!-- Settings -->
-    <string name="settings_next_lock">Next lock</string>
-    <string name="next_lock_alarm">Next lock: %1$s at %2$s (alarm)</string>
-    <string name="next_lock_fallback">Next lock: %1$s at %2$s (no alarm)</string>
+    <string name="settings_next_lock">Next planning session</string>
+    <string name="next_lock_alarm">Next planning session: %1$s at %2$s (alarm)</string>
+    <string name="next_lock_fallback">Next planning session: %1$s at %2$s (no alarm)</string>
     <string name="next_lock_none">Not scheduled</string>
     <string name="next_lock_short_alarm">%1$s at %2$s (alarm)</string>
     <string name="next_lock_short_fallback">%1$s at %2$s (no alarm)</string>

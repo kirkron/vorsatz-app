@@ -39,10 +39,10 @@ class TunnelLogicTest {
 
     @Test fun progressCountsQuestionStepsOnly() {
         val s = walk({ it.copy(title = "x") })
-        // title, plan, deadline, repeat, first, notes = 6; the estimate step only exists once "clear" is answered
-        assertEquals(2 to 6, TunnelLogic.progress(s))
+        // title, plan, deadline, repeat, notes = 5 (no first step, D-67); the estimate step only exists once "clear" is answered
+        assertEquals(2 to 5, TunnelLogic.progress(s))
         val clear = TunnelLogic.answer(s, s.draft.copy(needsPlanning = false))
-        assertEquals(3 to 7, TunnelLogic.progress(clear))
+        assertEquals(3 to 6, TunnelLogic.progress(clear))
     }
 
     @Test fun cannotSwipeForwardOverUnansweredStep() {

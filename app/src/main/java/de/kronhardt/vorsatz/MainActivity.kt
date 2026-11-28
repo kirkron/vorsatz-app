@@ -134,6 +134,7 @@ private fun App(
     /** The app the block overlay intercepted; the end note offers to continue there (FR-PLN-12). */
     var returnPkg by rememberSaveable { mutableStateOf<String?>(null) }
     var setupStart by rememberSaveable { mutableStateOf(LockSetupStep.WHY) }
+    var settingsPage by rememberSaveable { mutableStateOf(de.kronhardt.vorsatz.lock.SettingsPage.HOME) }
     val context = LocalContext.current
     /** Where the breakdown returns to (the session's Yesterday card, or the main tabs). */
     var breakdownFromSession by rememberSaveable { mutableStateOf(false) }
@@ -251,6 +252,8 @@ private fun App(
                     onCheck = todayVm::check,
                     onCalibrationAccept = todayVm::acceptCalibration,
                     onCalibrationDecline = todayVm::declineCalibration,
+                    onEditBlock = { b, start, min -> todayVm.editBlock(b, start, min) },
+                    onRemoveBlock = { b -> todayVm.removeBlock(b) },
                 ))
                 Tab.SETTINGS -> SettingsScreen(lockVm, onBlockedApps = { overlay = Overlay.BLOCKED_APPS },
                     onSetup = { step -> setupStart = step; overlay = Overlay.LOCK_SETUP },
@@ -259,11 +262,12 @@ private fun App(
                         context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
                         Runtime.getRuntime().exit(0)
                     },
-                    onShowCalendars = { overlay = Overlay.CALENDARS })
+                    onShowCalendars = { overlay = Overlay.CALENDARS },
+                    page = settingsPage, setPage = { settingsPage = it })
                 Tab.TASKS -> {
-                    val groups by tasksVm.groups.collectAsStateWithLifecycle()
+                    val sections by tasksVm.sections.collectAsStateWithLifecycle()
                     TasksScreen(
-                        groups = groups, today = tasksVm.today(), snackbar = snackbar,
+                        sections = sections, today = tasksVm.today(), snackbar = snackbar,
                         onNew = { editorSession++; editorFromSession = false; editorVm.open("new-$editorSession"); overlay = Overlay.EDITOR },
                         onEdit = { id -> editorSession++; editorFromSession = false; editorVm.open("edit-$editorSession", editId = id); overlay = Overlay.EDITOR },
                         onComplete = tasksVm::complete,

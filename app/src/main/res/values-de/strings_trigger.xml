@@ -44,9 +44,9 @@
     <string name="setup_latest_sub">An Tagen ohne Wecker kannst du die Sperre nach hinten schieben, aber nicht über diese Uhrzeit hinaus.</string>
     <string name="setup_latest_label">Spätestens</string>
 
-    <string name="settings_next_lock">Nächste Sperre</string>
-    <string name="next_lock_alarm">Nächste Sperre: %1$s um %2$s (Wecker)</string>
-    <string name="next_lock_fallback">Nächste Sperre: %1$s um %2$s (ohne Wecker)</string>
+    <string name="settings_next_lock">Nächste Planung</string>
+    <string name="next_lock_alarm">Nächste Planung: %1$s um %2$s (Wecker)</string>
+    <string name="next_lock_fallback">Nächste Planung: %1$s um %2$s (ohne Wecker)</string>
     <string name="next_lock_none">Nicht geplant</string>
     <string name="next_lock_short_alarm">%1$s um %2$s (Wecker)</string>
     <string name="next_lock_short_fallback">%1$s um %2$s (ohne Wecker)</string>

@@ -1,0 +1,410 @@
+package de.kronhardt.vorsatz.lock
+
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.kronhardt.vorsatz.BuildConfig
+import de.kronhardt.vorsatz.R
+import de.kronhardt.vorsatz.VorsatzApp
+import de.kronhardt.vorsatz.calendar.WriteTarget
+import de.kronhardt.vorsatz.planning.SessionViewModel
+import de.kronhardt.vorsatz.tasks.TaskFormat
+import de.kronhardt.vorsatz.trigger.FallbackMode
+import de.kronhardt.vorsatz.ui.AnimatedBrandMark
+import de.kronhardt.vorsatz.ui.BrandMark
+import de.kronhardt.vorsatz.ui.TabTopBar
+import de.kronhardt.vorsatz.ui.rememberTabScroll
+import de.kronhardt.vorsatz.ui.rememberTimeFormatter
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.LocalTime
+
+/** The pages of the Settings tab (D-69): a hierarchy instead of one long list. */
+enum class SettingsPage { HOME, LOCK, PLANNING, APP, ABOUT, IMPRESSUM, PRIVACY, LICENSES, DEVELOPER }
+
+private fun parentOf(p: SettingsPage) = when (p) {
+    SettingsPage.ABOUT, SettingsPage.IMPRESSUM, SettingsPage.PRIVACY, SettingsPage.LICENSES -> SettingsPage.APP
+    else -> SettingsPage.HOME
+}
+
+/**
+ * Settings (D-69, user feedback): a home with categories; each category page starts with a small brand info card for
+ * everything that is information (status, schedule), followed by the things you can change (rows with a chevron).
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SettingsScreen(
+    vm: LockViewModel, onBlockedApps: () -> Unit, onSetup: (LockSetupStep) -> Unit, onReset: () -> Unit, onShowCalendars: () -> Unit,
+    page: SettingsPage, setPage: (SettingsPage) -> Unit,
+) {
+    // the page lives outside: Blocked apps, Calendars and the setup replace this screen and must come back to it
+    fun go(p: SettingsPage) = setPage(p)
+    BackHandler(enabled = page != SettingsPage.HOME) { go(parentOf(page)) }
+    LifecycleResumeEffect(Unit) { vm.refreshStatus(); vm.loadWriteTargets(); onPauseOrDispose { } }
+    val host = remember { SnackbarHostState() }
+    LockSnackbars(vm, host)
+    var chooseCalendar by remember { mutableStateOf(false) }
+    var confirmReset by remember { mutableStateOf(false) }
+
+    val titleRes = when (page) {
+        SettingsPage.HOME -> R.string.settings_title
+        SettingsPage.LOCK -> R.string.settings_lock
+        SettingsPage.PLANNING -> R.string.settings_planning
+        SettingsPage.APP -> R.string.settings_app
+        SettingsPage.ABOUT -> R.string.settings_about
+        SettingsPage.IMPRESSUM -> R.string.legal_impressum
+        SettingsPage.PRIVACY -> R.string.legal_privacy
+        SettingsPage.LICENSES -> R.string.legal_licenses
+        SettingsPage.DEVELOPER -> R.string.settings_developer
+    }
+    val scroll = rememberTabScroll()
+    Scaffold(
+        modifier = if (page == SettingsPage.HOME) Modifier.nestedScroll(scroll.nestedScrollConnection) else Modifier,
+        topBar = {
+            if (page == SettingsPage.HOME) TabTopBar(stringResource(titleRes), scroll)
+            else TopAppBar(
+                title = { Text(stringResource(titleRes)) },
+                navigationIcon = { IconButton(onClick = { go(parentOf(page)) }) { Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.back)) } },
+            )
+        },
+        snackbarHost = { SnackbarHost(host) },
+    ) { padding ->
+        Box(Modifier.fillMaxSize().padding(padding)) {
+            when (page) {
+                SettingsPage.HOME -> HomePage(vm) { go(it) }
+                SettingsPage.LOCK -> LockPage(vm, onBlockedApps, onSetup)
+                SettingsPage.PLANNING -> PlanningPage(vm, onShowCalendars, onChooseCalendar = { vm.loadWriteTargets(); chooseCalendar = true })
+                SettingsPage.APP -> AppPage(vm, host, open = { go(it) }, onReset = { confirmReset = true })
+                SettingsPage.ABOUT -> AboutPage()
+                SettingsPage.IMPRESSUM -> LegalText(R.string.legal_impressum_body)
+                SettingsPage.PRIVACY -> LegalText(R.string.legal_privacy_body)
+                SettingsPage.LICENSES -> LicensesPage()
+                SettingsPage.DEVELOPER -> DeveloperPage(vm) { go(SettingsPage.APP) }
+            }
+        }
+    }
+    SettingsDialogs(vm, chooseCalendar, { chooseCalendar = false }, confirmReset, { confirmReset = false }, onReset)
+}
+
+// ---------------------------------------------------------------- building blocks
+
+/** A small brand surface for information (D-69; like the Today hero, D-64, but smaller). */
+@Composable
+private fun InfoCard(lines: List<String>, mark: @Composable (() -> Unit)? = null) {
+    Box(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).clip(RoundedCornerShape(20.dp))
+            .background(Brush.linearGradient(listOf(Color(0xFF6A40A5), Color(0xFF4F3F68)))),
+    ) {
+        Image(
+            painterResource(R.drawable.ic_launcher_monochrome), contentDescription = null,
+            colorFilter = ColorFilter.tint(Color.White.copy(alpha = 0.10f)),
+            modifier = Modifier.align(Alignment.BottomEnd).requiredSize(140.dp).offset(x = 34.dp, y = 40.dp),
+        )
+        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            mark?.invoke()
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                lines.forEachIndexed { i, l ->
+                    Text(l, color = Color.White, style = if (i == 0) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+    }
+}
+
+/** A setting you can change: chevron at the end (D-69). */
+@Composable
+private fun SettingRow(icon: Int?, title: String, value: String?, onClick: () -> Unit, iconContent: (@Composable () -> Unit)? = null) {
+    ListItem(
+        modifier = Modifier.clickable(onClick = onClick),
+        leadingContent = iconContent ?: icon?.let { { Icon(painterResource(it), null) } },
+        headlineContent = { Text(title) },
+        supportingContent = value?.let { { Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis) } },
+        trailingContent = { Icon(painterResource(R.drawable.ic_chevron_right), null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+    )
+}
+
+@Composable
+private fun Page(content: LazyListScope.() -> Unit) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp), content = content)
+}
+
+private fun devModeOn(vm: LockViewModel) = BuildConfig.DEBUG && vm.devMode
+
+// ---------------------------------------------------------------- pages
+
+@Composable
+private fun HomePage(vm: LockViewModel, open: (SettingsPage) -> Unit) {
+    val stateRaw by vm.lockState.collectAsStateWithLifecycle()
+    val app = LocalContext.current.applicationContext as VorsatzApp
+    val time = rememberTimeFormatter(app.lock.zone())
+    val state = remember(stateRaw) { vm.effective() }
+    Page {
+        item {
+            SettingRow(if (state is LockState.Unlocked) R.drawable.ic_lock_open else R.drawable.ic_lock, stringResource(R.string.settings_lock),
+                lockStateText(state, time), onClick = { open(SettingsPage.LOCK) })
+        }
+        item { SettingRow(R.drawable.ic_event, stringResource(R.string.settings_planning), stringResource(R.string.settings_planning_sub), onClick = { open(SettingsPage.PLANNING) }) }
+        item {
+            SettingRow(null, stringResource(R.string.settings_app), stringResource(R.string.settings_app_sub), onClick = { open(SettingsPage.APP) },
+                iconContent = { BrandMark(28) })
+        }
+        if (devModeOn(vm)) item { SettingRow(R.drawable.ic_settings, stringResource(R.string.settings_developer), null, onClick = { open(SettingsPage.DEVELOPER) }) }
+    }
+}
+
+@Composable
+private fun lockStateText(state: LockState, time: (java.time.Instant) -> String): String = when (state) {
+    LockState.Unlocked -> stringResource(R.string.lock_state_unlocked)
+    is LockState.Locked -> stringResource(R.string.lock_state_locked)
+    is LockState.Postponed -> stringResource(R.string.lock_state_postponed, time(state.until))
+    is LockState.TempUnlocked -> stringResource(R.string.lock_state_emergency, time(state.until))
+}
+
+@Composable
+private fun LockPage(vm: LockViewModel, onBlockedApps: () -> Unit, onSetup: (LockSetupStep) -> Unit) {
+    val c = LocalContext.current
+    val app = c.applicationContext as VorsatzApp
+    val time = rememberTimeFormatter(app.lock.zone())
+    fun hm(t: LocalTime) = time(LocalDate.now().atTime(t).atZone(app.lock.zone()).toInstant())
+    val stateRaw by vm.lockState.collectAsStateWithLifecycle()
+    val status by vm.status.collectAsStateWithLifecycle()
+    val rules by vm.rules.collectAsStateWithLifecycle()
+    val trig by vm.trigger.collectAsStateWithLifecycle()
+    val latest by vm.latestPostpone.collectAsStateWithLifecycle()
+    val state = remember(stateRaw, status) { vm.effective() }
+    val next = vm.nextLock()
+    Page {
+        item {
+            InfoCard(listOfNotNull(
+                lockStateText(state, time),
+                if (vm.setupDone) next?.let {
+                    stringResource(if (it.reason == LockReason.ALARM) R.string.next_lock_alarm else R.string.next_lock_fallback,
+                        TaskFormat.relative(c, it.day, LocalDate.now()), time(it.at))
+                } else stringResource(R.string.settings_lock_not_set_up),
+                stringResource(if (status.serviceOn) R.string.info_blocker_on else R.string.info_blocker_off),
+                stringResource(if (status.batteryUnrestricted) R.string.settings_battery_ok else R.string.info_battery_optimised),
+                stringResource(R.string.settings_emergency_sub),
+            ))
+        }
+        if (!vm.setupDone) item { SettingRow(R.drawable.ic_settings, stringResource(R.string.settings_setup_lock), stringResource(R.string.settings_setup_lock_sub), onClick = { onSetup(LockSetupStep.WHY) }) }
+        item { SettingRow(R.drawable.ic_block, stringResource(R.string.blocked_apps_title), pluralStringResource(R.plurals.blocked_count, rules.size, rules.size), onClick = onBlockedApps) }
+        item {
+            SettingRow(R.drawable.ic_alarm, stringResource(R.string.settings_alarm_source),
+                when {
+                    !vm.clockChosen -> stringResource(R.string.settings_not_set)
+                    trig.clockPackage == null -> stringResource(R.string.setup_clock_any)
+                    else -> app.catalog.label(trig.clockPackage!!)
+                } + " · " + stringResource(R.string.settings_morning_window), onClick = { onSetup(LockSetupStep.CLOCK) })
+        }
+        item {
+            val f = when (trig.fallbackMode) {
+                FallbackMode.SAME -> stringResource(R.string.fb_summary_same, hm(trig.fallback[0]))
+                FallbackMode.WEEKDAY_WEEKEND -> stringResource(R.string.fb_summary_weekend, hm(trig.fallback[0]), hm(trig.fallback[5]))
+                FallbackMode.EACH -> stringResource(R.string.fb_summary_each)
+            }
+            SettingRow(R.drawable.ic_lock_clock_alt, stringResource(R.string.settings_fallback), stringResource(R.string.fb_summary, f, hm(latest)), onClick = { onSetup(LockSetupStep.FB_MODE) })
+        }
+        item { SettingRow(R.drawable.ic_accessibility, stringResource(R.string.settings_blocker), stringResource(R.string.settings_blocker_change), onClick = { onSetup(LockSetupStep.ACCESSIBILITY) }) }
+        item { SettingRow(R.drawable.ic_battery, stringResource(R.string.settings_battery), stringResource(R.string.settings_battery_change), onClick = { onSetup(LockSetupStep.BATTERY) }) }
+        if (vm.setupDone) item { SettingRow(R.drawable.ic_settings, stringResource(R.string.settings_setup_again), null, onClick = { onSetup(LockSetupStep.WHY) }) }
+    }
+}
+
+@Composable
+private fun PlanningPage(vm: LockViewModel, onShowCalendars: () -> Unit, onChooseCalendar: () -> Unit) {
+    val c = LocalContext.current
+    val app = c.applicationContext as VorsatzApp
+    val time = rememberTimeFormatter(app.lock.zone())
+    fun hm(t: LocalTime) = time(LocalDate.now().atTime(t).atZone(app.lock.zone()).toInstant())
+    val targets by vm.writeTargets.collectAsStateWithLifecycle()
+    @Suppress("UNUSED_EXPRESSION") targets
+    val target = vm.writeTarget()?.let { WriteTarget.label(it) } ?: stringResource(R.string.settings_not_set)
+    val calib = vm.calibrationApplied()
+    Page {
+        item {
+            InfoCard(listOf(
+                stringResource(R.string.info_blocks_go_to, target),
+                stringResource(R.string.settings_write_reminder, SessionViewModel.REMINDER_MIN).replaceFirstChar { it.uppercase() },
+                stringResource(if (vm.eveningLearned()) R.string.info_evening_learned else R.string.info_evening_default, hm(vm.eveningTime())),
+                if (calib == 1.0) stringResource(R.string.info_calibration_none)
+                else stringResource(R.string.info_calibration, de.kronhardt.vorsatz.monitor.CheckInRules.example(calib).second),
+            ))
+        }
+        item { SettingRow(R.drawable.ic_calendars, stringResource(R.string.settings_write_to), target, onClick = onChooseCalendar) }
+        item { SettingRow(R.drawable.ic_event, stringResource(R.string.settings_calendars), stringResource(R.string.settings_calendars_sub), onClick = onShowCalendars) }
+        if (vm.eveningLearned()) item { SettingRow(R.drawable.ic_notifications, stringResource(R.string.settings_evening_reset), null, onClick = { vm.resetEvening() }) }
+        if (calib != 1.0) item { SettingRow(R.drawable.ic_lock_clock_alt, stringResource(R.string.settings_calibration_reset), null, onClick = { vm.resetCalibration() }) }
+    }
+}
+
+@Composable
+private fun AppPage(vm: LockViewModel, host: SnackbarHostState, open: (SettingsPage) -> Unit, onReset: () -> Unit) {
+    val c = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var taps by remember { mutableIntStateOf(0) }
+    Page {
+        item {
+            // the version line is the hidden door to the developer options (5 taps, like Android's build number)
+            Box(Modifier.clickable {
+                if (!BuildConfig.DEBUG) return@clickable
+                taps++
+                if (taps >= 5 && !vm.devMode) {
+                    vm.devMode = true
+                    scope.launch { host.showSnackbar(c.getString(R.string.dev_on)) }
+                }
+            }) {
+                InfoCard(
+                    listOf(stringResource(R.string.tagline), stringResource(R.string.info_version, BuildConfig.VERSION_NAME), stringResource(R.string.info_local)),
+                    mark = { AnimatedBrandMark(56) },
+                )
+            }
+        }
+        item { SettingRow(R.drawable.ic_event, stringResource(R.string.settings_about), stringResource(R.string.settings_about_sub), onClick = { open(SettingsPage.ABOUT) }) }
+        item { SettingRow(R.drawable.ic_list, stringResource(R.string.legal_impressum), null, onClick = { open(SettingsPage.IMPRESSUM) }) }
+        item { SettingRow(R.drawable.ic_lock, stringResource(R.string.legal_privacy), null, onClick = { open(SettingsPage.PRIVACY) }) }
+        item { SettingRow(R.drawable.ic_list, stringResource(R.string.legal_licenses), stringResource(R.string.legal_licenses_sub), onClick = { open(SettingsPage.LICENSES) }) }
+        item {
+            SettingRow(R.drawable.ic_delete, stringResource(R.string.settings_reset),
+                stringResource(if (vm.canReset()) R.string.settings_reset_sub else R.string.settings_reset_locked), onClick = onReset)
+        }
+    }
+}
+
+@Composable
+private fun AboutPage() {
+    val c = LocalContext.current
+    fun open(url: String) = runCatching { c.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+        InfoCard(listOf(stringResource(R.string.tagline), stringResource(R.string.about_short)), mark = { AnimatedBrandMark(56) })
+        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(stringResource(R.string.about_what_h), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+            Text(stringResource(R.string.about_what), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.about_background_h), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.about_background), style = MaterialTheme.typography.bodyMedium)
+            REFERENCES.forEach { (text, url) ->
+                Text(text, style = MaterialTheme.typography.bodySmall,
+                    color = if (url != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                    modifier = if (url != null) Modifier.clickable { open(url) } else Modifier)
+            }
+            Text(stringResource(R.string.about_dev_h), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.about_dev), style = MaterialTheme.typography.bodyMedium)
+            Text(DEVELOPER_EMAIL, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.clickable { open("mailto:$DEVELOPER_EMAIL") })
+        }
+    }
+}
+
+/** Published contact (impressum, privacy policy, About; user decision on 2026-11-28). */
+const val DEVELOPER_EMAIL = "kirill.kronhardt@tu-dortmund.de"
+
+/** The concepts behind Vorsatz (CONCEPT.md §12), as shown in About. */
+private val REFERENCES = listOf(
+    "Kronhardt, K., & Gerken, J. (2026). Systemic Digital Exploitation and Counteractive Persuasive Technologies: intermediate-level concept synthesis from an annotated portfolio. Frontiers in Artificial Intelligence, 9, 1952265." to "https://doi.org/10.3389/frai.2026.1952265",
+    "Fogg, B. J. (2009). A behavior model for persuasive design. Persuasive '09." to "https://doi.org/10.1145/1541948.1541999",
+    "Oinas-Kukkonen, H., & Harjumaa, M. (2009). Persuasive Systems Design: Key issues, process model, and system features. CAIS, 24, 485–500." to "https://doi.org/10.17705/1CAIS.02428",
+    "Gollwitzer, P. M. (1999). Implementation intentions: Strong effects of simple plans. American Psychologist, 54(7), 493–503." to null,
+    "Sheeran, P., & Webb, T. L. (2016). The intention–behavior gap. Social and Personality Psychology Compass, 10(9), 503–518." to null,
+    "Ryan, R. M., & Deci, E. L. (2000). Self-determination theory and the facilitation of intrinsic motivation. American Psychologist, 55(1), 68–78." to null,
+    "Gray, C. M., Santos, C. T., Bielova, N., & Mildner, T. (2024). An ontology of dark patterns knowledge. CHI '24." to "https://doi.org/10.1145/3613904.3642436",
+    "Spiel, K., Hornecker, E., Williams, R. M., & Good, J. (2022). ADHD and technology research – investigated by neurodivergent readers. CHI '22." to "https://doi.org/10.1145/3491102.3517592",
+    "WHO / DIMDI (2005). ICF – International Classification of Functioning, Disability and Health." to null,
+)
+
+@Composable
+private fun LegalText(body: Int) {
+    Text(stringResource(body, DEVELOPER_EMAIL), style = MaterialTheme.typography.bodyMedium,
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp))
+}
+
+private data class Lic(val name: String, val by: String, val license: String, val raw: Int)
+
+@Composable
+private fun LicensesPage() {
+    val c = LocalContext.current
+    val items = listOf(
+        Lic("Vorsatz (code)", "Kirill Kronhardt", "Apache License 2.0", R.raw.license_apache),
+        Lic("Vorsatz (concept, docs, brand)", "Kirill Kronhardt", "CC BY 4.0", R.raw.license_ccby),
+        Lic("Atkinson Hyperlegible Next", "Braille Institute of America", "SIL Open Font License 1.1", R.raw.license_ofl),
+        Lic("Material Symbols (icons)", "Google", "Apache License 2.0", R.raw.license_apache),
+        Lic("AndroidX, Jetpack Compose, Room", "The Android Open Source Project", "Apache License 2.0", R.raw.license_apache),
+        Lic("Kotlin, kotlinx.coroutines", "JetBrains", "Apache License 2.0", R.raw.license_apache),
+    )
+    var showing by remember { mutableStateOf<Lic?>(null) }
+    Page {
+        items.forEach { l -> item { SettingRow(null, l.name, "${l.license} · ${l.by}", onClick = { showing = l }) } }
+    }
+    showing?.let { l ->
+        val text = remember(l.raw) { c.resources.openRawResource(l.raw).bufferedReader().use { it.readText() } }
+        AlertDialog(
+            onDismissRequest = { showing = null },
+            title = { Text(l.license) },
+            text = { Text(text, style = MaterialTheme.typography.bodySmall, modifier = Modifier.verticalScroll(rememberScrollState())) },
+            confirmButton = { TextButton(onClick = { showing = null }) { Text(stringResource(R.string.close)) } },
+        )
+    }
+}
+
+@Composable
+private fun DeveloperPage(vm: LockViewModel, onLeave: () -> Unit) {
+    Page {
+        item { InfoCard(listOf(stringResource(R.string.settings_developer), stringResource(R.string.dev_info))) }
+        item { SettingRow(R.drawable.ic_lock, stringResource(R.string.settings_test_lock), stringResource(R.string.settings_test_lock_sub), onClick = { vm.testLock() }) }
+        item { SettingRow(R.drawable.ic_close, stringResource(R.string.dev_off), null, onClick = { vm.devMode = false; onLeave() }) }
+    }
+}

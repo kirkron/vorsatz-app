@@ -15,21 +15,39 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-/** Grouping of the task list (FR-TSK-8, prototype "Due / Needs planning / Other"). Pure, so it's testable. */
-object TaskGroups {
-    data class Groups(val due: List<TaskEntity>, val planning: List<TaskEntity>, val other: List<TaskEntity>)
+/**
+ * Order of the task list (D-68, user feedback): tasks without a date first (in practice the "soon" ones), then by
+ * date (deadline, or the next due date of a recurring task), under light date headings. Needs planning and repeating
+ * are tags on the card, not groups. A recurring task that is done until its next due date is marked as resting.
+ * Pure, so it's testable.
+ */
+object TaskList {
+    enum class Bucket { NO_DATE, TODAY, TOMORROW, THIS_WEEK, LATER }
+    data class Section(val bucket: Bucket, val tasks: List<TaskEntity>)
 
-    fun isDue(t: TaskEntity, today: LocalDate): Boolean {
-        val deadlineSoon = t.deadline != null && !t.deadline.isAfter(today.plusDays(7))
-        val recurringDue = t.recurrence() != Recurrence.None && t.nextDueDate != null && !t.nextDueDate.minusDays(t.leadDays.toLong()).isAfter(today)
-        return deadlineSoon || recurringDue
+    /** The date a task is ordered by: its deadline, or for recurring tasks the next due date. */
+    fun dateOf(t: TaskEntity): LocalDate? = t.deadline ?: t.nextDueDate.takeIf { t.recurrence() != Recurrence.None }
+
+    /** A recurring task that was done and isn't due yet (lead days counted): "Done until …". */
+    fun resting(t: TaskEntity, today: LocalDate): Boolean =
+        t.recurrence() != Recurrence.None && t.lastCompletedAt != null && t.nextDueDate != null &&
+            t.nextDueDate.minusDays(t.leadDays.toLong()).isAfter(today)
+
+    fun bucket(t: TaskEntity, today: LocalDate): Bucket {
+        val d = dateOf(t) ?: return Bucket.NO_DATE
+        return when {
+            !d.isAfter(today) -> Bucket.TODAY                 // incl. overdue
+            d == today.plusDays(1) -> Bucket.TOMORROW
+            !d.isAfter(today.plusDays(7)) -> Bucket.THIS_WEEK
+            else -> Bucket.LATER
+        }
     }
 
-    fun of(tasks: List<TaskEntity>, today: LocalDate): Groups {
-        val (due, rest) = tasks.partition { isDue(it, today) }
-        val (planning, other) = rest.partition { it.needsPlanning }
-        val byDate = compareBy<TaskEntity, LocalDate?>(nullsLast()) { it.deadline ?: it.nextDueDate }.thenBy { it.createdAt }
-        return Groups(due.sortedWith(byDate), planning.sortedWith(byDate), other.sortedWith(byDate))
+    fun sections(tasks: List<TaskEntity>, today: LocalDate): List<Section> {
+        val order = compareBy<TaskEntity, LocalDate?>(nullsFirst()) { dateOf(it) }
+            .thenBy { resting(it, today) }                       // within a day, what's still to do comes first
+            .thenBy { it.createdAt }
+        return tasks.sortedWith(order).groupBy { bucket(it, today) }.toSortedMap().map { (b, l) -> Section(b, l) }
     }
 }
 
@@ -43,7 +61,7 @@ class TasksViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = (app as VorsatzApp).tasks
     private val today = MutableStateFlow(LocalDate.now())
 
-    val groups: StateFlow<TaskGroups.Groups?> = combine(repo.observeOpen(), today) { tasks, d -> TaskGroups.of(tasks, d) }
+    val sections: StateFlow<List<TaskList.Section>?> = combine(repo.observeOpen(), today) { tasks, d -> TaskList.sections(tasks, d) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val _events = MutableSharedFlow<TaskEvent>(extraBufferCapacity = 8)

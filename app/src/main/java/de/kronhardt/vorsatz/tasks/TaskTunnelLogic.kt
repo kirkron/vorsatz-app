@@ -46,7 +46,8 @@ object TunnelLogic {
         if (d.deadline != null) add(Step.TIME)
         add(Step.REPEAT)
         when (d.repeat) { RepeatKind.FIXED -> add(Step.FIXED); RepeatKind.AFTER -> add(Step.AFTER); else -> {} }
-        add(Step.FIRST); add(Step.NOTES); add(Step.SUMMARY)
+        // D-67: the first-tiny-step question was dropped (it stayed empty in practice); notes remain
+        add(Step.NOTES); add(Step.SUMMARY)
     }
 
     /** "3 / 7" style progress: index of the current step and number of question steps (excl. summary). */

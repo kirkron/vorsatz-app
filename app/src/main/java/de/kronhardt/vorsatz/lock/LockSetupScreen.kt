@@ -88,13 +88,19 @@ fun LockSetupScreen(vm: LockViewModel, start: LockSetupStep, onClose: () -> Unit
     LaunchedEffect(Unit) { vm.loadApps() }
     LifecycleResumeEffect(Unit) { vm.refreshStatus(); onPauseOrDispose { } }
     // suggestions are pre-ticked; the user unticks what they need in the morning (prototype "block" step)
-    LaunchedEffect(installed) { if (selected == null && installed != null) selected = installed!!.filter { it.suggest != null && !it.alwaysAllowed }.mapTo(HashSet()) { it.packageName } }
+    val rules by vm.rules.collectAsStateWithLifecycle()
+    // first setup: the distracting suggestions are pre-ticked; running it again starts from the current blocklist
+    LaunchedEffect(installed) {
+        if (selected == null && installed != null) selected =
+            if (vm.setupDone && rules.isNotEmpty()) rules.mapTo(HashSet()) { it.packageName }
+            else installed!!.filter { it.suggest != null && !it.alwaysAllowed }.mapTo(HashSet()) { it.packageName }
+    }
     val notif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { vm.refreshStatus() }
 
     val i = list.indexOf(step).coerceAtLeast(0)
     fun back() { if (i == 0) onClose() else step = list[i - 1] }
     fun next() {
-        if (step == LockSetupStep.BLOCK) vm.finishSetup(installed.orEmpty().filter { it.packageName in selected.orEmpty() })
+        if (step == LockSetupStep.BLOCK) vm.finishSetup(installed.orEmpty().filter { it.packageName in selected.orEmpty() }, all = installed.orEmpty())
         if (i == list.lastIndex) { vm.finishSetup(emptyList()); onClose() } else step = list[i + 1]
     }
     BackHandler { back() }
@@ -153,25 +159,32 @@ fun LockSetupScreen(vm: LockViewModel, start: LockSetupStep, onClose: () -> Unit
                     val apps = installed
                     if (apps == null) CircularProgressIndicator()
                     else {
-                        val suggested = apps.filter { it.suggest != null && !it.alwaysAllowed }
-                        if (suggested.isEmpty()) Body(R.string.setup_block_none)
-                        SuggestCategory.entries.forEach { cat ->
-                            val group = suggested.filter { it.suggest == cat }
-                            if (group.isNotEmpty()) {
-                                Text(stringResource(BlocklistRepository.categoryLabel(cat)), style = MaterialTheme.typography.titleSmall)
-                                group.forEach { a ->
-                                    val on = a.packageName in selected.orEmpty()
-                                    ListItem(
-                                        modifier = Modifier.toggleable(on, role = Role.Checkbox) { v ->
-                                            selected = if (v) selected.orEmpty() + a.packageName else selected.orEmpty() - a.packageName
-                                        },
-                                        leadingContent = { AppIcon(a.packageName) },
-                                        headlineContent = { Text(a.label) },
-                                        trailingContent = { Checkbox(on, onCheckedChange = null) },
-                                    )
-                                }
-                            }
+                        // D-71: every installed app; the especially distracting ones on top (pre-ticked), all others under "Other"
+                        val distracting = apps.filter { it.suggest != null && !it.alwaysAllowed }
+                        val other = apps.filter { it.suggest == null || it.alwaysAllowed }.sortedBy { it.alwaysAllowed }
+                        @Composable
+                        fun row(a: InstalledApp) {
+                            val on = a.packageName in selected.orEmpty()
+                            ListItem(
+                                modifier = if (a.alwaysAllowed) Modifier else Modifier.toggleable(on, role = Role.Checkbox) { v ->
+                                    selected = if (v) selected.orEmpty() + a.packageName else selected.orEmpty() - a.packageName
+                                },
+                                leadingContent = { AppIcon(a.packageName) },
+                                headlineContent = { Text(a.label, color = if (a.alwaysAllowed) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface) },
+                                supportingContent = when {
+                                    a.alwaysAllowed -> { { Text(stringResource(R.string.always_allowed)) } }
+                                    a.suggest != null -> { { Text(stringResource(BlocklistRepository.categoryLabel(a.suggest))) } }
+                                    else -> null
+                                },
+                                trailingContent = { if (!a.alwaysAllowed) Checkbox(on, onCheckedChange = null) },
+                            )
                         }
+                        Text(stringResource(R.string.setup_block_distracting), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                        if (distracting.isEmpty()) Body(R.string.setup_block_none)
+                        distracting.sortedWith(compareBy<InstalledApp> { it.suggest!!.ordinal }.thenBy { it.label.lowercase() }).forEach { row(it) }
+                        Text(stringResource(R.string.setup_block_other), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(top = 8.dp))
+                        other.forEach { row(it) }
                         Text(stringResource(R.string.setup_block_more), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }

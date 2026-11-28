@@ -380,7 +380,6 @@ private fun Summary(s: TunnelState, vm: TaskEditorViewModel, today: LocalDate) {
                 d.deadlineTime?.let { c.getString(R.string.s_deadline_by, date, shortTime(it)) } ?: date
             } ?: c.getString(R.string.s_none)))
             add(Triple(Step.REPEAT, R.string.s_repeats, TaskFormat.recurrence(c, d.toRecurrence())))
-            add(Triple(Step.FIRST, R.string.s_first, d.firstStep.ifBlank { c.getString(R.string.s_none) }))
             add(Triple(Step.NOTES, R.string.s_notes, d.notes.ifBlank { c.getString(R.string.s_none) } +
                 if (d.attachments.isEmpty()) "" else " · " + c.resources.getQuantityString(R.plurals.images_count, d.attachments.size, d.attachments.size)))
         }

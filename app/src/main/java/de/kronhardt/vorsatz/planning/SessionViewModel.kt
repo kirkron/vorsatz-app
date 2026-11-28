@@ -59,6 +59,8 @@ data class SessionUi(
     val config: EngineConfig = EngineConfig(),
     /** The plannable part of the day (from now); null when the day window is over. */
     val window: Interval? = null,
+    /** D-74: the whole rest of the day (until midnight); blocks can be placed anywhere in it. */
+    val planWindow: Interval? = null,
     /** The whole day window (dayStart–dayEnd) drawn by the grid. */
     val grid: Interval? = null,
     val events: List<EventInstance> = emptyList(),
@@ -72,6 +74,10 @@ data class SessionUi(
     val minimalCandidates: List<Candidate> = emptyList(),
     val minimalPick: MinimalPick? = null,
     val foresight: List<ForesightDay> = emptyList(),
+    /** D-72: the look-ahead quiz; null = nothing to ask about (then scrolling to the end is enough). */
+    val quiz: ForesightQuiz.Question? = null,
+    val quizSolved: Boolean = false,
+    val quizMissed: Boolean = false,
     val written: Int = 0,
     val result: TodayResult? = null,
     val writeTargets: List<DeviceCalendar> = emptyList(),
@@ -88,8 +94,13 @@ data class SessionUi(
     /** Steps in this session: (Yesterday) → today → foresight. */
     val totalSteps: Int get() = if (showsYesterday) 3 else 2
     /** The today step may continue: something changed (here or in Calendar), or blocks are waiting to be written. */
-    val canContinue: Boolean get() = changed || plan.accepted.isNotEmpty()
-    fun ctx(): PlanContext = PlanContext(day, window, Engine.busy(events, window ?: Interval(now, now)), tasks.values.toList(), scheduledTaskIds, config)
+    val canContinue: Boolean get() = changed || plan.hasWrites
+    /** Events of committed blocks that are part of the plan (or taken out): not busy time any more (D-73). */
+    val hiddenEventIds: Set<Long> get() = (plan.accepted + plan.removed).mapNotNullTo(HashSet()) { it.committed?.eventId }
+    fun ctx(): PlanContext = PlanContext(day, window, Engine.busy(events.filterNot { it.eventId in hiddenEventIds }, planWindow ?: window ?: Interval(now, now)),
+        tasks.values.toList(), scheduledTaskIds, config, planWindow)
+    /** D-74: is the day (window) almost full with the planned blocks? */
+    fun tooFull(): Boolean = PlanOps.tooFull(ctx(), plan)
 }
 
 /** A snackbar to show; [undo] restores the state before the action (D-30). */
@@ -135,7 +146,7 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         val now = Instant.now()
         val day = LocalDate.now(zone).plusDays(if (tomorrow) 1 else 0)
         // FR-MON-3: the calibration factor, only once the user accepted it
-        val config = EngineConfig(visualMinMin = visualMinMin, calibration = vapp.calibration.applied)
+        val config = EngineConfig(visualMinMin = visualMinMin, calibration = vapp.calibration.applied, zone = zone)
         startedAt = now
         // the morning after evening pre-planning starts with the re-check (FR-PLN-10)
         val recheck = !tomorrow && vapp.trigger.isPreplanned(day)
@@ -156,20 +167,32 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
             val events = loadDay(day, zone)
             snapshot = SnapshotDiff.of(events)
             val tasks = vapp.tasks.observeOpen().first().associateBy { it.id }
-            val scheduled = db.planning().blocksOn(day).mapTo(HashSet()) { it.taskId }
+            val dayBlocks = db.planning().blocksOn(day)
+            val scheduled = dayBlocks.mapTo(HashSet()) { it.taskId }
             val cals = calendarRepo.calendars()
             val window = Engine.window(day, zone, now, config)
+            val fullDay = config.copy(dayStart = java.time.LocalTime.MIDNIGHT, dayEnd = java.time.LocalTime.MIDNIGHT)
             val s = _ui.value.copy(
                 loading = false, events = events, calendars = cals, tasks = tasks, window = window,
-                grid = Engine.window(day, zone, day.atStartOfDay(zone).toInstant(), config),
+                // D-74: the grid shows the whole day, 00:00–24:00
+                grid = Engine.window(day, zone, day.atStartOfDay(zone).toInstant(), fullDay),
+                planWindow = Engine.window(day, zone, now, fullDay),
                 plannedEventIds = plannedEventIds(), writeTargets = WriteTarget.candidates(getApplication(), cals), scheduledTaskIds = scheduled,
             )
             // FR-PLN-2: the Yesterday card first, in normal mode, if yesterday had blocks
             val yesterday = if (mode == SessionMode.NORMAL) db.planning().blocksOn(day.minusDays(1)) else emptyList()
             val emergency = if (yesterday.isNotEmpty())
                 db.lock().emergencyCount(day.minusDays(1).atStartOfDay(zone).toInstant(), day.atStartOfDay(zone).toInstant()) else 0
-            _ui.value = s.copy(
-                plan = PlanOps.initial(s.ctx()), yesterday = yesterday, yesterdayEmergency = emergency, showsYesterday = yesterday.isNotEmpty(),
+            // D-73: today's blocks that haven't started yet are editable in the grid
+            val windowStart = Engine.window(day, zone, now, fullDay)?.start
+            val committed = dayBlocks.filter { windowStart != null && !it.start.isBefore(windowStart) }.mapIndexed { i, b ->
+                val dur = Duration.between(b.start, b.end).toMinutes()
+                PlanItem(i + 1L, b.taskId, de.kronhardt.vorsatz.engine.BlockKind.valueOf(b.kind), b.start, dur, false,
+                    PlanItem.Committed(b.id, b.eventId, b.title, b.start, dur))
+            }
+            val withCommitted = s.copy(plan = TodayPlan(accepted = committed))
+            _ui.value = withCommitted.copy(
+                plan = PlanOps.initial(withCommitted.ctx(), committed), yesterday = yesterday, yesterdayEmergency = emergency, showsYesterday = yesterday.isNotEmpty(),
                 step = if (yesterday.isNotEmpty()) SessionStep.YESTERDAY else s.step,
             )
             watching = launch { calendarRepo.changes().collect { onCalendarChanged() } }
@@ -347,8 +370,9 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
     // ---------------- writing (D-3, D-20, §7.3) ----------------
 
     fun blockTitle(item: PlanItem): String {
+        item.committed?.let { return it.title }
         val t = _ui.value.tasks[item.taskId] ?: return ""
-        return BlockFormat.title(t.title, t.firstStep, item.kind, str(R.string.plan_prefix))
+        return BlockFormat.title(t.title, item.kind, str(R.string.plan_prefix))
     }
 
     /** The calendar blocks go to: the remembered choice if still valid, the only candidate, or null (ask). */
@@ -367,15 +391,39 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
     /** "Make changes": the normal today step; edits count as a change. */
     fun recheckEdit() { _ui.value = _ui.value.copy(step = SessionStep.TODAY) }
 
-    /** Writes all added blocks (each was accepted with [Add], D-3) and moves on to foresight. */
-    fun writeAccepted(calendar: DeviceCalendar) {
+    /**
+     * Writes the plan (D-3): new blocks (each accepted with [Add]) into [calendar], moved or resized committed blocks
+     * updated in place, removed ones deleted from the calendar (D-73). Then on to foresight.
+     */
+    fun writeAccepted(calendar: DeviceCalendar?) {
         val s = _ui.value
-        val items = s.plan.accepted.sortedBy { it.start }
-        if (items.isEmpty()) return
+        val items = s.plan.newBlocks.sortedBy { it.start }
+        if (!s.plan.hasWrites) return
         viewModelScope.launch {
             var written = 0
             val failed = runCatching {
+                for (item in s.plan.changedBlocks) {
+                    val cm = item.committed ?: continue
+                    writer.update(cm.eventId, item.start, item.end)
+                    db.planning().block(cm.blockId)?.let { b ->
+                        val nb = b.copy(start = item.start, end = item.end, day = item.start.atZone(s.zone).toLocalDate())
+                        db.planning().updateBlock(nb); vapp.checkIns.schedule(nb)
+                    }
+                    written++
+                }
+                for (item in s.plan.removed) {
+                    val cm = item.committed ?: continue
+                    writer.delete(cm.eventId)
+                    db.planning().block(cm.blockId)?.let { db.planning().updateBlock(it.copy(scheduled = false)) }
+                    vapp.checkIns.cancel(cm.blockId)
+                    written++
+                }
+                setPlan(_ui.value.plan.let { p -> p.copy(removed = emptyList(), accepted = p.accepted.map { a ->
+                    a.committed?.let { cm -> a.copy(committed = cm.copy(origStart = a.start, origDurationMin = a.durationMin)) } ?: a
+                }) })
+                if (items.isNotEmpty() && calendar == null) error("no calendar")
                 for (item in items) {
+                    calendar ?: break
                     val t = s.tasks[item.taskId] ?: continue
                     val title = blockTitle(item)
                     val eventId = writer.insert(calendar.id, NewEvent(title, BlockFormat.description(t.notes), item.start, item.end), s.zone, REMINDER_MIN)
@@ -425,7 +473,7 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
     fun yesterdayContinue() = viewModelScope.launch {
         val tasks = vapp.tasks.observeOpen().first().associateBy { it.id }
         val s = _ui.value.copy(tasks = tasks, step = SessionStep.TODAY)
-        _ui.value = s.copy(plan = PlanOps.initial(s.ctx()))
+        _ui.value = s.copy(plan = PlanOps.initial(s.ctx(), s.plan.accepted.filter { it.committed != null }))
     }
 
     // ---------------- foresight (FR-PLN-7) ----------------
@@ -442,7 +490,8 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         val tasks = vapp.tasks.observeOpen().first()
         val scheduledAhead = db.planning().scheduledFrom(s.day).mapTo(HashSet()) { it.taskId }
         // Each section lists what falls due since the previous one, so a task appears once (D-53).
-        val offsets = listOf(7, 14, 28)
+        // D-72: tomorrow too, next to the same weekday in 1, 2 and 4 weeks
+        val offsets = listOf(1, 7, 14, 28)
         val days = offsets.mapIndexed { i, off ->
             val date = s.day.plusDays(off.toLong())
             val from = if (i == 0) s.day else s.day.plusDays(offsets[i - 1].toLong())
@@ -450,7 +499,28 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
                 .sortedBy { it.deadline }
             ForesightDay(off, date, loadDay(date, s.zone), due)
         }
-        _ui.value = _ui.value.copy(foresight = days)
+        val cur = _ui.value
+        val candidates = ForesightQuiz.candidates(days.map { it.offsetDays to it.events })
+        // keep a running question when the sections are only refreshed (e.g. after adding a prep task)
+        val keep = cur.quiz?.takeIf { q -> candidates.any { it.key == q.key } }
+        _ui.value = cur.copy(foresight = days, quiz = keep ?: ForesightQuiz.next(candidates, null, kotlin.random.Random.Default),
+            quizSolved = cur.quizSolved && keep != null)
+        logQuiz(_ui.value.quiz)
+    }
+
+    /** The quiz answer: right → Done unlocks; wrong → a different event is asked (D-72). */
+    fun answerQuiz(offsetDays: Int) {
+        val s = _ui.value
+        val q = s.quiz ?: return
+        if (offsetDays == q.offsetDays) { _ui.value = s.copy(quizSolved = true, quizMissed = false); return }
+        val candidates = ForesightQuiz.candidates(s.foresight.map { it.offsetDays to it.events })
+        _ui.value = s.copy(quiz = ForesightQuiz.next(candidates, q, kotlin.random.Random.Default), quizMissed = true)
+        logQuiz(_ui.value.quiz)
+    }
+
+    /** Debug builds only (D-55): tools/e2e reads the answer, because the flows can't know the random question. */
+    private fun logQuiz(q: ForesightQuiz.Question?) {
+        if (BuildConfig.DEBUG && q != null) android.util.Log.d("VorsatzE2E", "quiz ${q.offsetDays} ${q.title}")
     }
 
     /** [Done] on foresight: the session is complete (FR-PLN-7/8). */

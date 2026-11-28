@@ -45,6 +45,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -95,6 +98,8 @@ fun TodayScreen(state: TodayState, a: TodayActions, snackbar: androidx.compose.m
 
 @Composable
 private fun Agenda(state: TodayState, dateText: String, a: TodayActions) {
+    var editing by remember { mutableStateOf<de.kronhardt.vorsatz.data.PlannedBlockEntity?>(null) }
+    editing?.let { b -> BlockEditDialog(b, state.zone, a, onDismiss = { editing = null }) }
     val allDay = state.events.filter { it.allDay }
     val timed = state.events.filterNot { it.allDay }
     val time = rememberTimeFormatter(state.zone)
@@ -138,7 +143,7 @@ private fun Agenda(state: TodayState, dateText: String, a: TodayActions) {
         items(timed, key = { it.instanceKey }) { e ->
             val block = state.blocks[e.eventId]
             EventRow(e, time, planned = e.eventId in state.plannedEventIds, block = block,
-                onTap = { if (block != null) a.onOpenTask(block.taskId) else a.onOpenEvent(e.eventId) },
+                onTap = { if (block != null) editing = block else a.onOpenEvent(e.eventId) },
                 onCheck = { block?.let(a.onCheck) })
         }
     }
@@ -211,7 +216,55 @@ data class TodayActions(
     val onCheck: (de.kronhardt.vorsatz.data.PlannedBlockEntity) -> Unit,
     val onCalibrationAccept: (de.kronhardt.vorsatz.monitor.Calibration.Offer) -> Unit,
     val onCalibrationDecline: (de.kronhardt.vorsatz.monitor.Calibration.Offer) -> Unit,
+    val onEditBlock: (de.kronhardt.vorsatz.data.PlannedBlockEntity, Instant, Long) -> Unit,
+    val onRemoveBlock: (de.kronhardt.vorsatz.data.PlannedBlockEntity) -> Unit,
 )
+
+/** Tapping a Vorsatz block on Today (D-73): change start or length, remove it from the calendar, or open its task. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun BlockEditDialog(b: de.kronhardt.vorsatz.data.PlannedBlockEntity, zone: java.time.ZoneId, a: TodayActions, onDismiss: () -> Unit) {
+    val c = LocalContext.current
+    val time = rememberTimeFormatter(zone)
+    val origMin = java.time.Duration.between(b.start, b.end).toMinutes()
+    var start by remember(b.id) { mutableStateOf(b.start) }
+    var minutes by remember(b.id) { mutableStateOf(origMin) }
+    var pickTime by remember { mutableStateOf(false) }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(b.title) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.material3.ListItem(
+                    modifier = Modifier.clickable { pickTime = true },
+                    headlineContent = { Text(stringResource(R.string.block_start)) },
+                    trailingContent = { Text(time(start), style = MaterialTheme.typography.titleMedium) },
+                )
+                Text(stringResource(R.string.block_length), style = MaterialTheme.typography.labelLarge)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    (listOf(15L, 30L, 45L, 60L, 90L, 120L) + origMin).distinct().sorted().forEach { m ->
+                        androidx.compose.material3.FilterChip(selected = minutes == m, onClick = { minutes = m },
+                            label = { Text(de.kronhardt.vorsatz.tasks.TaskFormat.duration(c, m.toInt())) })
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    androidx.compose.material3.TextButton(onClick = { onDismiss(); a.onOpenTask(b.taskId) }) { Text(stringResource(R.string.block_open_task)) }
+                    androidx.compose.material3.TextButton(onClick = { onDismiss(); a.onRemoveBlock(b) }) { Text(stringResource(R.string.remove_from_calendar)) }
+                }
+            }
+        },
+        confirmButton = {
+            androidx.compose.material3.TextButton(enabled = start != b.start || minutes != origMin, onClick = { onDismiss(); a.onEditBlock(b, start, minutes) }) {
+                Text(stringResource(R.string.save))
+            }
+        },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+    if (pickTime) de.kronhardt.vorsatz.lock.TimeDialog(start.atZone(zone).toLocalTime(), onDismiss = { pickTime = false }) { t ->
+        pickTime = false
+        start = b.start.atZone(zone).toLocalDate().atTime(t).atZone(zone).toInstant()
+    }
+}
 
 /** FR-MON-3: the measured ratio, offered once with a choice; never applied silently. */
 @Composable

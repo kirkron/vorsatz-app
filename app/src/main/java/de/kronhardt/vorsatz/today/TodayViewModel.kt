@@ -82,6 +82,43 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
         })
     }
 
+    // ---------------- editing a block from Today (D-73) ----------------
+
+    private val writer by lazy { de.kronhardt.vorsatz.calendar.EventWriter(getApplication<Application>().contentResolver) }
+
+    /** Moves/resizes a block in the calendar; the check-in follows the new end. */
+    fun editBlock(block: de.kronhardt.vorsatz.data.PlannedBlockEntity, start: java.time.Instant, minutes: Long) = viewModelScope.launch {
+        val app = getApplication<VorsatzApp>()
+        val end = start.plus(java.time.Duration.ofMinutes(minutes))
+        runCatching { writer.update(block.eventId, start, end) }.onFailure { e -> _events.emit(Event.Snack(app.getString(R.string.s_write_failed, e.message ?: ""), null)); return@launch }
+        val nb = block.copy(start = start, end = end, day = start.atZone(java.time.ZoneId.systemDefault()).toLocalDate())
+        planning.updateBlock(nb); app.checkIns.schedule(nb)
+        reload()
+        _events.emit(Event.Snack(app.getString(R.string.snack_block_moved, block.title), {
+            viewModelScope.launch {
+                writer.update(block.eventId, block.start, block.end); planning.updateBlock(block); app.checkIns.schedule(block); reload()
+            }
+        }))
+    }
+
+    /** Removes a block from the calendar (with Undo, which writes it again). */
+    fun removeBlock(block: de.kronhardt.vorsatz.data.PlannedBlockEntity) = viewModelScope.launch {
+        val app = getApplication<VorsatzApp>()
+        runCatching { writer.delete(block.eventId) }
+        planning.updateBlock(block.copy(scheduled = false)); app.checkIns.cancel(block.id)
+        reload()
+        _events.emit(Event.Snack(app.getString(R.string.snack_block_removed, block.title), {
+            viewModelScope.launch {
+                val notes = app.tasks.get(block.taskId)?.notes.orEmpty()
+                val id = writer.insert(block.calendarId, de.kronhardt.vorsatz.calendar.NewEvent(block.title,
+                    de.kronhardt.vorsatz.planning.BlockFormat.description(notes), block.start, block.end),
+                    java.time.ZoneId.systemDefault(), de.kronhardt.vorsatz.planning.SessionViewModel.REMINDER_MIN)
+                val back = block.copy(eventId = id, scheduled = true)
+                planning.updateBlock(back); app.checkIns.schedule(back); reload()
+            }
+        }))
+    }
+
     fun acceptCalibration(o: de.kronhardt.vorsatz.monitor.Calibration.Offer) = viewModelScope.launch {
         val app = getApplication<VorsatzApp>()
         app.calibration.accept(o)

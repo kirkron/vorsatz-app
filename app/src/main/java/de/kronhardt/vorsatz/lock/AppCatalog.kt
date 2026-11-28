@@ -32,7 +32,7 @@ class AppCatalog(private val context: Context) {
                 InstalledApp(
                     packageName = ai.packageName,
                     label = pm.getApplicationLabel(ai).toString(),
-                    suggest = BlockRules.suggest(ai.packageName, ai.category, ai.packageName in browsers),
+                    suggest = BlockRules.suggest(ai.packageName, ai.category, ai.packageName in browsers, isGame(ai)),
                     alwaysAllowed = ai.packageName in fixed,
                 )
             }
@@ -41,8 +41,12 @@ class AppCatalog(private val context: Context) {
 
     fun describe(pkg: String): InstalledApp? = runCatching {
         val ai = pm.getApplicationInfo(pkg, 0)
-        InstalledApp(pkg, pm.getApplicationLabel(ai).toString(), BlockRules.suggest(pkg, ai.category, pkg in browsers()), pkg in fixedAllowed())
+        InstalledApp(pkg, pm.getApplicationLabel(ai).toString(), BlockRules.suggest(pkg, ai.category, pkg in browsers(), isGame(ai)), pkg in fixedAllowed())
     }.getOrNull()
+
+    /** Older games declare only android:isGame (FLAG_IS_GAME) instead of the game category. */
+    @Suppress("DEPRECATION")
+    private fun isGame(ai: android.content.pm.ApplicationInfo) = ai.flags and android.content.pm.ApplicationInfo.FLAG_IS_GAME != 0
 
     fun label(pkg: String): String = runCatching { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg)
 

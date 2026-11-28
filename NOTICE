@@ -1,0 +1,17 @@
+Vorsatz
+Copyright 2026 Kirill Kronhardt
+
+The source code of Vorsatz (app/, tools/, brand/tools/, build files) is licensed under the
+Apache License, Version 2.0 (see LICENSE).
+
+The concept and specification (CONCEPT.md), documentation (README.md, CLAUDE.md, *.md), the click
+prototype (prototype/) and the brand assets (brand/, except brand/tools/) are licensed under the
+Creative Commons Attribution 4.0 International License (CC BY 4.0, see LICENSE-docs.txt).
+Attribution: "Vorsatz by Kirill Kronhardt".
+
+Third-party components:
+- Atkinson Hyperlegible Next, Copyright Braille Institute of America, Inc.,
+  SIL Open Font License 1.1 (see licenses/OFL-AtkinsonHyperlegibleNext.txt)
+- Material Symbols icons, Copyright Google LLC, Apache License 2.0
+- AndroidX / Jetpack Compose / Room, The Android Open Source Project, Apache License 2.0
+- Kotlin and kotlinx.coroutines, JetBrains s.r.o., Apache License 2.0

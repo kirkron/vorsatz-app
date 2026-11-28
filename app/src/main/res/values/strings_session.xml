@@ -98,7 +98,7 @@
 
     <!-- Foresight (FR-PLN-7) -->
     <string name="step_foresight">Looking ahead</string>
-    <string name="foresight_q">Same day, further out</string>
+    <string name="foresight_q">Tomorrow, and the same day further out</string>
     <string name="foresight_sub">Anything to prepare? Use the + next to an event to add a prep task.</string>
     <plurals name="in_weeks">
         <item quantity="one">In %d week</item>
@@ -124,4 +124,19 @@
     <string name="a11y_later">15 minutes later</string>
     <string name="a11y_longer">5 minutes longer</string>
     <string name="a11y_shorter">5 minutes shorter</string>
+    <string name="quiz_q">Quick check: when is “%1$s”?</string>
+    <string name="quiz_other">Not that one. Here’s another.</string>
+    <string name="quiz_right">Right: “%1$s” is %2$s.</string>
+    <string name="quiz_hint">Answer the question above to finish</string>
+    <string name="write_changes_title">Change your calendar?</string>
+    <string name="write_moved">%1$s → %2$s (%3$s)</string>
+    <string name="write_removed">Remove “%1$s”</string>
+    <string name="changes_count">%1$d changed</string>
+    <string name="removed_count">%1$d removed</string>
+    <string name="remove_from_calendar">Remove from calendar</string>
+    <string name="too_much_title">This may be too much</string>
+    <string name="too_much_body">Less than an hour of today stays free. That’s fine if it’s what you want. Keep it like this?</string>
+    <string name="too_much_body_tomorrow">Less than an hour of tomorrow stays free. That’s fine if it’s what you want. Keep it like this?</string>
+    <string name="too_much_keep">Keep it</string>
+    <string name="too_much_change">Change the plan</string>
 </resources>

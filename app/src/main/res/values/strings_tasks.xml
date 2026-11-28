@@ -171,4 +171,12 @@
         <item quantity="one">%d image</item>
         <item quantity="other">%d images</item>
     </plurals>
+    <string name="tasks_no_date">No date</string>
+    <string name="tasks_today">Today</string>
+    <string name="tasks_tomorrow">Tomorrow</string>
+    <string name="tasks_this_week">This week</string>
+    <string name="tasks_later">Later</string>
+    <string name="meta_plan_block">30 min to plan it</string>
+    <string name="meta_done_until">Done · next %1$s</string>
+    <string name="complete_again">%1$s is done for now. Complete it again early</string>
 </resources>

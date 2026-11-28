@@ -18,7 +18,14 @@ data class PlanItem(
     val start: Instant,
     val durationMin: Long,
     val noEstimate: Boolean,
+    /** D-73: a block already in the calendar (editable when re-planning); null for a new one. */
+    val committed: Committed? = null,
 ) {
+    /** Where a committed block is in the calendar, and where it was when the session started. */
+    data class Committed(val blockId: Long, val eventId: Long, val title: String, val origStart: Instant, val origDurationMin: Long)
+
+    val isNew: Boolean get() = committed == null
+    val isChanged: Boolean get() = committed != null && (start != committed.origStart || durationMin != committed.origDurationMin)
     val end: Instant get() = start.plus(Duration.ofMinutes(durationMin))
     val interval: Interval get() = Interval(start, end)
     fun footprint(visualMinMin: Long) = Interval(start, start.plus(Duration.ofMinutes(maxOf(durationMin, visualMinMin))))
@@ -30,12 +37,17 @@ data class PlanItem(
  */
 data class PlanContext(
     val day: LocalDate,
+    /** The day window (08–22 by default): where suggestions go, and what counts for "is the day too full". */
     val window: Interval?,
     val busy: List<Interval>,
     val tasks: List<TaskEntity>,
     val scheduledTaskIds: Set<Long>,
     val config: EngineConfig,
-)
+    /** D-74: where blocks can be moved and resized by hand: the whole day (night owls, night tasks). */
+    val planWindow: Interval? = null,
+) {
+    val dragWindow: Interval? get() = planWindow ?: window
+}
 
 /** State of the today step: suggestions, added blocks, set-aside tasks, "doesn't fit today" tasks. */
 data class TodayPlan(
@@ -44,8 +56,14 @@ data class TodayPlan(
     val setAside: List<Long> = emptyList(),
     val nofit: List<Long> = emptyList(),
     val nextId: Long = 1,
+    /** D-73: committed blocks taken out of the plan; removed from the calendar on Continue. */
+    val removed: List<PlanItem> = emptyList(),
 ) {
     val taskIdsInPlay: Set<Long> get() = (proposals + accepted).mapTo(HashSet()) { it.taskId }
+    val newBlocks: List<PlanItem> get() = accepted.filter { it.isNew }
+    val changedBlocks: List<PlanItem> get() = accepted.filter { it.isChanged }
+    /** Something to write to the calendar on Continue. */
+    val hasWrites: Boolean get() = newBlocks.isNotEmpty() || changedBlocks.isNotEmpty() || removed.isNotEmpty()
 }
 
 /**
@@ -54,16 +72,28 @@ data class TodayPlan(
  */
 object PlanOps {
 
-    fun initial(ctx: PlanContext): TodayPlan {
-        val w = ctx.window ?: return TodayPlan()
+    /**
+     * The first plan of a session. [committed] = blocks already in the calendar that can still be changed (D-73); they
+     * start as added blocks, and the busy time in [ctx] must not contain their events.
+     */
+    fun initial(ctx: PlanContext, committed: List<PlanItem> = emptyList()): TodayPlan {
+        var id = (committed.maxOfOrNull { it.id } ?: 0L) + 1
+        val w = ctx.window ?: return TodayPlan(accepted = committed, nextId = id)
         val c = ctx.config
-        val r = Engine.place(Engine.candidates(ctx.tasks, ctx.day, ctx.scheduledTaskIds, emptySet(), c), Engine.freeSlots(ctx.busy, w, c), ctx.day, c)
-        var id = 1L
+        val r = Engine.place(Engine.candidates(ctx.tasks, ctx.day, ctx.scheduledTaskIds, emptySet(), c),
+            Engine.freeSlots(ctx.busy + committed.map { it.interval }, w, c), ctx.day, c)
         return TodayPlan(
             proposals = r.proposals.map { PlanItem(id++, it.taskId, it.kind, it.interval.start, it.interval.minutes, it.noEstimate) },
+            accepted = committed,
             nofit = r.doesntFit.map { it.taskId },
             nextId = id,
         )
+    }
+
+    /** D-73: a committed block is taken out of the plan; it is removed from the calendar on Continue. */
+    fun removeCommitted(p: TodayPlan, id: Long): TodayPlan? {
+        val item = p.accepted.find { it.id == id && it.committed != null } ?: return null
+        return p.copy(accepted = p.accepted - item, removed = p.removed + item)
     }
 
     /** [Add]: the suggestion becomes an added block (not written yet). */
@@ -81,7 +111,8 @@ object PlanOps {
     /** "Remove from plan": the added block goes back to being a suggestion, at its place if its card fits there. */
     fun unaccept(ctx: PlanContext, p: TodayPlan, id: Long): TodayPlan? {
         val item = p.accepted.find { it.id == id } ?: return null
-        val w = ctx.window ?: return null
+        if (item.committed != null) return removeCommitted(p, id)
+        val w = ctx.dragWindow ?: return null
         val rest = p.copy(accepted = p.accepted - item)
         val c = ctx.config
         val start = Layout.nearestFree(maxOf(item.durationMin, c.visualMinMin), item.start, occupied(ctx, rest, c), w, c.bufferMin)
@@ -116,7 +147,7 @@ object PlanOps {
      * Null = the drop is refused and everything springs back.
      */
     fun dropSuggestion(ctx: PlanContext, p: TodayPlan, id: Long, want: Instant): TodayPlan? {
-        val w = ctx.window ?: return null
+        val w = ctx.dragWindow ?: return null
         val c = ctx.config
         val cards = p.proposals.map { Layout.Card(it.id, it.start, it.durationMin) }
         val fixed = ctx.busy + p.accepted.map { it.interval }
@@ -127,7 +158,7 @@ object PlanOps {
 
     /** Dragging an added block (FR-PLN-4): snaps to the nearest free start; suggestions don't move for it. */
     fun moveAccepted(ctx: PlanContext, p: TodayPlan, id: Long, want: Instant): TodayPlan? {
-        val w = ctx.window ?: return null
+        val w = ctx.dragWindow ?: return null
         val c = ctx.config
         val item = p.accepted.find { it.id == id } ?: return null
         val others = p.copy(accepted = p.accepted - item)
@@ -138,7 +169,7 @@ object PlanOps {
     /** Longest an added block may get: up to the next obstacle (minus buffer) or the end of the window. */
     fun maxDuration(ctx: PlanContext, p: TodayPlan, id: Long): Long {
         val item = p.accepted.find { it.id == id } ?: return 0
-        val w = ctx.window ?: return item.durationMin
+        val w = ctx.dragWindow ?: return item.durationMin
         val c = ctx.config
         val limit = occupied(ctx, p.copy(accepted = p.accepted - item), c)
             .filter { !it.start.isBefore(item.end) || it.overlaps(item.interval) }
@@ -156,6 +187,18 @@ object PlanOps {
     }
 
     const val MIN_BLOCK_MIN = 10L
+
+    /** D-74: below this many free minutes left in the day window, Continue asks "This may be too much". */
+    const val TOO_FULL_MIN = 60L
+
+    /** Free minutes left in the day window with the planned blocks (suggestions don't count). Null: no window left. */
+    fun freeMinutes(ctx: PlanContext, p: TodayPlan): Long? {
+        val w = ctx.window ?: return null
+        return Engine.freeSlots(ctx.busy + p.accepted.map { it.interval }, w, ctx.config.copy(minSlotMin = 1)).sumOf { it.minutes }
+    }
+
+    /** Planning as much as one likes is fine, but a day with less than an hour free gets one question first (D-74). */
+    fun tooFull(ctx: PlanContext, p: TodayPlan): Boolean = (freeMinutes(ctx, p) ?: Long.MAX_VALUE) < TOO_FULL_MIN
 
     private fun placeOne(ctx: PlanContext, p: TodayPlan, taskId: Long, newId: Long): PlanItem? {
         val w = ctx.window ?: return null

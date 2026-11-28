@@ -55,8 +55,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-/** One step of the breakdown tunnel (FR-TSK-3): per subtask title → estimate → first step, then "Another one?". */
-enum class PartStep { TITLE, ESTIMATE, FIRST, MORE }
+/** One step of the breakdown tunnel (FR-TSK-3): per subtask title → estimate, then "Another one?" (first step dropped, D-67). */
+enum class PartStep { TITLE, ESTIMATE, MORE }
 
 data class BreakdownState(
     val parent: TaskEntity? = null,
@@ -82,9 +82,10 @@ class BreakdownViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setTitle(t: String) { _state.value = _state.value.copy(current = _state.value.current.copy(title = t)) }
     fun titleDone() { if (_state.value.current.title.isNotBlank()) _state.value = _state.value.copy(step = PartStep.ESTIMATE) }
-    fun estimate(min: Int?) { _state.value = _state.value.copy(current = _state.value.current.copy(estimateMin = min), step = PartStep.FIRST) }
-    fun setFirst(t: String) { _state.value = _state.value.copy(current = _state.value.current.copy(firstStep = t)) }
-    fun firstDone() { val s = _state.value; _state.value = s.copy(parts = s.parts + s.current, current = TaskDraft(), step = PartStep.MORE) }
+    fun estimate(min: Int?) {
+        val s = _state.value
+        _state.value = s.copy(parts = s.parts + s.current.copy(estimateMin = min), current = TaskDraft(), step = PartStep.MORE)
+    }
     fun another() { _state.value = _state.value.copy(step = PartStep.TITLE) }
 
     fun back(): Boolean {
@@ -92,8 +93,7 @@ class BreakdownViewModel(app: Application) : AndroidViewModel(app) {
         _state.value = when (s.step) {
             PartStep.TITLE -> if (s.parts.isEmpty()) return false else s.copy(step = PartStep.MORE)
             PartStep.ESTIMATE -> s.copy(step = PartStep.TITLE)
-            PartStep.FIRST -> s.copy(step = PartStep.ESTIMATE)
-            PartStep.MORE -> s.copy(current = s.parts.last(), parts = s.parts.dropLast(1), step = PartStep.FIRST)
+            PartStep.MORE -> s.copy(current = s.parts.last(), parts = s.parts.dropLast(1), step = PartStep.ESTIMATE)
         }
         return true
     }
@@ -158,13 +158,6 @@ fun BreakdownScreen(vm: BreakdownViewModel, onClose: () -> Unit, onSaved: (Int) 
                             FilterChip(selected = false, onClick = { vm.estimate(null) }, label = { Text(stringResource(R.string.a_not_sure)) })
                         }
                     }
-                    PartStep.FIRST -> {
-                        Text(stringResource(R.string.q_first), style = MaterialTheme.typography.headlineMedium)
-                        Text(stringResource(R.string.q_first_sub), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        var text by rememberSaveable(partNo) { mutableStateOf(s.current.firstStep) }
-                        OutlinedTextField(value = text, onValueChange = { text = it; vm.setFirst(it) }, label = { Text(stringResource(R.string.label_first)) },
-                            singleLine = true, modifier = Modifier.fillMaxWidth())
-                    }
                     PartStep.MORE -> {
                         Text(stringResource(R.string.breakdown_more_q), style = MaterialTheme.typography.headlineMedium)
                         s.parts.forEachIndexed { i, p ->
@@ -178,11 +171,6 @@ fun BreakdownScreen(vm: BreakdownViewModel, onClose: () -> Unit, onSaved: (Int) 
                 when (s.step) {
                     PartStep.TITLE -> { Spacer(Modifier.weight(1f)); Button(onClick = vm::titleDone, enabled = s.current.title.isNotBlank()) { Text(stringResource(R.string.next)) } }
                     PartStep.ESTIMATE -> {}
-                    PartStep.FIRST -> {
-                        TextButton(onClick = { vm.setFirst(""); vm.firstDone() }) { Text(stringResource(R.string.skip)) }
-                        Spacer(Modifier.weight(1f))
-                        Button(onClick = vm::firstDone, enabled = s.current.firstStep.isNotBlank()) { Text(stringResource(R.string.next)) }
-                    }
                     PartStep.MORE -> {
                         OutlinedButton(onClick = vm::another) { Text(stringResource(R.string.breakdown_another)) }
                         Spacer(Modifier.weight(1f))

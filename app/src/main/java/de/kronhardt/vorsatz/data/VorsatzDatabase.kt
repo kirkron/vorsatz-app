@@ -106,7 +106,7 @@ interface LockDao {
 }
 
 // v2 (D-52): attachments; v3 (M4): planned blocks, sessions, suggestion log; v4 (M5): block rules, lock events;
-// v5 (M7): planned_blocks.estimateMin.
+// v5 (M7): planned_blocks.estimateMin; v6 (D-67): first steps moved into the notes (manual migration, same schema).
 // All automatic migrations (schemas/ holds every version).
 @Database(
     entities = [
@@ -114,7 +114,7 @@ interface LockDao {
         PlannedBlockEntity::class, PlanningSessionEntity::class, SuggestionLogEntity::class,
         BlockRuleEntity::class, LockEventEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
     autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5)],
 )
@@ -126,6 +126,16 @@ abstract class VorsatzDatabase : RoomDatabase() {
 
     companion object {
         fun create(context: Context): VorsatzDatabase =
-            Room.databaseBuilder(context, VorsatzDatabase::class.java, "vorsatz.db").build()
+            Room.databaseBuilder(context, VorsatzDatabase::class.java, "vorsatz.db").addMigrations(MIGRATION_5_6).build()
+
+        /** D-67: the first-step field is no longer shown; its content is kept as the last line of the notes ("→ …"). */
+        val MIGRATION_5_6 = object : androidx.room.migration.Migration(5, 6) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL(
+                    "UPDATE tasks SET notes = CASE WHEN notes = '' THEN '→ ' || firstStep ELSE notes || char(10) || '→ ' || firstStep END, " +
+                        "firstStep = '' WHERE firstStep != ''"
+                )
+            }
+        }
     }
 }

@@ -11,12 +11,9 @@ import java.time.ZoneId
 object BlockFormat {
     const val MARKER = "[Vorsatz]"
 
-    /** `<task>` or `<task> · <first step>`; planning blocks `<planPrefix><task>` (e.g. "Plan: Tax return"). */
-    fun title(taskTitle: String, firstStep: String, kind: BlockKind, planPrefix: String): String = when {
-        kind == BlockKind.PLAN -> planPrefix + taskTitle
-        firstStep.isNotBlank() -> "$taskTitle · ${firstStep.trim()}"
-        else -> taskTitle
-    }
+    /** `<task>`; planning blocks `<planPrefix><task>` (e.g. "Plan: Tax return"). The first step was dropped (D-67). */
+    fun title(taskTitle: String, kind: BlockKind, planPrefix: String): String =
+        if (kind == BlockKind.PLAN) planPrefix + taskTitle else taskTitle
 
     /** First line is the marker (secondary key, §7.3), then the task's notes. */
     fun description(notes: String): String = if (notes.isBlank()) MARKER else "$MARKER\n${notes.trim()}"
@@ -57,5 +54,27 @@ object SessionStats {
         val s = durationsSec.sorted()
         val median = if (s.size % 2 == 1) s[s.size / 2] else (s[s.size / 2 - 1] + s[s.size / 2]) / 2
         return ((median + 59) / 60).toInt().coerceAtLeast(1)
+    }
+}
+
+/**
+ * The look-ahead quiz (D-72, user request): scrolling alone was too little friction. One event from the look-ahead
+ * days is asked about ("When is …?"); a wrong answer brings a different event, so the user can't just search for the
+ * one asked. Only events whose title appears on exactly one of the days qualify, so every question has one answer.
+ */
+object ForesightQuiz {
+    data class Question(val key: String, val title: String, val offsetDays: Int)
+
+    fun candidates(days: List<Pair<Int, List<EventInstance>>>): List<Question> {
+        val all = days.flatMap { (off, evs) -> evs.mapNotNull { e -> e.title?.trim()?.takeIf { it.isNotEmpty() }?.let { Question(e.instanceKey, it, off) } } }
+        val offsetsByTitle = all.groupBy { it.title.lowercase() }.mapValues { (_, qs) -> qs.map { it.offsetDays }.toSet() }
+        return all.filter { offsetsByTitle.getValue(it.title.lowercase()).size == 1 }.distinctBy { it.title.lowercase() }
+    }
+
+    /** A new question, different from [previous] if there is any other choice; null if no event qualifies. */
+    fun next(candidates: List<Question>, previous: Question?, random: kotlin.random.Random): Question? {
+        if (candidates.isEmpty()) return null
+        val pool = candidates.filter { it.key != previous?.key }.ifEmpty { candidates }
+        return pool[random.nextInt(pool.size)]
     }
 }

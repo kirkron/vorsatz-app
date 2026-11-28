@@ -9,7 +9,7 @@ The alarm path itself (alarm in the morning window) is covered by TriggerPlanner
 a field test on the phone.
 """
 import os, re, sys, time
-from ui import adb, tap, expect, find, swipe, shot, SERIAL
+from ui import finish_foresight, adb, tap, expect, find, swipe, shot, SERIAL
 
 if not SERIAL.startswith("emulator-") and os.environ.get("E2E_ALLOW_DEVICE") != "1":
     sys.exit(f"refusing to run on {SERIAL}: this flow wipes Vorsatz data")
@@ -56,11 +56,6 @@ def in_minutes(n):
     return f"{t // 60:02d}:{t % 60:02d}"
 
 
-def finish_foresight():
-    expect("Same day, further out")
-    for _ in range(6):
-        swipe(540, 1800, 540, 500, 250)
-    tap("Done")
 
 
 step("fresh state, blocker on, Chrome blocked (seeded), no lock yet")

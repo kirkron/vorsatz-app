@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Einstellungen, Über, Rechtliches (D-69, D-70). Deutsch. -->
+<resources>
+    <string name="settings_planning_sub">Kalender für Blöcke, Kalender, Abend-Erinnerung</string>
+    <string name="settings_app_sub">Über, Impressum, Datenschutz, Lizenzen, Zurücksetzen</string>
+    <string name="settings_developer">Entwickleroptionen</string>
+    <string name="settings_lock_not_set_up">Die Sperre ist noch nicht eingerichtet.</string>
+    <string name="info_blocker_on">Blocker ist an.</string>
+    <string name="info_blocker_off">Blocker ist aus.</string>
+    <string name="info_battery_optimised">Akku-Optimierung ist an.</string>
+    <string name="settings_blocker_change">Bedienungshilfe und eingeschränkte Einstellungen</string>
+    <string name="settings_battery_change">Akku und Autostart</string>
+    <string name="info_blocks_go_to">Blöcke kommen in %1$s</string>
+    <string name="info_evening_learned">Abend-Erinnerung um %1$s, gelernt aus deinen Planungszeiten</string>
+    <string name="info_evening_default">Abend-Erinnerung um %1$s (sie lernt aus deinen Planungszeiten)</string>
+    <string name="info_calibration_none">Schätzungen werden so verwendet, wie du sie eingibst.</string>
+    <string name="info_calibration">Kalibriert: Vorschläge planen %1$d Min. für je 30 Min.</string>
+    <string name="settings_evening_reset">Gelernte Abendzeit zurücksetzen</string>
+    <string name="settings_calibration_reset">Kalibrierung zurücksetzen</string>
+    <string name="snack_calibration_reset">Kalibrierung zurückgesetzt. Schätzungen werden so verwendet, wie du sie eingibst.</string>
+    <string name="info_version">Version %1$s</string>
+    <string name="info_local">Deine Daten bleiben auf diesem Telefon.</string>
+    <string name="settings_about_sub">Was Vorsatz ist, die Ideen dahinter, der Entwickler</string>
+    <string name="dev_on">Entwickleroptionen sind an.</string>
+    <string name="dev_off">Entwickleroptionen ausschalten</string>
+    <string name="dev_info">Testwerkzeuge. Nur in Debug-Builds.</string>
+
+    <string name="legal_impressum">Impressum</string>
+    <string name="legal_privacy">Datenschutzerklärung</string>
+    <string name="legal_licenses">Lizenzen</string>
+    <string name="legal_licenses_sub">Vorsatz ist Open Source (Apache-2.0); Schrift und Bibliotheken</string>
+
+    <string name="about_short">Ein Planungsritual am Morgen, das du dir selbst einrichtest.</string>
+    <string name="about_what_h">Was Vorsatz ist</string>
+    <string name="about_what">Wenn dein Wecker klingelt, pausieren Apps, die du als ablenkend gewählt hast, bis du deinen Tag geplant hast: ein Blick auf heute, Vorschläge aus deiner Aufgabenliste in freier Zeit und ein Blick auf die kommenden Wochen. Geplante Blöcke kommen in deinen Kalender. Vorsatz ist eine selbst gewählte Selbstbindung, keine Kindersicherung: Du bestimmst jede Regel, jede Einschränkung sagt, warum, und es gibt immer einen Ausweg ohne Beschämung.</string>
+    <string name="about_background_h">Die Ideen dahinter</string>
+    <string name="about_background">Vorsatz verbindet Counteractive Persuasive Technology, die dem Sog engagement-optimierter Feeds genau im verletzlichsten Moment entgegenwirkt, mit klassischer, selbstbestimmter Persuasion, die ein Verhalten unterstützt, das du selbst gewählt hast. Das Design folgt Foggs Verhaltensmodell (Motivation, Fähigkeit, Auslöser), Persuasive Systems Design, der Selbstbestimmungstheorie und Implementierungsintentionen: Ein geplanter Block ist ein „Vorsatz“. Dark Patterns sind bewusst ausgeschlossen.</string>
+    <string name="about_dev_h">Entwickler</string>
+    <string name="about_dev">Kirill Kronhardt, TU Dortmund. Vorsatz ist ein privates, nicht-kommerzielles Projekt.</string>
+
+    <string name="legal_impressum_body">Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG)
+
+Kirill Kronhardt
+c/o Technische Universität Dortmund
+z. H. Kirill Kronhardt
+Emil-Figge-Str. 50
+44227 Dortmund
+Deutschland
+
+E-Mail: %1$s
+
+Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV: Kirill Kronhardt, Anschrift wie oben.
+
+Vorsatz ist ein privates, nicht-kommerzielles Projekt und kein Angebot der Technischen Universität Dortmund. Die Anschrift der TU Dortmund dient als ladungsfähige Anschrift.</string>
+
+    <string name="legal_privacy_body">Datenschutzerklärung
+
+1. Verantwortlicher
+Kirill Kronhardt, c/o Technische Universität Dortmund, Emil-Figge-Str. 50, 44227 Dortmund. E-Mail: %1$s
+
+2. Kurz gesagt
+Vorsatz verarbeitet alles auf deinem Telefon. Es gibt kein Konto, keinen Server, keine Analyse und keine Werbung. Der Entwickler erhält keine Daten aus der App. Die App hat keinen Internetzugriff.
+
+3. Was die App nutzt und wofür
+• Kalender: Vorsatz liest alle auf deinem Telefon sichtbaren Kalender (auch Dienstkonten wie Exchange), um deinen Tag zu zeigen und freie Zeit zu finden. Es schreibt nur die Blöcke, die du annimmst, in den von dir gewählten Kalender, markiert mit „[Vorsatz]“ und mit deinen Notizen in der Beschreibung. Dein Kalenderanbieter (z. B. Google) synchronisiert diese Einträge entsprechend deinen Kontoeinstellungen; dafür gilt dessen Datenschutzerklärung.
+• Aufgaben, Notizen, angehängte Bilder, Pläne, Check-in-Antworten und Sperrereignisse: nur im privaten Speicher der App, für die Planung und deinen eigenen Überblick.
+• Bedienungshilfe (wenn du sie einschaltest): Sie erkennt nur, welche App im Vordergrund ist, damit gesperrte Apps warten. Sie liest keine Bildschirminhalte. Gespeichert werden nur Sperrereignisse (z. B. „Notfallzugang genutzt“).
+• Installierte Apps: die Liste der Apps auf deinem Telefon, um die Sperrliste anzubieten und zu pflegen.
+• Wecker: die Zeit deines nächsten Weckers von Android, um beim ersten Klingeln zu sperren.
+• Benachrichtigungen: lokal angezeigt (Check-ins, Abend-Erinnerung, neu gesperrte Apps).
+
+4. Rechtsgrundlage
+Da keine personenbezogenen Daten dein Telefon verlassen und der Entwickler keinen Zugriff darauf hat, verarbeitet der Entwickler keine personenbezogenen Daten von dir. Die Verarbeitung auf deinem Telefon steuerst du selbst: Du kannst jederzeit alles löschen (Einstellungen → App → Vorsatz zurücksetzen) oder die App deinstallieren. Sicherungen folgen deinen Android-Sicherungseinstellungen.
+
+5. Deine Rechte
+Du hast die Rechte aus Art. 15–21 DSGVO (Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit, Widerspruch). Wende dich dafür an die oben genannte Adresse. Außerdem kannst du dich bei einer Aufsichtsbehörde beschweren, z. B. bei der Landesbeauftragten für Datenschutz und Informationsfreiheit Nordrhein-Westfalen.
+
+6. Änderungen
+Wenn eine spätere Version Funktionen mit Internetzugriff ergänzt (geplant ist ein Nachschlage-Browser), wird diese Erklärung vor der Veröffentlichung dieser Version aktualisiert.
+
+Stand: November 2026</string>
+</resources>

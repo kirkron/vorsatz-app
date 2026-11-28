@@ -109,6 +109,7 @@ fun SessionScreen(
     val c = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
     var leaving by remember { mutableStateOf(false) }
+    var tooMuch by remember { mutableStateOf(false) }
     var write by remember { mutableStateOf(WriteStage.NONE) }
     var chosen by remember { mutableStateOf<DeviceCalendar?>(null) }
 
@@ -126,8 +127,11 @@ fun SessionScreen(
     fun proceedToWrite() {
         val target = vm.writeTarget()
         write = when {
+            // only changes to blocks already in the calendar: no calendar to choose (D-73)
+            // read the plan as it is now: minimal mode sets it right before this call (the composed `s` is older)
+            vm.ui.value.plan.newBlocks.isEmpty() -> { chosen = null; WriteStage.CONFIRM }
             target != null -> { chosen = target; WriteStage.CONFIRM }
-            s.writeTargets.isEmpty() -> WriteStage.NO_TARGET
+            vm.ui.value.writeTargets.isEmpty() -> WriteStage.NO_TARGET
             else -> WriteStage.CHOOSE
         }
     }
@@ -170,13 +174,27 @@ fun SessionScreen(
                 }
                 s.step == SessionStep.YESTERDAY -> YesterdayStep(s, vm, snackbar)
                 s.step == SessionStep.RECHECK -> RecheckStep(s, vm, snackbar)
-                s.step == SessionStep.TODAY -> TodayStep(s, vm, snackbar, onContinue = { if (s.plan.accepted.isNotEmpty()) startWrite() else vm.continueChanged() })
+                s.step == SessionStep.TODAY -> TodayStep(s, vm, snackbar, onContinue = {
+                    when {
+                        s.plan.hasWrites && vm.ui.value.tooFull() -> tooMuch = true          // D-74
+                        s.plan.hasWrites -> startWrite()
+                        else -> vm.continueChanged()
+                    }
+                })
                 s.step == SessionStep.MINIMAL -> MinimalStep(s, vm, snackbar, onWrite = ::startWrite)
                 s.step == SessionStep.FORESIGHT -> ForesightStep(s, vm, snackbar, onNewTask)
                 else -> {}
             }
         }
     }
+
+    if (tooMuch) AlertDialog(
+        onDismissRequest = { tooMuch = false },
+        title = { Text(stringResource(R.string.too_much_title)) },
+        text = { Text(stringResource(if (s.evening) R.string.too_much_body_tomorrow else R.string.too_much_body)) },
+        confirmButton = { TextButton(onClick = { tooMuch = false; startWrite() }) { Text(stringResource(R.string.too_much_keep)) } },
+        dismissButton = { TextButton(onClick = { tooMuch = false }) { Text(stringResource(R.string.too_much_change)) } },
+    )
 
     if (leaving) AlertDialog(
         onDismissRequest = { leaving = false },
@@ -207,13 +225,17 @@ fun SessionScreen(
         )
         WriteStage.CONFIRM -> {
             val target = chosen
-            val items = s.plan.accepted.sortedBy { it.start }
+            val items = s.plan.newBlocks.sortedBy { it.start }
+            val changedItems = s.plan.changedBlocks.sortedBy { it.start }
             val time = rememberTimeFormatter(s.zone)
-            if (target == null || items.isEmpty()) write = WriteStage.NONE
+            if ((target == null && items.isNotEmpty()) || !s.plan.hasWrites) write = WriteStage.NONE
             else AlertDialog(
                 onDismissRequest = { write = WriteStage.NONE },
                 icon = { Icon(painterResource(R.drawable.ic_event), contentDescription = null) },
-                title = { Text(pluralStringResource(R.plurals.write_title, items.size, items.size, de.kronhardt.vorsatz.calendar.WriteTarget.label(target))) },
+                title = {
+                    Text(if (items.isNotEmpty() && target != null) pluralStringResource(R.plurals.write_title, items.size, items.size, de.kronhardt.vorsatz.calendar.WriteTarget.label(target))
+                         else stringResource(R.string.write_changes_title))
+                },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         items.forEach { p ->
@@ -222,10 +244,15 @@ fun SessionScreen(
                                 Text("${vm.blockTitle(p)} (${TaskFormat.duration(c, p.durationMin.toInt())})", style = MaterialTheme.typography.bodyMedium)
                             }
                         }
+                        // D-73: what changes for blocks already in the calendar
+                        changedItems.forEach { p ->
+                            Text(stringResource(R.string.write_moved, vm.blockTitle(p), time(p.start), TaskFormat.duration(c, p.durationMin.toInt())), style = MaterialTheme.typography.bodyMedium)
+                        }
+                        s.plan.removed.forEach { p -> Text(stringResource(R.string.write_removed, vm.blockTitle(p)), style = MaterialTheme.typography.bodyMedium) }
                         Text(stringResource(R.string.write_reminder, SessionViewModel.REMINDER_MIN), style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
                         // a wrong pick must have a way back (user feedback on M5)
-                        if (s.writeTargets.size > 1) TextButton(onClick = { write = WriteStage.CHOOSE }, modifier = Modifier.padding(top = 4.dp)) {
+                        if (items.isNotEmpty() && s.writeTargets.size > 1) TextButton(onClick = { write = WriteStage.CHOOSE }, modifier = Modifier.padding(top = 4.dp)) {
                             Text(stringResource(R.string.write_other_calendar))
                         }
                     }
@@ -334,7 +361,11 @@ private fun TodayStep(s: SessionUi, vm: SessionViewModel, snackbar: SnackbarHost
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) {
                 when {
-                    s.plan.accepted.isNotEmpty() -> Text(pluralStringResource(R.plurals.new_blocks, s.plan.accepted.size, s.plan.accepted.size),
+                    s.plan.hasWrites -> Text(listOfNotNull(
+                            s.plan.newBlocks.size.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.new_blocks, it, it) },
+                            s.plan.changedBlocks.size.takeIf { it > 0 }?.let { stringResource(R.string.changes_count, it) },
+                            s.plan.removed.size.takeIf { it > 0 }?.let { stringResource(R.string.removed_count, it) },
+                        ).joinToString(" · "),
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     s.changed -> Text(stringResource(R.string.changed_in_calendar), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     // FR-PLN-6 (b): a deliberate two-step confirmation, never preselected (FR-UI-4)
@@ -394,7 +425,8 @@ private fun TodayStep(s: SessionUi, vm: SessionViewModel, snackbar: SnackbarHost
                 }
             },
             confirmButton = { TextButton(onClick = { blockTap = null }) { Text(stringResource(R.string.keep)) } },
-            dismissButton = { TextButton(onClick = { blockTap = null; vm.unaccept(p.id) }) { Text(stringResource(R.string.remove_from_plan)) } },
+            dismissButton = { TextButton(onClick = { blockTap = null; vm.unaccept(p.id) }) {
+                Text(stringResource(if (p.committed != null) R.string.remove_from_calendar else R.string.remove_from_plan)) } },
         )
     }
 }
@@ -420,7 +452,7 @@ private fun MinimalStep(s: SessionUi, vm: SessionViewModel, snackbar: SnackbarHo
             Text(stringResource(R.string.minimal_sub), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             s.minimalCandidates.forEach { cand ->
                 val t = s.tasks[cand.taskId] ?: return@forEach
-                val title = de.kronhardt.vorsatz.planning.BlockFormat.title(t.title, t.firstStep, cand.kind, stringResource(R.string.plan_prefix))
+                val title = de.kronhardt.vorsatz.planning.BlockFormat.title(t.title, cand.kind, stringResource(R.string.plan_prefix))
                 Choice(s.minimalPick == MinimalPick.Task(cand.taskId), title, TaskFormat.duration(c, cand.durationMin)) { vm.pickMinimal(MinimalPick.Task(cand.taskId)) }
             }
             Choice(s.minimalPick == MinimalPick.None, stringResource(R.string.minimal_none), null) { vm.pickMinimal(MinimalPick.None) }
@@ -461,6 +493,7 @@ private fun ForesightStep(s: SessionUi, vm: SessionViewModel, snackbar: Snackbar
     var reachedEnd by rememberSaveable { mutableStateOf(false) }
     val atEnd by remember { derivedStateOf { !list.canScrollForward } }
     LaunchedEffect(atEnd, s.foresight) { if (atEnd && s.foresight.isNotEmpty()) reachedEnd = true }
+    val canFinish = reachedEnd && (s.quiz == null || s.quizSolved)
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f)) {
         LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 24.dp)) {
@@ -475,14 +508,20 @@ private fun ForesightStep(s: SessionUi, vm: SessionViewModel, snackbar: Snackbar
                 if (i > 0) item { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
                 item { ForesightSection(s, d, onNewTask) }
             }
+            // D-72: one question at the end makes the dates actually read
+            s.quiz?.let { q -> item { QuizCard(s, q, vm) } }
         }
         StepSnackbar(snackbar)
         }
         HorizontalDivider()
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(if (reachedEnd) "" else stringResource(R.string.scroll_to_finish), style = MaterialTheme.typography.bodySmall,
+            Text(when {
+                    canFinish -> ""
+                    s.quiz != null && reachedEnd -> stringResource(R.string.quiz_hint)
+                    else -> stringResource(R.string.scroll_to_finish)
+                }, style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-            Button(onClick = vm::finish, enabled = reachedEnd) { Text(stringResource(R.string.done)) }
+            Button(onClick = vm::finish, enabled = canFinish) { Text(stringResource(R.string.done)) }
         }
     }
 }
@@ -493,7 +532,7 @@ private fun ForesightSection(s: SessionUi, d: ForesightDay, onNewTask: (TaskDraf
     val time = rememberTimeFormatter(s.zone)
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Column(Modifier.padding(top = 8.dp)) {
-            Text(pluralStringResource(R.plurals.in_weeks, d.offsetDays / 7, d.offsetDays / 7), style = MaterialTheme.typography.titleMedium)
+            Text(offsetLabel(d.offsetDays), style = MaterialTheme.typography.titleMedium)
             Text(TaskFormat.fullDate(d.date), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (d.events.isEmpty()) Text(stringResource(R.string.foresight_nothing), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -673,6 +712,36 @@ private fun YesterdayRow(b: de.kronhardt.vorsatz.data.PlannedBlockEntity, vm: Se
                             selected = b.actualMin == m, onClick = { vm.yesterdayActual(b.id, if (b.actualMin == m) null else m) },
                             label = { Text(TaskFormat.duration(c, m)) },
                         )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun offsetLabel(days: Int): String =
+    if (days == 1) stringResource(R.string.rel_tomorrow).replaceFirstChar { it.uppercase() }
+    else pluralStringResource(R.plurals.in_weeks, days / 7, days / 7)
+
+/** The look-ahead quiz (D-72): neutral wording; a wrong answer just brings another event. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun QuizCard(s: SessionUi, q: ForesightQuiz.Question, vm: SessionViewModel) {
+    OutlinedCard(Modifier.fillMaxWidth().padding(16.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (s.quizSolved) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(painterResource(R.drawable.ic_check), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.quiz_right, q.title, offsetLabel(q.offsetDays).lowercase()), style = MaterialTheme.typography.titleSmall)
+                }
+            } else {
+                Text(stringResource(R.string.quiz_q, q.title), style = MaterialTheme.typography.titleMedium)
+                if (s.quizMissed) Text(stringResource(R.string.quiz_other), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    s.foresight.map { it.offsetDays }.forEach { off ->
+                        androidx.compose.material3.SuggestionChip(onClick = { vm.answerQuiz(off) }, label = { Text(offsetLabel(off)) })
                     }
                 }
             }

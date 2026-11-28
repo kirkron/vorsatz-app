@@ -52,4 +52,9 @@
     <string name="settings_calendars_sub">Which calendars Vorsatz sees</string>
     <string name="settings_about">About Vorsatz</string>
     <string name="about_body">Version %1$s. Your data stays on this phone.</string>
+    <string name="block_start">Start</string>
+    <string name="block_length">Length</string>
+    <string name="block_open_task">Open task</string>
+    <string name="snack_block_moved">“%1$s” changed in your calendar.</string>
+    <string name="snack_block_removed">“%1$s” removed from your calendar.</string>
 </resources>

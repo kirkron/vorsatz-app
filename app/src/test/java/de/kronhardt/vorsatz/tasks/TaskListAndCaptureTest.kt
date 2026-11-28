@@ -4,6 +4,7 @@ import de.kronhardt.vorsatz.capture.SharePrefill
 import de.kronhardt.vorsatz.data.RecurrenceKind
 import de.kronhardt.vorsatz.data.TaskEntity
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -16,18 +17,24 @@ class TaskListAndCaptureTest {
     private fun task(title: String, f: TaskEntity.() -> TaskEntity = { this }) =
         TaskEntity(id = ++n, title = title, createdAt = Instant.ofEpochSecond(n)).f()
 
-    @Test fun groupsDuePlanningOther() {
-        val g = TaskGroups.of(listOf(
-            task("deadline soon") { copy(deadline = today.plusDays(3)) },
+    @Test fun undatedFirstThenByDateWithPlanningAndRepeatAsTags() {
+        val sections = TaskList.sections(listOf(
             task("deadline later") { copy(deadline = today.plusDays(20)) },
             task("needs planning") { copy(needsPlanning = true) },
+            task("deadline soon") { copy(deadline = today.plusDays(3)) },
             task("dog bowls due") { copy(recurrenceKind = RecurrenceKind.AFTER_COMPLETION, intervalDays = 3, nextDueDate = today) },
-            task("dog bowls next") { copy(recurrenceKind = RecurrenceKind.AFTER_COMPLETION, intervalDays = 3, nextDueDate = today.plusDays(3)) },
-            task("early via lead") { copy(recurrenceKind = RecurrenceKind.AFTER_COMPLETION, intervalDays = 3, nextDueDate = today.plusDays(1), leadDays = 1) },
+            task("dog bowls resting") { copy(recurrenceKind = RecurrenceKind.AFTER_COMPLETION, intervalDays = 3, nextDueDate = today.plusDays(1),
+                lastCompletedAt = java.time.Instant.EPOCH) },
+            task("overdue") { copy(deadline = today.minusDays(2)) },
+            task("plain") { this },
         ), today)
-        assertEquals(listOf("dog bowls due", "early via lead", "deadline soon"), g.due.map { it.title })
-        assertEquals(listOf("needs planning"), g.planning.map { it.title })
-        assertEquals(listOf("dog bowls next", "deadline later"), g.other.map { it.title })
+        assertEquals(listOf(TaskList.Bucket.NO_DATE, TaskList.Bucket.TODAY, TaskList.Bucket.TOMORROW, TaskList.Bucket.THIS_WEEK, TaskList.Bucket.LATER),
+            sections.map { it.bucket })
+        assertEquals(listOf("needs planning", "plain"), sections[0].tasks.map { it.title })          // undated first, by creation
+        assertEquals(listOf("overdue", "dog bowls due"), sections[1].tasks.map { it.title })
+        assertEquals(listOf("dog bowls resting"), sections[2].tasks.map { it.title })
+        assertTrue(TaskList.resting(sections[2].tasks[0], today))
+        assertFalse(TaskList.resting(sections[1].tasks[1], today))
     }
 
     @Test fun adaptationCodecRoundTrip() {

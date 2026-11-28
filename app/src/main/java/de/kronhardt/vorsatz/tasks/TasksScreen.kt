@@ -1,5 +1,10 @@
 package de.kronhardt.vorsatz.tasks
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.BorderStroke
 import de.kronhardt.vorsatz.ui.TabTopBar
 import de.kronhardt.vorsatz.ui.rememberTabScroll
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -59,7 +64,7 @@ import kotlin.math.roundToInt
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TasksScreen(
-    groups: TaskGroups.Groups?,
+    sections: List<TaskList.Section>?,
     today: LocalDate,
     snackbar: SnackbarHostState,
     onNew: () -> Unit,
@@ -84,34 +89,38 @@ fun TasksScreen(
             )
         },
     ) { padding ->
-        val all = groups?.let { it.due + it.planning + it.other }.orEmpty()
-        if (groups != null && all.isEmpty()) {
+        val all = sections?.flatMap { it.tasks }.orEmpty()
+        if (sections != null && all.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 Text(stringResource(R.string.tasks_empty), style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(24.dp))
             }
             return@Scaffold
         }
-        LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(bottom = 96.dp)) {
+        LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
-                Text(stringResource(R.string.tasks_hint), style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp))
+                Text(stringResource(R.string.tasks_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (groups != null) listOf(
-                R.string.tasks_group_due to groups.due,
-                R.string.tasks_group_planning to groups.planning,
-                R.string.tasks_group_other to groups.other,
-            ).filter { it.second.isNotEmpty() }.forEach { (label, list) ->
-                item(key = "h$label") {
-                    Text(stringResource(label), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp))
+            sections?.forEach { sec ->
+                item(key = "h${sec.bucket}") {
+                    Text(stringResource(bucketLabel(sec.bucket)), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(top = 12.dp, bottom = 0.dp))
                 }
-                items(list, key = { it.id }) { t ->
+                items(sec.tasks, key = { it.id }) { t ->
                     SwipeTaskRow(t, today, onClick = { onEdit(t.id) }, onComplete = { onComplete(t.id) }, onDelete = { onDelete(t) })
                 }
             }
         }
     }
+}
+
+private fun bucketLabel(b: TaskList.Bucket): Int = when (b) {
+    TaskList.Bucket.NO_DATE -> R.string.tasks_no_date
+    TaskList.Bucket.TODAY -> R.string.tasks_today
+    TaskList.Bucket.TOMORROW -> R.string.tasks_tomorrow
+    TaskList.Bucket.THIS_WEEK -> R.string.tasks_this_week
+    TaskList.Bucket.LATER -> R.string.tasks_later
 }
 
 @Composable
@@ -143,10 +152,10 @@ private fun SwipeTaskRow(t: TaskEntity, today: LocalDate, onClick: () -> Unit, o
             Icon(painterResource(if (toRight) R.drawable.ic_check else R.drawable.ic_delete), contentDescription = null, tint = color)
             Text(if (toRight) completeLabel else deleteLabel, color = color, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(horizontal = 8.dp))
         }
-        Row(
-            Modifier.fillMaxWidth()
+        val resting = TaskList.resting(t, today)
+        Surface(
+            modifier = Modifier.fillMaxWidth()
                 .offset { IntOffset(offset.value.roundToInt(), 0) }
-                .background(MaterialTheme.colorScheme.surface)
                 .pointerInput(t.id) {
                     detectHorizontalDragGestures(
                         onDragEnd = {
@@ -166,19 +175,34 @@ private fun SwipeTaskRow(t: TaskEntity, today: LocalDate, onClick: () -> Unit, o
                             drag = offset.value + dx
                         },
                     )
-                }
-                .clickable(onClick = onClick)
-                .heightIn(min = 64.dp)
-                .padding(end = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
+                },
+            onClick = onClick,
+            shape = RoundedCornerShape(12.dp),
+            color = if (resting) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceContainerHigh,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
-            IconButton(onClick = onComplete) {
-                Icon(painterResource(if (t.recurrence() != Recurrence.None) R.drawable.ic_repeat else R.drawable.ic_circle),
-                    contentDescription = stringResource(R.string.complete_task, t.title), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
-                Text(t.title, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(TaskFormat.meta(c, t, today), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(Modifier.heightIn(min = 64.dp).padding(start = 14.dp, top = 8.dp, bottom = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(t.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        color = if (resting) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
+                    Text(TaskFormat.whenLine(c, t, today), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    val tags = TaskFormat.tags(c, t)
+                    if (tags.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        tags.forEach { (icon, text) ->
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (icon != null) Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(14.dp).padding(end = 2.dp))
+                                Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                            }
+                        }
+                    }
+                }
+                // the check sits where the planning card has [Add]; a resting recurring task shows it as done
+                IconButton(onClick = onComplete) {
+                    Icon(painterResource(if (resting) R.drawable.ic_check_circle else R.drawable.ic_circle),
+                        contentDescription = stringResource(if (resting) R.string.complete_again else R.string.complete_task, t.title),
+                        tint = if (resting) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
     }

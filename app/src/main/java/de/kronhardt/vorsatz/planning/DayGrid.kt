@@ -130,7 +130,9 @@ fun DayGrid(
             }
 
             // events + added blocks, side by side per overlap cluster (D-40)
-            val evs = s.events.filter { !it.allDay && it.end.isAfter(grid.start) && it.begin.isBefore(grid.end) }
+            // committed blocks in the plan are drawn as editable blocks, not as calendar events (D-73)
+            val hidden = s.hiddenEventIds
+            val evs = s.events.filter { !it.allDay && it.end.isAfter(grid.start) && it.begin.isBefore(grid.end) && it.eventId !in hidden }
             val intervals = evs.map { Interval(maxOf(it.begin, grid.start), minOf(maxOf(it.end, it.begin), grid.end)) } + s.plan.accepted.map { it.interval }
             val lanes = Layout.lanes(intervals)
             fun place(i: Int): Pair<Dp, Dp> = (GUTTER + contentW * lanes[i].lane / lanes[i].lanes) to (contentW / lanes[i].lanes - 2.dp)
@@ -151,7 +153,7 @@ fun DayGrid(
 
             // "Free · 1 h 20 min" in larger gaps
             s.window?.let { w ->
-                val occupied = Engine.busy(s.events, w) + s.plan.accepted.map { it.interval } + s.plan.proposals.map { it.footprint(s.config.visualMinMin) }
+                val occupied = s.ctx().busy + s.plan.accepted.map { it.interval } + s.plan.proposals.map { it.footprint(s.config.visualMinMin) }
                 val ctx = LocalContext.current
                 Engine.freeSlots(occupied, w, s.config).filter { it.minutes >= 45 }.forEach { slot ->
                     Text(
@@ -279,7 +281,7 @@ private fun AddedBlock(
         BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 2.dp)) {
             Column {
                 Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onTertiaryContainer, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (this@BoxWithConstraints.maxHeight > 30.dp) Text("$range · ${stringResource(R.string.block_new)}", style = MaterialTheme.typography.labelSmall,
+                if (this@BoxWithConstraints.maxHeight > 30.dp) Text("$range · ${stringResource(if (item.committed != null) R.string.planned_label else R.string.block_new)}", style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onTertiaryContainer, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }

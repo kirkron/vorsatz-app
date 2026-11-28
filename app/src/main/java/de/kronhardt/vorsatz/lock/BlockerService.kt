@@ -160,7 +160,7 @@ class BlockerService : AccessibilityService() {
     }
 
     private fun show(pkg: String) {
-        if (overlay != null && overlayPkg == pkg) return
+        if (overlay != null && overlayPkg == pkg) { if (BuildConfig.DEBUG) Log.d(TAG, "overlay shown $pkg (kept)"); return }
         hide()
         val o = OverlayOwner().also { it.start() }
         val label = app.catalog.label(pkg)

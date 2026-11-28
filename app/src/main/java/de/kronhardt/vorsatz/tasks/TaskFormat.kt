@@ -71,6 +71,38 @@ object TaskFormat {
         if (t.carriedOverCount > 0) add(c.getString(R.string.meta_carried))
     }.joinToString(" · ")
 
+    /** Card line 2 (D-68): how long · when ("30 min · due tomorrow", "Done until Tue"). */
+    fun whenLine(c: Context, t: TaskEntity, today: LocalDate): String = buildList {
+        add(when {
+            t.needsPlanning -> c.getString(R.string.meta_plan_block)
+            t.estimateMin != null -> duration(c, t.estimateMin)
+            else -> c.getString(R.string.meta_no_estimate)
+        })
+        when {
+            TaskList.resting(t, today) -> add(c.getString(R.string.meta_done_until, relative(c, t.nextDueDate!!, today)))
+            t.deadline != null -> add(c.getString(R.string.meta_due, relative(c, t.deadline, today)))
+            t.recurrence() != Recurrence.None && t.nextDueDate != null -> add(c.getString(R.string.meta_due, relative(c, t.nextDueDate, today)))
+        }
+    }.joinToString(" · ")
+
+    /** Card line 3 as tags with an optional icon (D-68): needs planning (hierarchy icon), repeat rule (repeat icon), … */
+    fun tags(c: Context, t: TaskEntity): List<Pair<Int?, String>> = buildList {
+        if (t.needsPlanning) add(R.drawable.ic_account_tree to c.getString(R.string.meta_needs_planning).replaceFirstChar { it.uppercase() })
+        val rec = t.recurrence()
+        if (rec != Recurrence.None) add(R.drawable.ic_repeat to recurrence(c, rec))
+        if (t.leadDays > 0) add(null to c.getString(R.string.meta_early, c.resources.getQuantityString(R.plurals.days, t.leadDays, t.leadDays)))
+        if (t.carriedOverCount > 0) add(null to c.getString(R.string.meta_carried))
+    }
+
+    /** Card line 3 (D-68): the task's types as tags (needs planning, repeat rule, carried over, early). */
+    fun tagLine(c: Context, t: TaskEntity): String = buildList {
+        if (t.needsPlanning) add(c.getString(R.string.meta_needs_planning))
+        val rec = t.recurrence()
+        if (rec != Recurrence.None) add(recurrence(c, rec))
+        if (t.leadDays > 0) add(c.getString(R.string.meta_early, c.resources.getQuantityString(R.plurals.days, t.leadDays, t.leadDays)))
+        if (t.carriedOverCount > 0) add(c.getString(R.string.meta_carried))
+    }.joinToString(" · ").replaceFirstChar { it.uppercase() }
+
     fun adaptationChanges(c: Context, r: Adaptation.Result): String = joinAnd(c, r.changes.map {
         when (it) {
             is Adaptation.Change.EstimateRaised -> c.getString(R.string.adapt_estimate, it.to, it.from)

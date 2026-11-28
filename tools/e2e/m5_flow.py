@@ -8,7 +8,7 @@ switched on with `settings put secure`, and only the lock UI itself is driven:
   3. lock again → hold for emergency access → 5 min → Chrome opens; Settings shows the emergency window.
 """
 import os, sys, time
-from ui import adb, tap, expect, find, swipe, shot, texts, SERIAL
+from ui import finish_foresight, adb, tap, expect, find, swipe, shot, texts, SERIAL
 
 if not SERIAL.startswith("emulator-") and os.environ.get("E2E_ALLOW_DEVICE") != "1":
     sys.exit(f"refusing to run on {SERIAL}: this flow wipes Vorsatz data and changes accessibility settings")
@@ -62,6 +62,7 @@ def pos(tag):
 
 
 step("fresh state, blocker on, Chrome blocked + locked (seeded)")
+sh("logcat", "-G", "16M")          # Chrome is chatty; keep the blocker's lines in the ring buffer
 sh("pm", "clear", PKG)
 for s_ in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
     sh("settings", "put", "global", s_, "0")
@@ -86,10 +87,7 @@ sh("input", "tap", x, y)
 expect("Your day")
 tap("Today stays as it is")
 tap("Tap again to confirm")
-expect("Same day, further out")
-for _ in range(6):
-    swipe(540, 1800, 540, 500, 250)
-tap("Done")
+finish_foresight()
 expect("Day planned on purpose.")
 expect("Continue to Chrome")
 shot("m5_02_done")
@@ -117,9 +115,10 @@ wait_log(f"evaluate pkg={CHROME} locked=false")         # D-59: emergency access
 step("Settings: lock state and blocked apps")
 sh("am", "start", "-W", "-n", f"{PKG}/.MainActivity"); time.sleep(1.5)
 tap("Settings")
-expect("Emergency access until", exact=False)
-expect("Blocker")
-expect("On", exact=True)
+expect("Emergency access until", exact=False)          # the Lock row shows the state (D-69)
+tap("Lock")
+expect("Blocker is on.")                               # information lives in the card
+shot("m5_05a_lock_settings")
 tap("Blocked apps")
 expect("Chrome")
 shot("m5_05_blocked_apps")
@@ -141,7 +140,8 @@ tap("Next")
 expect("Postpone until at most")
 tap("Next")
 expect("What should wait until you’ve planned?")
-expect("Browsers")
+expect("Especially distracting")                       # D-71: all apps, distracting ones first
+expect("Chrome")
 shot("m5_06_setup_block")
 tap("Next")
 expect("These always stay available")
@@ -156,5 +156,5 @@ for _ in range(3):                         # notifications (API 33+), battery, e
     tap("Later") if "Later" in t else tap("Next")
 expect("You can always get out")
 tap("Finish")
-expect("Settings")
+expect("Blocked apps")
 print("\nM5 flow passed (incl. setup tunnel)")

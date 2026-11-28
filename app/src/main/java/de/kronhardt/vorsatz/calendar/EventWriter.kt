@@ -45,6 +45,17 @@ class EventWriter(private val resolver: ContentResolver) {
         eventId
     }
 
+    /** D-73: move or resize a block Vorsatz wrote. */
+    suspend fun update(eventId: Long, start: Instant, end: Instant): Boolean = withContext(Dispatchers.IO) {
+        val v = ContentValues().apply { put(Events.DTSTART, start.toEpochMilli()); put(Events.DTEND, end.toEpochMilli()) }
+        resolver.update(ContentUris.withAppendedId(Events.CONTENT_URI, eventId), v, null, null) > 0
+    }
+
+    /** D-73: remove a block Vorsatz wrote from the calendar. */
+    suspend fun delete(eventId: Long): Boolean = withContext(Dispatchers.IO) {
+        resolver.delete(ContentUris.withAppendedId(Events.CONTENT_URI, eventId), null, null) > 0
+    }
+
     /** Current state of the given events; ids missing from the result no longer exist. */
     suspend fun lookup(eventIds: Collection<Long>): Map<Long, EventState> = withContext(Dispatchers.IO) {
         if (eventIds.isEmpty()) return@withContext emptyMap()

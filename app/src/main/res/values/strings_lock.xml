@@ -13,7 +13,7 @@
     <string name="overlay_home">Go to home screen</string>
     <string name="emergency_hold">Hold for emergency access</string>
     <string name="emergency_q">Emergency access</string>
-    <string name="emergency_sub">For how long? Blocked apps open normally until then.</string>
+    <string name="emergency_sub">For how long? Paused apps open normally until then.</string>
     <string name="emergency_minutes">%1$d min</string>
 
     <!-- Auto-block of new installs (D-48) -->
@@ -93,7 +93,7 @@
     <string name="setup_why_body">When the lock is on, the apps you choose pause until you’ve planned your day. Calls, messages, maps and AI assistants keep working.</string>
     <string name="setup_why_body2">You decide the rules, and you can always get out.</string>
     <string name="setup_block_q">What should wait until you’ve planned?</string>
-    <string name="setup_block_sub">Suggested from your installed apps. Untick anything you need in the morning.</string>
+    <string name="setup_block_sub">All your apps. The especially distracting ones are ticked; untick anything you need in the morning, and tick anything else that should wait.</string>
     <string name="setup_block_none">None of your apps are suggested. You can add apps any time in Settings → Blocked apps.</string>
     <string name="setup_block_more">You can add or remove apps later in Settings → Blocked apps.</string>
     <string name="setup_allow_q">These always stay available</string>
@@ -124,7 +124,9 @@
     <!-- Today tab and end note -->
     <string name="today_locked_title">Apps are paused</string>
     <string name="today_locked_body">They open again once today is planned.</string>
-    <string name="service_off_notice">Blocking was off since %1$s.</string>
+    <string name="service_off_notice">Pausing apps was off since %1$s.</string>
     <string name="service_off_turn_on">Turn on</string>
     <string name="done_continue">Continue to %1$s</string>
+    <string name="setup_block_distracting">Especially distracting</string>
+    <string name="setup_block_other">Other</string>
 </resources>

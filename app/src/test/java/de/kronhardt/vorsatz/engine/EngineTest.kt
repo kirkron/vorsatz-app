@@ -175,4 +175,13 @@ class EngineTest {
 
     @Test fun limitOfFourSuggestions() =
         assertEquals(4, Engine.suggest(day, zone, at("07:00"), emptyList(), (1L..10L).map { task(it, "t$it", est = 15) }, emptySet()).proposals.size)
+
+    @Test fun taskCreatedJustAfterMidnightIsNotADayOld() {
+        // 00:30 in Berlin is 23:30 UTC of the previous day: the age must use the user's zone (bug found in review)
+        val justNow = task(1, "new", est = 15).copy(createdAt = at("00:30"))
+        val yesterday = task(2, "old", est = 15).copy(createdAt = at(day.minusDays(1), "12:00"))
+        val cfg = c.copy(zone = zone)
+        assertEquals(0.0, Engine.score(justNow, day, cfg)!!, 1e-9)
+        assertEquals(0.5, Engine.score(yesterday, day, cfg)!!, 1e-9)
+    }
 }

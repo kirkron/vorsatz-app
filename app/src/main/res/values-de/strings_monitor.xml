@@ -46,4 +46,9 @@
     <string name="settings_calendars_sub">Welche Kalender Vorsatz sieht</string>
     <string name="settings_about">Über Vorsatz</string>
     <string name="about_body">Version %1$s. Deine Daten bleiben auf diesem Telefon.</string>
+    <string name="block_start">Beginn</string>
+    <string name="block_length">Länge</string>
+    <string name="block_open_task">Aufgabe öffnen</string>
+    <string name="snack_block_moved">„%1$s“ im Kalender geändert.</string>
+    <string name="snack_block_removed">„%1$s“ aus dem Kalender entfernt.</string>
 </resources>

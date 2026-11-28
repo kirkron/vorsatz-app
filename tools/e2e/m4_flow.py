@@ -10,7 +10,7 @@ It adds two events, creates tasks through the tunnel, then runs sessions:
   3. minimal mode with one task.
 """
 import os, re, sys, time
-from ui import adb, tap, type_text, expect, expect_absent, find, nodes, swipe, shot, texts, SERIAL
+from ui import finish_foresight, adb, tap, type_text, expect, expect_absent, find, nodes, swipe, shot, texts, SERIAL
 
 if not SERIAL.startswith("emulator-") and os.environ.get("E2E_ALLOW_DEVICE") != "1":
     sys.exit(f"refusing to run on {SERIAL}: this flow wipes Vorsatz data and adds a test calendar")
@@ -71,11 +71,6 @@ def new_task(title, est="30 min", deadline="Tomorrow", first=None):
     if deadline != "None":
         tap("Any time that day")
     tap("No, just once")
-    expect("What’s the first tiny step?")
-    if first:
-        type_text(first); tap("Next")
-    else:
-        tap("Skip")
     expect("Anything else to remember?")
     tap("Skip")
     tap("Save")
@@ -111,7 +106,7 @@ shot("m4_01_today_card")
 tap("Plan now")
 expect("Your day")
 expect("1 / 2")
-expect("E2E_Seminar · Open the PDF")
+expect("E2E_Seminar")
 expect("Today stays as it is")
 shot("m4_02_session_today")
 
@@ -137,8 +132,8 @@ print("after drag:", [t for t in texts() if t in ("Moved.", "No free time there,
 shot("m4_04_after_drag")
 
 step("Add the seminar suggestion -> Continue -> permission -> confirm -> write")
-tap("Add E2E_Seminar · Open the PDF")
-snack("Added “E2E_Seminar · Open the PDF”.")
+tap("Add E2E_Seminar")
+snack("Added “E2E_Seminar”.")
 expect("1 new block")
 shot("m4_05_added")
 tap("Continue")
@@ -154,14 +149,7 @@ shot("m4_06_confirm")
 tap("Add", exact=True)
 
 step("foresight: sections, scroll to the end, Done")
-expect("Same day, further out")
-expect("In 1 week")
-expect("E2E_Board")
-shot("m4_07_foresight")
-for _ in range(6):
-    swipe(540, 1800, 540, 500, 250)
-expect("In 4 weeks")
-tap("Done")
+finish_foresight()
 expect("Day planned on purpose.")
 expect("1 block added to your calendar.")
 shot("m4_08_done")
@@ -171,7 +159,7 @@ step("M4 exit criterion: the written event in the primary (Google) calendar")
 rows = content_query("content://com.android.calendar/events", "_id:title:description:eventTimezone:dtstart:dtend:hasAlarm",
                      f"calendar_id={cid} AND title LIKE 'E2E_Seminar%'")
 print(rows.strip())
-assert "title=E2E_Seminar · Open the PDF" in rows, "title format"
+assert "title=E2E_Seminar," in rows, "title format"
 assert "description=[Vorsatz]" in rows, "marker"
 assert "hasAlarm=1" in rows, "hasAlarm"
 eid = re.search(r"_id=(\d+)", rows).group(1)
@@ -186,7 +174,7 @@ assert f"eventTimezone={tz}" in rows, f"time zone {tz}"
 step("Today tab: card says planned, the block shows as planned")
 expect("Day planned")
 expect("1 block added to your calendar.")
-expect("E2E_Seminar · Open the PDF", exact=False)
+expect("E2E_Seminar", exact=False)
 shot("m4_09_today_planned")
 
 # ------------------------------------------------------------------------------------------------ session 2
@@ -198,7 +186,7 @@ tap("Today stays as it is")
 expect("Tap again to confirm")
 shot("m4_10_armed")
 tap("Tap again to confirm")
-expect("Same day, further out")
+expect("Tomorrow, and the same day further out")
 
 step("prep task from foresight opens the tunnel prefilled, discard returns to the session")
 tap("Add a prep task for E2E_Board")
@@ -207,10 +195,7 @@ expect("Prepare: E2E_Board")
 shot("m4_11_prep")
 tap("Close")
 tap("Discard")
-expect("Same day, further out")
-for _ in range(6):
-    swipe(540, 1800, 540, 500, 250)
-tap("Done")
+finish_foresight()
 expect("Confirmed as it was.")
 tap("Close")
 
@@ -224,10 +209,7 @@ tap("E2E_Landlord", exact=False)
 tap("Continue")
 expect("Add 1 block to")
 tap("Add", exact=True)
-expect("Same day, further out")
-for _ in range(6):
-    swipe(540, 1800, 540, 500, 250)
-tap("Done")
+finish_foresight()
 expect("1 block added to your calendar.")
 tap("Close")
 rows = content_query("content://com.android.calendar/events", "title", f"calendar_id={cid} AND description LIKE '[Vorsatz]%'")

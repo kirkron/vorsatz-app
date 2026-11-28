@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings hierarchy, About, legal (D-69, D-70). English (default); every key also in values-de. -->
+<resources>
+    <string name="settings_planning_sub">Calendar for blocks, calendars, evening reminder</string>
+    <string name="settings_app_sub">About, impressum, privacy, licenses, reset</string>
+    <string name="settings_developer">Developer options</string>
+    <string name="settings_lock_not_set_up">The lock isn’t set up yet.</string>
+    <string name="info_blocker_on">Blocker is on.</string>
+    <string name="info_blocker_off">Blocker is off.</string>
+    <string name="info_battery_optimised">Battery optimisation is on.</string>
+    <string name="settings_blocker_change">Accessibility service and restricted settings</string>
+    <string name="settings_battery_change">Battery and auto-start</string>
+    <string name="info_blocks_go_to">Blocks go to %1$s</string>
+    <string name="info_evening_learned">Evening reminder at %1$s, learned from when you plan</string>
+    <string name="info_evening_default">Evening reminder at %1$s (it learns from when you plan)</string>
+    <string name="info_calibration_none">Estimates are used as you enter them.</string>
+    <string name="info_calibration">Calibrated: suggestions plan %1$d min for every 30 min.</string>
+    <string name="settings_evening_reset">Reset the learned evening time</string>
+    <string name="settings_calibration_reset">Reset the calibration</string>
+    <string name="snack_calibration_reset">Calibration reset. Estimates are used as you enter them.</string>
+    <string name="info_version">Version %1$s</string>
+    <string name="info_local">Your data stays on this phone.</string>
+    <string name="settings_about_sub">What Vorsatz is, the ideas behind it, the developer</string>
+    <string name="dev_on">Developer options are on.</string>
+    <string name="dev_off">Turn developer options off</string>
+    <string name="dev_info">Test tools. Only in debug builds.</string>
+
+    <string name="legal_impressum">Impressum</string>
+    <string name="legal_privacy">Privacy policy</string>
+    <string name="legal_licenses">Licenses</string>
+    <string name="legal_licenses_sub">Vorsatz is open source (Apache-2.0); fonts and libraries</string>
+
+    <string name="about_short">A morning planning ritual you set up for yourself.</string>
+    <string name="about_what_h">What Vorsatz is</string>
+    <string name="about_what">When your alarm rings, apps you chose as distracting pause until you have planned your day: a look at today, suggestions from your task list placed into free time, and a glance at the weeks ahead. Planned blocks go into your calendar. Vorsatz is a self-chosen commitment device, not parental control: you set every rule, every restriction says why, and there is always a way out without shame.</string>
+    <string name="about_background_h">The ideas behind it</string>
+    <string name="about_background">Vorsatz is a hybrid of Counteractive Persuasive Technology, which counters the pull of engagement-optimised feeds at the moment you are most vulnerable, and classic, self-directed persuasion, which supports a behaviour you chose yourself. Its design follows Fogg’s behaviour model (motivation, ability, prompt), Persuasive Systems Design, self-determination theory and implementation intentions: a planned block is a “Vorsatz”. Dark patterns are excluded on purpose.</string>
+    <string name="about_dev_h">Developer</string>
+    <string name="about_dev">Kirill Kronhardt, TU Dortmund University. Vorsatz is a personal, non-commercial project.</string>
+
+    <!-- Impressum: German legal text with an English translation. %1$s = email. -->
+    <string name="legal_impressum_body">Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG)
+
+Kirill Kronhardt
+c/o Technische Universität Dortmund
+z. H. Kirill Kronhardt
+Emil-Figge-Str. 50
+44227 Dortmund
+Deutschland
+
+E-Mail: %1$s
+
+Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV: Kirill Kronhardt, Anschrift wie oben.
+
+Vorsatz ist ein privates, nicht-kommerzielles Projekt und kein Angebot der Technischen Universität Dortmund. Die Anschrift der TU Dortmund dient als ladungsfähige Anschrift.
+
+—
+
+Legal notice (translation; the German text above applies): Kirill Kronhardt, c/o TU Dortmund University, attn. Kirill Kronhardt, Emil-Figge-Str. 50, 44227 Dortmund, Germany. Email: %1$s. Vorsatz is a private, non-commercial project and not a service of TU Dortmund University; its address serves as the address for service.</string>
+
+    <!-- Privacy policy (English). %1$s = email. -->
+    <string name="legal_privacy_body">Privacy policy
+
+1. Who is responsible
+Kirill Kronhardt, c/o TU Dortmund University, Emil-Figge-Str. 50, 44227 Dortmund, Germany. Email: %1$s
+
+2. In short
+Vorsatz processes everything on your phone. There is no account, no server, no analytics and no advertising. The developer receives no data from the app. The app has no internet access.
+
+3. What the app uses, and why
+• Calendars: Vorsatz reads all calendars visible on your phone (including work accounts such as Exchange) to show your day and find free time. It writes only the blocks you accept into the calendar you chose, marked “[Vorsatz]”, with your notes in the description. Your calendar provider (for example Google) synchronises these entries according to your account settings; its own privacy policy applies to that.
+• Tasks, notes, images you attach, plans, check-in answers and lock events: stored only in the app’s private storage, for planning and for your own overview.
+• Accessibility service (if you turn it on): it only sees which app is in front, so blocked apps can wait. It reads no screen content. Only lock events (for example “emergency access used”) are stored.
+• Installed apps: the list of apps on your phone, to offer and keep the list of blocked apps.
+• Alarm: the time of your next alarm from Android, to lock at the first ring.
+• Notifications: shown locally (check-ins, evening reminder, newly blocked apps).
+
+4. Legal basis
+Because no personal data leaves your phone and the developer has no access to it, the developer does not process personal data of yours. You control the processing on your phone: you can delete everything at any time (Settings → App → Reset Vorsatz) or uninstall the app. Backups follow your Android backup settings.
+
+5. Your rights
+You have the rights under Articles 15–21 GDPR (access, rectification, erasure, restriction, data portability, objection). Contact the developer at the address above. You can also lodge a complaint with a supervisory authority, for example the Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen.
+
+6. Changes
+If a later version adds features that use the internet (a planned look-up browser), this policy will be updated before that version is released.
+
+Version: November 2026</string>
+</resources>

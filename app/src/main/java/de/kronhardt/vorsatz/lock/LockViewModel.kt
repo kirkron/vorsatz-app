@@ -136,12 +136,26 @@ class LockViewModel(app: Application) : AndroidViewModel(app) {
     fun resetAll(onDone: () -> Unit) = viewModelScope.launch { if (canReset()) { vapp.resetAll(); onDone() } }
 
     /** End of the lock setup tunnel: the confirmed suggestions become the blocklist, and the setup date is recorded. */
-    fun finishSetup(selected: List<InstalledApp>) = viewModelScope.launch {
+    fun finishSetup(selected: List<InstalledApp>, all: List<InstalledApp> = emptyList()) = viewModelScope.launch {
         vapp.blocklist.add(selected) { it.suggest?.name ?: "USER" }
+        // unticked apps that were blocked are removed (deferred to tomorrow during a lock, D-6)
+        val chosen = selected.mapTo(HashSet()) { it.packageName }
+        all.filter { it.packageName !in chosen }.forEach { a -> if (rules.value.any { it.packageName == a.packageName }) vapp.blocklist.remove(a.packageName) }
         if (vapp.lock.setupDate == null) vapp.lock.setupDate = LocalDate.now()
         vapp.blocklist.reconcileInstalled()
         vapp.trigger.reschedule()
     }
+
+    // ---------------- developer options, calibration (D-69) ----------------
+
+    private val prefs = app.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
+    /** Hidden developer options (5 taps on the version), debug builds only. */
+    var devMode: Boolean
+        get() = prefs.getBoolean("dev_mode", false)
+        set(v) { prefs.edit().putBoolean("dev_mode", v).apply() }
+
+    fun calibrationApplied(): Double = vapp.calibration.applied
+    fun resetCalibration() { vapp.calibration.reset(); _snacks.tryEmit(LockSnack(str(R.string.snack_calibration_reset))) }
 
     /** Debug builds only (D-55): engage a lock as on a day without an alarm, to try the blocker before M6. */
     fun testLock() { vapp.lock.lock(LockReason.FALLBACK) }

@@ -28,6 +28,7 @@ Built milestone by milestone (full list in [CONCEPT.md §9](CONCEPT.md#9-milesto
 | M5 | Lock: pausing distracting apps until the day is planned | ✅ implemented, phone check pending |
 | M6 | Trigger: lock at the real alarm; evening pre-planning | ✅ implemented, 7-day field test pending |
 | M7 | Check-ins after blocks, "Yesterday" review, estimate calibration | ✅ implemented, phone check pending |
+| v0.9 | Feedback round: task cards by date, Settings hierarchy with About/legal, editable calendar blocks, look-ahead quiz, all apps in the lock setup | ✅ implemented |
 | M8 | Look-up browser for research while locked | planned |
 | M9 | Two-week self-test and revision | planned |
 
@@ -69,8 +70,14 @@ The mark (top of this page) shows a leap (*Satz*) from today across an empty day
 
 Full rules (all colors, contrast, where each one goes, taglines) are in [brand/STYLEGUIDE.md](brand/STYLEGUIDE.md).
 
-## Credits and license
+## License
 
-- Typeface: [Atkinson Hyperlegible Next](https://www.brailleinstitute.org/freefont/) by the Braille Institute, SIL Open Font License 1.1 ([licenses/](licenses/)).
-- Icons: Material Symbols (Apache 2.0).
-- The app's own code has no license yet: it's a private personal project. All rights reserved.
+- **Code** (`app/`, `tools/`, `brand/tools/`, build files): [Apache License 2.0](LICENSE).
+- **Concept, docs, prototype and brand assets**: [CC BY 4.0](LICENSE-docs.txt). Attribution: "Vorsatz by Kirill Kronhardt".
+- Details and third-party components: [NOTICE](NOTICE).
+
+Third-party: [Atkinson Hyperlegible Next](https://www.brailleinstitute.org/freefont/) (Braille Institute, SIL OFL 1.1, [licenses/](licenses/)); Material Symbols, AndroidX, Jetpack Compose, Room, Kotlin (Apache 2.0).
+
+## Contact
+
+Kirill Kronhardt, c/o TU Dortmund University, Emil-Figge-Str. 50, 44227 Dortmund, Germany · kirill.kronhardt@tu-dortmund.de. Impressum and privacy policy are in the app (Settings → App).

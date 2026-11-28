@@ -18,8 +18,8 @@ android {
         applicationId = "de.kronhardt.vorsatz"   // D-42
         minSdk = 29                               // D-21
         targetSdk = 36
-        versionCode = 8
-        versionName = "0.8.0-m7"
+        versionCode = 9
+        versionName = "0.9.0"
     }
 
     buildTypes {

@@ -80,3 +80,20 @@ def shot(name):
 
 if __name__ == "__main__":
     print(texts())
+
+
+def finish_foresight():
+    """Look-ahead step: scroll to the end, answer the quiz if there is one (D-72; the answer comes from the debug log,
+    D-55), then Done."""
+    expect("Tomorrow, and the same day further out")
+    for _ in range(8):
+        swipe(540, 1800, 540, 500, 250)
+    if any(t.startswith("Quick check: when is") for t in texts()):
+        lines = [l for l in adb("logcat", "-d", "-s", "VorsatzE2E:D").splitlines() if "VorsatzE2E: quiz " in l]
+        offset = int(lines[-1].split("VorsatzE2E: quiz ")[1].split()[0])
+        label = {1: "Tomorrow", 7: "In 1 week", 14: "In 2 weeks", 28: "In 4 weeks"}[offset]
+        # the label also heads its section; the quiz chip is the lowest one on screen
+        chip = max((n for n in nodes() if n["text"] == label), key=lambda n: n["cy"])
+        adb("shell", "input", "tap", str(chip["cx"]), str(chip["cy"])); time.sleep(0.8)
+        expect("Right:", exact=False)
+    tap("Done")

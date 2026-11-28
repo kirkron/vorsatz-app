@@ -165,4 +165,12 @@
         <item quantity="one">%d Bild</item>
         <item quantity="other">%d Bilder</item>
     </plurals>
+    <string name="tasks_no_date">Ohne Datum</string>
+    <string name="tasks_today">Heute</string>
+    <string name="tasks_tomorrow">Morgen</string>
+    <string name="tasks_this_week">Diese Woche</string>
+    <string name="tasks_later">Später</string>
+    <string name="meta_plan_block">30 Min. zum Planen</string>
+    <string name="meta_done_until">Erledigt · nächstes Mal %1$s</string>
+    <string name="complete_again">%1$s ist vorerst erledigt. Schon jetzt wieder erledigen</string>
 </resources>

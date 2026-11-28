@@ -18,6 +18,11 @@ object BlockRules {
         "com.facebook.lite", "com.snapchat.android", "com.pinterest", "tv.twitch.android.app", "com.tumblr",
         "com.bereal.ft", "com.linkedin.android", "com.netflix.mediaclient", "org.joinmastodon.android",
         "app.bsky", "xyz.blueskyweb.app",
+        // short video and streaming (D-71: many don't declare a category)
+        "com.google.android.apps.youtube.kids", "com.zhiliaoapp.musically.go", "video.like", "com.kwai.video", "co.triller.droid",
+        "com.amazon.avod.thirdpartyclient", "com.disney.disneyplus", "com.netflix.ninja", "com.joyn.joyn", "com.wbd.stream",
+        "com.vimeo.android.videoapp", "com.dailymotion.dailymotion", "com.instagram.lite", "com.twitter.android.lite",
+        "com.reddit.relay", "com.ninegag.android.app", "com.imgur.mobile", "com.quora.android",
     )
 
     /**
@@ -48,11 +53,11 @@ object BlockRules {
      * The suggestion category of an app, or null. [appCategory] is ApplicationInfo.category, [isBrowser] whether it
      * handles http(s) VIEW intents.
      */
-    fun suggest(pkg: String, appCategory: Int, isBrowser: Boolean): SuggestCategory? = when {
+    fun suggest(pkg: String, appCategory: Int, isBrowser: Boolean, isGameFlag: Boolean = false): SuggestCategory? = when {
         pkg in DEFAULT_ALLOWED -> null
         pkg in SEEDED_SOCIAL_VIDEO -> SuggestCategory.SOCIAL_VIDEO
         appCategory == ApplicationInfo.CATEGORY_SOCIAL || appCategory == ApplicationInfo.CATEGORY_VIDEO -> SuggestCategory.SOCIAL_VIDEO
-        appCategory == ApplicationInfo.CATEGORY_GAME -> SuggestCategory.GAME
+        appCategory == ApplicationInfo.CATEGORY_GAME || isGameFlag -> SuggestCategory.GAME
         isBrowser -> SuggestCategory.BROWSER
         else -> null
     }
