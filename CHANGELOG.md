@@ -4,6 +4,8 @@ All notable changes to Vorsatz. Versions follow [semantic versioning](https://se
 
 ## [Unreleased]
 
+## [0.12.0] – 2026-11-29
+
 - **Accessibility (D-90):**
   - Large system font sizes: the planning screen wraps instead of squeezing, times are no longer cut off, cards get two-line titles, buttons grow with the text.
   - TalkBack: headings to jump between sections; the lock screen announces itself; the emergency button works with a double-tap; moving a block skips past appointments and says the new time; quiz results, step progress and selections are spoken.
@@ -68,7 +70,8 @@ Milestones M0–M7.
 - M6: trigger at the real alarm, fallback time, catch-up, evening pre-planning, morning re-check.
 - M7: check-ins after blocks, "Yesterday" review, breakdown of big tasks, estimate calibration.
 
-[Unreleased]: https://github.com/kirkron/vorsatz-app/compare/v0.11.1...HEAD
+[Unreleased]: https://github.com/kirkron/vorsatz-app/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/kirkron/vorsatz-app/releases/tag/v0.12.0
 [0.11.1]: https://github.com/kirkron/vorsatz-app/releases/tag/v0.11.1
 [0.11.0]: https://github.com/kirkron/vorsatz-app/releases/tag/v0.11.0
 [0.10.0]: https://github.com/kirkron/vorsatz-app/releases/tag/v0.10.0
