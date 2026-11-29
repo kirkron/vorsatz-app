@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="brand/readme-card.svg" width="720" alt="Vorsatz: plan on purpose. Dein Wecker pausiert ablenkende Apps, bis du deinen Tag geplant hast.">
+  <img src="brand/readme-card.svg" width="720" alt="Vorsatz: Plane vorsätzlich. Vom Vorhaben ins Tun, jeden Morgen: ein Plan mit Uhrzeit und Ort. Daneben zeigt ein Handy den Heute-Bildschirm mit einem geplanten Tag.">
 </p>
 
 <p align="center">
