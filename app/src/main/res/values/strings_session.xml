@@ -63,7 +63,7 @@
     <string name="set_aside_title">Set aside today</string>
     <string name="set_aside_note">They stay on your task list either way.</string>
     <string name="bring_back">Bring back</string>
-    <string name="plan_prefix">Plan: </string>
+    <string name="plan_prefix">"Plan: "</string>   <!-- quoted: Android trims a bare trailing space -->
 
     <!-- Snackbars -->
     <string name="s_added">Added “%1$s”.</string>

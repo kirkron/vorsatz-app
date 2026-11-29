@@ -32,7 +32,12 @@ def texts():
     return [n["text"] or n["desc"] for n in nodes() if n["text"] or n["desc"]]
 
 
-def find(label, exact=True, timeout=15):
+# how long find/tap/expect wait; raise with E2E_TIMEOUT when the emulator is slow (e.g. right after an install)
+TIMEOUT = float(os.environ.get("E2E_TIMEOUT", "15"))
+
+
+def find(label, exact=True, timeout=None):
+    timeout = timeout or TIMEOUT
     end = time.time() + timeout
     while time.time() < end:
         for n in nodes():
@@ -43,7 +48,7 @@ def find(label, exact=True, timeout=15):
     raise AssertionError(f"not found: {label!r}\nvisible: {texts()}")
 
 
-def tap(label, exact=True, timeout=15):
+def tap(label, exact=True, timeout=None):
     n = find(label, exact, timeout)
     adb("shell", "input", "tap", str(n["cx"]), str(n["cy"]))
     time.sleep(0.8)
@@ -60,7 +65,7 @@ def swipe(x1, y1, x2, y2, ms=300):
     time.sleep(0.8)
 
 
-def expect(label, exact=False, timeout=15):
+def expect(label, exact=False, timeout=None):
     return find(label, exact, timeout)
 
 
