@@ -33,6 +33,7 @@ Grounded and credible, in plain words. The research lives in its own section ("T
 | your phone, apps that pull you away | detox, addiction, "you waste hours" |
 | welcomes people with ADHD, autism or executive dysfunction | for ADHD, treats, therapy, symptoms |
 | a quick question so it sticks | quiz, test |
+| like a good planner: alongside therapy or treatment, not instead of it | supplement, helps with symptoms |
 
 ## Call to action
 
