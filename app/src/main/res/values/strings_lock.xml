@@ -147,4 +147,5 @@
     <string name="sketch_app_info">App info</string>
     <string name="sketch_uninstall">Uninstall updates</string>
     <string name="sketch_allow_restricted">Allow restricted settings</string>
+    <string name="sketch_cd">Illustration: in App info, the ⋮ menu at the top right opens “Allow restricted settings”.</string>
 </resources>

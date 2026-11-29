@@ -7,5 +7,16 @@
             android:name=".debug.SeedReceiver"
             android:exported="true"
             android:permission="android.permission.DUMP" />
+        <!-- Logs what TalkBack says instead of speaking it (tools/e2e/talkback_flow.py, D-90) -->
+        <service
+            android:name=".debug.SpeechLogEngine"
+            android:exported="true"
+            android:label="Vorsatz speech log (debug)">
+            <intent-filter>
+                <action android:name="android.intent.action.TTS_SERVICE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data android:name="android.speech.tts" android:resource="@xml/speech_log_engine" />
+        </service>
     </application>
 </manifest>

@@ -48,8 +48,8 @@
     <string name="not_today">Nicht heute</string>
     <string name="drag_cd">%1$s verschieben</string>
     <string name="block_new">neu</string>
-    <string name="block_cd">%1$s, %2$s, wird eingetragen. Gedrückt halten und ziehen zum Verschieben.</string>
-    <string name="block_hint">Gedrückt halten zum Verschieben, unteren Rand ziehen für die Länge.</string>
+    <string name="block_cd">%1$s, %2$s, wird eingetragen.</string>
+    <string name="block_hint">Gedrückt halten zum Verschieben und den unteren Rand ziehen für die Länge – oder die Knöpfe oben nutzen.</string>
     <string name="keep">Behalten</string>
     <string name="remove_from_plan">Aus dem Plan nehmen</string>
     <string name="resize_cd">Länge von %1$s ändern</string>
@@ -134,4 +134,7 @@
         <item quantity="one">in %d Woche</item>
         <item quantity="other">in %d Wochen</item>
     </plurals>
+    <string name="a11y_now_at">%1$s: jetzt %2$s.</string>
+    <string name="step_of">Schritt %1$d von %2$d</string>
+    <string name="block_cd_planned">%1$s, %2$s, geplant.</string>
 </resources>

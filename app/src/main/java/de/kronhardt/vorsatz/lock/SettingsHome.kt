@@ -1,5 +1,6 @@
 package de.kronhardt.vorsatz.lock
 
+import de.kronhardt.vorsatz.ui.a11yHeading
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -203,7 +204,7 @@ private fun HomePage(vm: LockViewModel, open: (SettingsPage) -> Unit) {
         item { SettingRow(R.drawable.ic_event, stringResource(R.string.settings_planning), stringResource(R.string.settings_planning_sub), onClick = { open(SettingsPage.PLANNING) }) }
         item {
             SettingRow(null, stringResource(R.string.settings_app), stringResource(R.string.settings_app_sub), onClick = { open(SettingsPage.APP) },
-                iconContent = { BrandMark(28) })
+                iconContent = { BrandMark(28, decorative = true) })
         }
         if (devModeOn(vm)) item { SettingRow(R.drawable.ic_settings, stringResource(R.string.settings_developer), null, onClick = { open(SettingsPage.DEVELOPER) }) }
     }
@@ -302,8 +303,8 @@ private fun AppPage(vm: LockViewModel, host: SnackbarHostState, open: (SettingsP
     Page {
         item {
             // the version line is the hidden door to the developer options (5 taps, like Android's build number)
-            Box(Modifier.clickable {
-                if (!BuildConfig.DEBUG) return@clickable
+            // only debug builds have the door; in release the card isn't announced as a button that does nothing (D-90)
+            Box(if (!BuildConfig.DEBUG) Modifier else Modifier.clickable {
                 taps++
                 if (taps >= 5 && !vm.devMode) {
                     vm.devMode = true
@@ -312,7 +313,7 @@ private fun AppPage(vm: LockViewModel, host: SnackbarHostState, open: (SettingsP
             }) {
                 InfoCard(
                     listOf(stringResource(R.string.tagline), stringResource(R.string.info_version, BuildConfig.VERSION_NAME), stringResource(R.string.info_local)),
-                    mark = { AnimatedBrandMark(56) },
+                    mark = { AnimatedBrandMark(56, decorative = true) },
                 )
             }
         }
@@ -333,20 +334,20 @@ private fun AboutPage() {
     val c = LocalContext.current
     fun open(url: String) = runCatching { c.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
-        InfoCard(listOf(stringResource(R.string.tagline), stringResource(R.string.about_short)), mark = { AnimatedBrandMark(56) })
+        InfoCard(listOf(stringResource(R.string.tagline), stringResource(R.string.about_short)), mark = { AnimatedBrandMark(56, decorative = true) })
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.about_for_h), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+            Text(stringResource(R.string.about_for_h), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp).a11yHeading())
             Text(stringResource(R.string.about_for), style = MaterialTheme.typography.bodyMedium)
-            Text(stringResource(R.string.about_what_h), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.about_what_h), style = MaterialTheme.typography.titleMedium, modifier = Modifier.a11yHeading())
             Text(stringResource(R.string.about_what), style = MaterialTheme.typography.bodyMedium)
-            Text(stringResource(R.string.about_background_h), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.about_background_h), style = MaterialTheme.typography.titleMedium, modifier = Modifier.a11yHeading())
             Text(stringResource(R.string.about_background), style = MaterialTheme.typography.bodyMedium)
             REFERENCES.forEach { (text, url) ->
                 Text(text, style = MaterialTheme.typography.bodySmall,
                     color = if (url != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                     modifier = if (url != null) Modifier.clickable { open(url) } else Modifier)
             }
-            Text(stringResource(R.string.about_dev_h), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.about_dev_h), style = MaterialTheme.typography.titleMedium, modifier = Modifier.a11yHeading())
             Text(stringResource(R.string.about_dev), style = MaterialTheme.typography.bodyMedium)
             Text(DEVELOPER_EMAIL, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.clickable { open("mailto:$DEVELOPER_EMAIL") })
@@ -398,7 +399,7 @@ private fun LegalText(body: Int) {
                     }
                 }
                 is LegalMarkup.Heading -> Text(b.text, style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 4.dp))
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 4.dp).a11yHeading())
                 is LegalMarkup.Paragraph -> Text(linked(b.text), style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
                 is LegalMarkup.Bullet -> Row(Modifier.padding(start = 20.dp, end = 16.dp, top = 3.dp, bottom = 3.dp)) {

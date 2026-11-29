@@ -1,5 +1,7 @@
 package de.kronhardt.vorsatz.ui
 
+import de.kronhardt.vorsatz.ui.a11yHeading
+import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -22,7 +24,7 @@ import androidx.compose.ui.text.style.TextOverflow
 @Composable
 fun TabTopBar(title: String, scroll: TopAppBarScrollBehavior, subtitle: String? = null, actions: @Composable RowScope.() -> Unit = {}) {
     LargeFlexibleTopAppBar(
-        title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.a11yHeading()) },
         subtitle = subtitle?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
         actions = actions,
         scrollBehavior = scroll,

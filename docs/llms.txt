@@ -1,23 +1,24 @@
 # Vorsatz
 
-> Vorsatz ("intention" in German; tagline "Plan on purpose.") is a free, open-source Android app (Apache 2.0) that ties a short daily planning ritual to the morning alarm. When the alarm first rings, the apps the user chose as distracting (social media, short video, games, browsers) pause until the user has planned the day. Everything stays on the phone: no account, no server, no analytics, no ads, no internet permission.
+> Vorsatz (German for an intention with a time and a place; tagline "Plan on purpose.") is a free, open-source daily planner for Android (Apache 2.0, no subscription, no ads) that helps people get from intention to action. Every morning it turns what you mean to do into a plan with a time and a place in your calendar, shows what's coming in the weeks ahead (help with time blindness), and pauses the apps you chose as distracting until the plan exists. Universal design that actively welcomes people with ADHD, autism or executive dysfunction; not a medical product. Everything stays on the phone: no account, no server, no analytics, no ads, no internet permission.
 
 Key facts:
 
-- Platform: Android 10 or newer. Distributed as an APK on GitHub Releases, not in an app store. Current version 0.11.1 (2026-11-29).
+- Platform: Android 10 or newer. Distributed as an APK on GitHub Releases, not in an app store. Current version 0.12.0 (2026-11-29).
 - Languages: English and German.
 - How it works: (1) the alarm rings and chosen apps pause; messengers, calls and AI assistants keep working; (2) the user plans the day: Vorsatz suggests tasks from its task list, ranked by deadline and age, placed into free time across all calendars on the phone (Google, Exchange, local); planned blocks are written to the calendar the user picks; (3) a look-ahead at tomorrow and 1, 2 and 4 weeks ahead; (4) apps unlock.
 - Also: export / import of all data to one file (new install or phone), evening pre-planning, check-ins after blocks that calibrate time estimates, recurring tasks, quick capture via Quick Settings tile and share menu, a per-calendar switch for which calendars count.
 - Ethics: a self-chosen commitment device, not parental control. Emergency access at any time (hold 3 s for 5, 15 or 30 minutes, unlimited). Unblocking an app during a lock takes effect the next day. No streaks, no guilt mechanics, no dark patterns.
-- Audience: people for whom planning the day is hard, whose mornings disappear into feeds, or who struggle to start tasks. It is a planning and self-organisation tool, not a medical product, and does not diagnose or treat anything.
+- Audience: people for whom planning the day and getting started is hard (the intention-action gap, task initiation, time blindness). The design welcomes people with ADHD, autism or executive dysfunction. It is a planning and self-organisation tool, not a medical product, and does not diagnose or treat anything.
 - Background: Counteractive Persuasive Technology (Kronhardt & Gerken 2026, Frontiers in Artificial Intelligence, doi:10.3389/frai.2026.1952265), Fogg's behaviour model, Persuasive Systems Design, self-determination theory, implementation intentions.
 - Developer: Kirill Kronhardt, TU Dortmund University (private, non-commercial project).
-- Similar kinds of apps: app blockers and digital-wellbeing tools such as one sec, Opal or ScreenZen, and day planners with time blocking. Vorsatz differs by unlocking through planning the day rather than through a timer or a delay.
+- Similar kinds of apps: day planners with time blocking, and app blockers / digital-wellbeing tools such as one sec, Opal or ScreenZen. Vorsatz combines planning and pausing: apps unlock once the day is planned, not after a timer or a delay.
 
 ## Links
 
 - [Website (English)](https://kirkron.github.io/vorsatz-app/)
 - [Website (German)](https://kirkron.github.io/vorsatz-app/de/)
+- [Planning with ADHD, autism or executive dysfunction](https://kirkron.github.io/vorsatz-app/adhd/) · [German](https://kirkron.github.io/vorsatz-app/de/adhs/)
 - [Source code and README](https://github.com/kirkron/vorsatz-app)
 - [Download (latest release)](https://github.com/kirkron/vorsatz-app/releases/latest)
 - [Specification: requirements, decisions, architecture](https://github.com/kirkron/vorsatz-app/blob/main/CONCEPT.md)

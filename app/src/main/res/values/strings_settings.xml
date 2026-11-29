@@ -30,11 +30,11 @@
     <string name="legal_licenses">Licenses</string>
     <string name="legal_licenses_sub">Vorsatz is open source (Apache-2.0); fonts and libraries</string>
 
-    <string name="about_short">Plan your day before the feeds plan it for you.</string>
-    <string name="about_for_h">Is this for you?</string>
-    <string name="about_for">Does planning your day feel hard? Does the morning disappear into feeds before you have decided what matters? Do tasks wait until they turn urgent, and do big ones never seem to start? Vorsatz aims to help with exactly that: getting from “I want to” to “I did”. It is a planning tool, not a medical product, and it does not diagnose or treat anything.</string>
+    <string name="about_short">From intention to action, every morning.</string>
+    <string name="about_for_h">Sound familiar?</string>
+    <string name="about_for">You know what you want to do today, and the morning disappears into your phone anyway. The task that matters most never quite starts. Next week’s appointment arrives out of nowhere. That gap between intention and action is human, and Vorsatz is built for everyone who knows it: one small step at a time, without pressure or shame. If getting started, keeping track of time or unexpected changes take extra effort for you, for example with ADHD, autism or executive dysfunction, you’re especially welcome here. Vorsatz is a planning tool, not a medical product, and does not diagnose or treat anything.</string>
     <string name="about_what_h">What Vorsatz is</string>
-    <string name="about_what">When your alarm rings, apps you chose as distracting pause until you have planned your day: a look at today, suggestions from your task list placed into free time, and a glance at the weeks ahead. Planned blocks go into your calendar. Vorsatz is a self-chosen commitment device, not parental control: you set every rule, every restriction says why, and there is always a way out without shame.</string>
+    <string name="about_what">Every morning, Vorsatz turns what you mean to do into a plan with a time and a place: suggestions from your task list, placed into free time in your calendar. It shows you what’s coming (tomorrow and the same day a few weeks ahead), so nothing sneaks up on you. And until the plan exists, the apps you chose as distracting wait. You set every rule, every restriction says why, and there is always a way out without shame.</string>
     <string name="about_background_h">The ideas behind it</string>
     <string name="about_background">Vorsatz is a hybrid of Counteractive Persuasive Technology, which counters the pull of engagement-optimised feeds at the moment you are most vulnerable, and classic, self-directed persuasion, which supports a behaviour you chose yourself. Its design follows Fogg’s behaviour model (motivation, ability, prompt), Persuasive Systems Design, self-determination theory and implementation intentions: a planned block is a “Vorsatz”. Dark patterns are excluded on purpose.</string>
     <string name="about_dev_h">Developer</string>

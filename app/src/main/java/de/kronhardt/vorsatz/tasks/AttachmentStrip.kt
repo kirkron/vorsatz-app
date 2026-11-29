@@ -1,5 +1,7 @@
 package de.kronhardt.vorsatz.tasks
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import androidx.compose.foundation.Image
@@ -45,9 +47,11 @@ fun AttachmentStrip(items: List<DraftAttachment>, onRemove: ((String) -> Unit)?)
     val store = (context.applicationContext as VorsatzApp).attachments
     val openLabel = stringResource(R.string.attachment_open)
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        items.forEach { a ->
+        items.forEachIndexed { i, a ->
+            val imageCd = stringResource(R.string.attachment_cd, i + 1, items.size)
             Box {
-                Thumb(a.fileName, Modifier.size(88.dp).clip(RoundedCornerShape(12.dp)).clickable(onClickLabel = openLabel, role = Role.Image) {
+                Thumb(a.fileName, Modifier.size(88.dp).clip(RoundedCornerShape(12.dp)).semantics { contentDescription = imageCd }
+                    .clickable(onClickLabel = openLabel, role = Role.Image) {
                     val view = Intent(Intent.ACTION_VIEW).setDataAndType(store.shareUri(a.fileName), a.mimeType).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     try { context.startActivity(view) } catch (_: ActivityNotFoundException) { }
                 })
@@ -56,7 +60,7 @@ fun AttachmentStrip(items: List<DraftAttachment>, onRemove: ((String) -> Unit)?)
                     modifier = Modifier.align(Alignment.TopEnd).size(48.dp),   // 48 dp touch target (FR-UI-5)
                 ) {
                     Icon(
-                        painterResource(R.drawable.ic_close), stringResource(R.string.attachment_remove),
+                        painterResource(R.drawable.ic_close), stringResource(R.string.attachment_remove_n, i + 1),
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(24.dp).background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f), CircleShape).padding(4.dp),
                     )

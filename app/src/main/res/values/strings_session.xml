@@ -51,8 +51,8 @@
     <string name="not_today">Not today</string>
     <string name="drag_cd">Drag to move %1$s</string>
     <string name="block_new">new</string>
-    <string name="block_cd">%1$s, %2$s, will be added. Touch and hold, then drag to move.</string>
-    <string name="block_hint">Touch and hold to move it, drag the bottom edge to change the length.</string>
+    <string name="block_cd">%1$s, %2$s, will be added.</string>
+    <string name="block_hint">Touch and hold to move it and drag the bottom edge for the length, or use the buttons above.</string>
     <string name="keep">Keep</string>
     <string name="remove_from_plan">Remove from plan</string>
     <string name="resize_cd">Change length of %1$s</string>
@@ -142,4 +142,7 @@
         <item quantity="one">in %d week</item>
         <item quantity="other">in %d weeks</item>
     </plurals>
+    <string name="a11y_now_at">%1$s: now %2$s.</string>
+    <string name="step_of">Step %1$d of %2$d</string>
+    <string name="block_cd_planned">%1$s, %2$s, planned.</string>
 </resources>

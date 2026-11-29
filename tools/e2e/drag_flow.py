@@ -7,7 +7,7 @@ preset m4, one calendar event, then only the drag itself is driven with raw moti
 Feel (smoothness, haptics) can't be checked here: try it on a phone.
 """
 import os, re, sys, time
-from ui import adb, tap, expect, find, nodes, shot, texts, SERIAL
+from ui import handle_of, adb, tap, expect, find, nodes, shot, texts, SERIAL
 
 if not SERIAL.startswith("emulator-") and os.environ.get("E2E_ALLOW_DEVICE") != "1":
     sys.exit(f"refusing to run on {SERIAL}: this flow wipes Vorsatz data")
@@ -100,10 +100,10 @@ for _ in range(6):                                                              
     sh("input", "swipe", "540", "900", "540", "1900", "150")
 time.sleep(0.8)
 for _ in range(12):                                                              # then down until the card shows
-    if any(n["desc"] == "Drag to move E2E_Landlord" and 400 < n["cy"] < 1700 for n in nodes()):
+    if any(n["desc"] == "Add E2E_Landlord" and 400 < n["cy"] < 1700 for n in nodes()):
         break
     sh("input", "swipe", "540", "1500", "540", "1100", "300"); time.sleep(0.6)
-h = find("Drag to move E2E_Landlord")
+h = handle_of("E2E_Landlord")
 card_before = next(t for t in texts() if " – " in t and t[0].isdigit() and t in [n["text"] for n in nodes() if abs(n["cy"] - h["cy"]) < 60])
 target_y = h["cy"] - 300
 motion("DOWN", h["cx"], h["cy"])
@@ -113,7 +113,7 @@ for k in range(1, 11):
 time.sleep(0.4)
 motion("UP", h["cx"], target_y)
 time.sleep(1.5)
-h2 = find("Drag to move E2E_Landlord")
+h2 = handle_of("E2E_Landlord")
 card_after = next(t for t in texts() if " – " in t and t[0].isdigit() and t in [n["text"] for n in nodes() if abs(n["cy"] - h2["cy"]) < 60])
 print(f"suggestion: {card_before} -> {card_after}")
 assert card_after != card_before, "the suggestion should have moved"

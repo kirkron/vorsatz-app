@@ -36,6 +36,19 @@ time.sleep(1.5)
 tap("Allow", timeout=10)                                        # the system permission dialog
 expect("Distracting apps wait until you’ve planned", timeout=10)
 shot("onboarding_01_setup")
+# regression (0.11.1 on the phone): on the first visit, a tapped alarm-app option was saved but not drawn
+tap("Next")
+expect("Which app wakes you?")
+for option in ("Any clock app", "Clock"):
+    if option not in texts():
+        continue
+    tap(option); time.sleep(0.8)
+    xml = adb("shell", "uiautomator", "dump", "/sdcard/d.xml", check=False) and adb("shell", "cat", "/sdcard/d.xml")
+    import re
+    sel = [b for b in re.findall(r'checked="true"[^>]*bounds="\[\d+,(\d+)\]', xml)]
+    row = find(option)
+    assert any(abs(int(y) - row["y1"]) < 120 for y in sel), f"{option!r} was tapped but isn't shown as selected"
+tap("Back")
 
 step("2. leaving the tunnel: Today offers the setup; Not now hides it")
 sh("input", "keyevent", "KEYCODE_BACK"); time.sleep(1)

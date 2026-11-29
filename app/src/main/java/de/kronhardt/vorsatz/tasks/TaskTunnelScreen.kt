@@ -1,5 +1,8 @@
 package de.kronhardt.vorsatz.tasks
 
+import de.kronhardt.vorsatz.ui.a11yHeading
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.contentDescription
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -128,10 +131,11 @@ fun TaskTunnelScreen(
                         if (state.editId != null && onDelete != null) IconButton(onClick = { vm.finish(); onDelete(state.editId, d.title) }) {
                             Icon(painterResource(R.drawable.ic_delete), stringResource(R.string.delete))
                         }
+                        val stepCd = if (state.step == Step.SUMMARY) stringResource(R.string.tunnel_check) else stringResource(R.string.step_of, index, total)
                         Text(
                             if (state.step == Step.SUMMARY) stringResource(R.string.tunnel_check) else stringResource(R.string.tunnel_progress, index, total),
                             style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(end = 16.dp),
+                            modifier = Modifier.padding(end = 16.dp).semantics { contentDescription = stepCd },
                         )
                     },
                 )
@@ -191,7 +195,7 @@ fun TaskTunnelScreen(
 
 @Composable
 private fun Question(textRes: Int, sub: String? = null) {
-    Text(stringResource(textRes), style = MaterialTheme.typography.headlineMedium)
+    Text(stringResource(textRes), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.a11yHeading())
     if (sub != null) Text(sub, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
@@ -199,16 +203,19 @@ private fun Question(textRes: Int, sub: String? = null) {
 private fun ChoiceCard(selected: Boolean, iconRes: Int?, title: String, sub: String? = null, onClick: () -> Unit) {
     val colors = if (selected) CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer)
                  else CardDefaults.outlinedCardColors()
+    // D-90: selection is announced ("selected") and visible without colour (a check mark and a stronger outline)
     OutlinedCard(
-        onClick = onClick, colors = colors, modifier = Modifier.fillMaxWidth(),
-        border = BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.outlineVariant),
+        colors = colors,
+        modifier = Modifier.fillMaxWidth().selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
     ) {
         Row(Modifier.heightIn(min = 72.dp).padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             if (iconRes != null) Icon(painterResource(iconRes), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            Column {
+            Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.bodyLarge)
                 if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            if (selected) Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         }
     }
 }

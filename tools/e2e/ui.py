@@ -78,6 +78,13 @@ def shot(name):
     return p
 
 
+def handle_of(title):
+    """The drag handle of a suggestion card: right of its [Add] button (it has no TalkBack label on purpose, D-90)."""
+    add = find(f"Add {title}")
+    dens = int(re.search(r"(\d+)", adb("shell", "wm", "density").split(":")[-1]).group(1))
+    w = 36 * dens / 160
+    return {"cx": int(add["x2"] + w / 2 + 2 * dens / 160), "cy": add["cy"], "desc": f"handle {title}"}
+
 if __name__ == "__main__":
     print(texts())
 

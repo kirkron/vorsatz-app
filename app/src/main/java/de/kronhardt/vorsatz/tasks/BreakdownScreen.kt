@@ -1,5 +1,6 @@
 package de.kronhardt.vorsatz.tasks
 
+import de.kronhardt.vorsatz.ui.a11yHeading
 import android.app.Application
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -138,7 +139,7 @@ fun BreakdownScreen(vm: BreakdownViewModel, onClose: () -> Unit, onSaved: (Int) 
                 s.parent?.let { Text(stringResource(R.string.breakdown_for, it.title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary) }
                 when (s.step) {
                     PartStep.TITLE -> {
-                        Text(stringResource(if (s.parts.isEmpty()) R.string.breakdown_q_first else R.string.breakdown_q_next, partNo), style = MaterialTheme.typography.headlineMedium)
+                        Text(stringResource(if (s.parts.isEmpty()) R.string.breakdown_q_first else R.string.breakdown_q_next, partNo), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.a11yHeading())
                         val focus = remember { FocusRequester() }
                         var text by rememberSaveable(partNo) { mutableStateOf(s.current.title) }
                         OutlinedTextField(
@@ -150,7 +151,7 @@ fun BreakdownScreen(vm: BreakdownViewModel, onClose: () -> Unit, onSaved: (Int) 
                         LaunchedEffect(partNo) { focus.requestFocus() }
                     }
                     PartStep.ESTIMATE -> {
-                        Text(stringResource(R.string.q_estimate), style = MaterialTheme.typography.headlineMedium)
+                        Text(stringResource(R.string.q_estimate), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.a11yHeading())
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf(5, 15, 30, 45, 60, 90, 120).forEach { m ->
                                 FilterChip(selected = s.current.estimateMin == m, onClick = { vm.estimate(m) }, label = { Text(TaskFormat.duration(c, m)) })
@@ -159,7 +160,7 @@ fun BreakdownScreen(vm: BreakdownViewModel, onClose: () -> Unit, onSaved: (Int) 
                         }
                     }
                     PartStep.MORE -> {
-                        Text(stringResource(R.string.breakdown_more_q), style = MaterialTheme.typography.headlineMedium)
+                        Text(stringResource(R.string.breakdown_more_q), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.a11yHeading())
                         s.parts.forEachIndexed { i, p ->
                             Text("${i + 1}. ${p.title}" + (p.estimateMin?.let { " · " + TaskFormat.duration(c, it) } ?: ""), style = MaterialTheme.typography.bodyLarge)
                         }

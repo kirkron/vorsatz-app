@@ -327,6 +327,47 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
 
     fun resizeAccepted(id: Long, durationMin: Long) { val s = _ui.value; setPlan(PlanOps.resizeAccepted(s.ctx(), s.plan, id, durationMin)) }
 
+    private val shortTime = java.time.format.DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT)
+    private fun range(start: Instant, minutes: Long): String {
+        val z = _ui.value.zone
+        return str(R.string.event_time_range, shortTime.format(start.atZone(z)), shortTime.format(start.plus(java.time.Duration.ofMinutes(minutes)).atZone(z)))
+    }
+
+    /**
+     * D-90: move a block or suggestion one step earlier/later for TalkBack, Switch Access and the block dialog. Tries
+     * 15 minutes, and if something is in the way keeps going in 5-minute steps until it really moves (so it can pass a
+     * long appointment). The new time is announced (snackbar = polite live region); nothing free: "no room".
+     */
+    fun nudge(id: Long, direction: Int) {
+        val s = _ui.value
+        val item = (s.plan.accepted + s.plan.proposals).find { it.id == id } ?: return
+        val isBlock = s.plan.accepted.any { it.id == id }
+        var want = item.start.plus(java.time.Duration.ofMinutes(15L * direction))
+        repeat(24 * 12) {
+            val next = if (isBlock) PlanOps.moveAccepted(s.ctx(), s.plan, id, want) else PlanOps.dropSuggestion(s.ctx(), s.plan, id, want)
+            val moved = next?.let { n -> (n.accepted + n.proposals).find { it.id == id }?.start }
+            if (next != null && moved != null && moved != item.start && (direction > 0) == moved.isAfter(item.start)) {
+                setPlan(next)
+                _snacks.tryEmit(SessionSnack(str(R.string.a11y_now_at, blockTitle(item), range(moved, item.durationMin)), undoTo(s.plan)))
+                return
+            }
+            want = want.plus(java.time.Duration.ofMinutes(5L * direction))
+        }
+        _snacks.tryEmit(SessionSnack(str(R.string.s_no_room)))
+    }
+
+    /** D-90: 5 minutes longer/shorter, announced. */
+    fun resizeBy(id: Long, deltaMin: Long) {
+        val s = _ui.value
+        val item = s.plan.accepted.find { it.id == id } ?: return
+        val next = PlanOps.resizeAccepted(s.ctx(), s.plan, id, item.durationMin + deltaMin)
+        val now = next.accepted.find { it.id == id } ?: return
+        setPlan(next)
+        _snacks.tryEmit(SessionSnack(
+            if (now.durationMin == item.durationMin) str(R.string.s_no_room) else str(R.string.a11y_now_at, blockTitle(item), range(now.start, now.durationMin)),
+        ))
+    }
+
     /** "Today stays as it is" (FR-PLN-6 b). */
     fun confirmUnchanged() {
         _ui.value = _ui.value.copy(result = TodayResult.CONFIRMED_UNCHANGED)
