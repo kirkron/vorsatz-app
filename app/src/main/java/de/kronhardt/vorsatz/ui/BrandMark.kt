@@ -30,7 +30,7 @@ import de.kronhardt.vorsatz.R
  * (brand/STYLEGUIDE.md §3.2 rule 4). The gradient hex values are fixed brand values, not theme roles.
  */
 @Composable
-fun BrandMark(size: Int, modifier: Modifier = Modifier) {
+fun BrandMark(size: Int, modifier: Modifier = Modifier, decorative: Boolean = false) {
     Box(
         modifier = modifier
             .size(size.dp)
@@ -43,7 +43,7 @@ fun BrandMark(size: Int, modifier: Modifier = Modifier) {
         // constraints and squeeze the whole 108 dp canvas into the tile.
         Image(
             painter = painterResource(R.drawable.ic_launcher_foreground),
-            contentDescription = stringResource(R.string.logo_description),
+            contentDescription = if (decorative) null else stringResource(R.string.logo_description),
             modifier = Modifier.requiredSize((size * 1.5f).dp),
         )
     }
@@ -55,7 +55,7 @@ fun BrandMark(size: Int, modifier: Modifier = Modifier) {
  */
 @OptIn(androidx.compose.animation.graphics.ExperimentalAnimationGraphicsApi::class)
 @Composable
-fun AnimatedBrandMark(size: Int, modifier: Modifier = Modifier) {
+fun AnimatedBrandMark(size: Int, modifier: Modifier = Modifier, decorative: Boolean = false) {
     val image = AnimatedImageVector.animatedVectorResource(R.drawable.anim_leap)
     var atEnd by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { atEnd = true }
@@ -68,7 +68,7 @@ fun AnimatedBrandMark(size: Int, modifier: Modifier = Modifier) {
     ) {
         Image(
             painter = rememberAnimatedVectorPainter(image, atEnd),
-            contentDescription = stringResource(R.string.logo_description),
+            contentDescription = if (decorative) null else stringResource(R.string.logo_description),
             modifier = Modifier.requiredSize((size * 1.5f).dp),
         )
     }

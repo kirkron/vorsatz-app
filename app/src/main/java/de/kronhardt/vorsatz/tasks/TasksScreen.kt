@@ -1,5 +1,6 @@
 package de.kronhardt.vorsatz.tasks
 
+import de.kronhardt.vorsatz.ui.a11yHeading
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.Surface
@@ -105,7 +106,7 @@ fun TasksScreen(
             sections?.forEach { sec ->
                 item(key = "h${sec.bucket}") {
                     Text(stringResource(bucketLabel(sec.bucket)), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(top = 12.dp, bottom = 0.dp))
+                        modifier = Modifier.padding(top = 12.dp, bottom = 0.dp).a11yHeading())
                 }
                 items(sec.tasks, key = { it.id }) { t ->
                     SwipeTaskRow(t, today, onClick = { onEdit(t.id) }, onComplete = { onComplete(t.id) }, onDelete = { onDelete(t) })
@@ -134,11 +135,7 @@ private fun SwipeTaskRow(t: TaskEntity, today: LocalDate, onClick: () -> Unit, o
     val completeLabel = stringResource(R.string.swipe_complete)
     val deleteLabel = stringResource(R.string.swipe_delete)
 
-    Box(
-        Modifier.fillMaxWidth()
-            // swipe actions are also offered to accessibility services (FR-UI-5)
-            .semantics { customActions = listOf(CustomAccessibilityAction(completeLabel) { onComplete(); true }, CustomAccessibilityAction(deleteLabel) { onDelete(); true }) },
-    ) {
+    Box(Modifier.fillMaxWidth()) {
         // reveal behind the row: primary container (complete) or error container (delete) — STYLEGUIDE §3.2
         val toRight = drag > 0
         if (drag != 0f) Row(
@@ -155,6 +152,8 @@ private fun SwipeTaskRow(t: TaskEntity, today: LocalDate, onClick: () -> Unit, o
         val resting = TaskList.resting(t, today)
         Surface(
             modifier = Modifier.fillMaxWidth()
+                // swipe actions are also offered to accessibility services (FR-UI-5), on the node TalkBack focuses (D-90)
+                .semantics { customActions = listOf(CustomAccessibilityAction(completeLabel) { onComplete(); true }, CustomAccessibilityAction(deleteLabel) { onDelete(); true }) }
                 .offset { IntOffset(offset.value.roundToInt(), 0) }
                 .pointerInput(t.id) {
                     detectHorizontalDragGestures(
@@ -181,7 +180,7 @@ private fun SwipeTaskRow(t: TaskEntity, today: LocalDate, onClick: () -> Unit, o
             color = if (resting) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceContainerHigh,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
-            Row(Modifier.heightIn(min = 64.dp).padding(start = 14.dp, top = 8.dp, bottom = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.heightIn(min = 64.dp).padding(start = 14.dp, top = 6.dp, bottom = 6.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(t.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         color = if (resting) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)

@@ -1,5 +1,10 @@
 package de.kronhardt.vorsatz.lock
 
+import de.kronhardt.vorsatz.ui.a11yHeading
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.heightIn
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
@@ -128,8 +133,9 @@ fun LockSetupScreen(vm: LockViewModel, start: LockSetupStep, onClose: () -> Unit
                     title = { Text(stringResource(R.string.setup_lock_title)) },
                     navigationIcon = { IconButton(onClick = onClose) { Icon(painterResource(R.drawable.ic_close), stringResource(R.string.close)) } },
                     actions = {
+                        val stepCd = stringResource(R.string.step_of, i + 1, list.size)
                         Text(stringResource(R.string.tunnel_progress, i + 1, list.size), style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(end = 16.dp))
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(end = 16.dp).semantics { contentDescription = stepCd })
                     },
                 )
                 LinearProgressIndicator(progress = { (i + 1f) / list.size }, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
@@ -279,7 +285,7 @@ fun LockSetupScreen(vm: LockViewModel, start: LockSetupStep, onClose: () -> Unit
 @Composable
 private fun RestrictedStep(n: Int, text: Int, actions: @Composable () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Surface(shape = androidx.compose.foundation.shape.CircleShape, color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.size(28.dp)) {
+        Surface(shape = androidx.compose.foundation.shape.CircleShape, color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.sizeIn(minWidth = 28.dp, minHeight = 28.dp)) {
             Box(contentAlignment = Alignment.Center) { Text("$n", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer) }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -292,12 +298,14 @@ private fun RestrictedStep(n: Int, text: Int, actions: @Composable () -> Unit) {
 /** D-88: what to look for in App info: the ⋮ menu at the top right and its "Allow restricted settings" entry. */
 @Composable
 private fun RestrictedMenuSketch() {
+    val sketchCd = stringResource(R.string.sketch_cd)
     val outline = MaterialTheme.colorScheme.outlineVariant
     Box(
-        Modifier.fillMaxWidth().height(128.dp)
+        Modifier.fillMaxWidth().heightIn(min = 128.dp)
             .border(1.dp, outline, androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
             .padding(12.dp)
-            .semantics(mergeDescendants = true) {},
+            // D-90: an illustration, not controls: one description instead of "App info, ⋮, Uninstall updates, …"
+            .clearAndSetSemantics { contentDescription = sketchCd },
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Icon(painterResource(R.drawable.ic_arrow_back), null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
@@ -321,7 +329,7 @@ private fun RestrictedMenuSketch() {
     }
 }
 
-@Composable private fun Headline(res: Int) = Text(stringResource(res), style = MaterialTheme.typography.headlineMedium)
+@Composable private fun Headline(res: Int) = Text(stringResource(res), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.a11yHeading())
 @Composable private fun Body(res: Int) = Text(stringResource(res), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
 @Composable

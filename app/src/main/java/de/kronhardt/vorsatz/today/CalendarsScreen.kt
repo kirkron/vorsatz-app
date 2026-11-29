@@ -1,5 +1,6 @@
 package de.kronhardt.vorsatz.today
 
+import de.kronhardt.vorsatz.ui.a11yHeading
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.selection.toggleable
@@ -45,7 +46,7 @@ fun CalendarsScreen(calendars: List<DeviceCalendar>, onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.calendars_title)) },
+                title = { Text(stringResource(R.string.calendars_title), modifier = androidx.compose.ui.Modifier.a11yHeading()) },
                 navigationIcon = {
                     IconButton(onClick = onBack) { Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.back)) }
                 },

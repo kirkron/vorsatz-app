@@ -1,5 +1,6 @@
 package de.kronhardt.vorsatz.today
 
+import de.kronhardt.vorsatz.ui.scaledWithFont
 import de.kronhardt.vorsatz.ui.TabTopBar
 import de.kronhardt.vorsatz.ui.rememberTabScroll
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -171,7 +172,7 @@ private fun EventRow(
             time(e.begin),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.width(52.dp).padding(top = 12.dp),
+            modifier = Modifier.width(scaledWithFont(52.dp)).padding(top = 12.dp),
         )
         val box = Modifier.weight(1f)
             .clip(shape)

@@ -173,4 +173,6 @@
     <string name="meta_plan_block">30 Min. zum Planen</string>
     <string name="meta_done_until">Erledigt · nächstes Mal %1$s</string>
     <string name="complete_again">%1$s ist vorerst erledigt. Schon jetzt wieder erledigen</string>
+    <string name="attachment_cd">Bild %1$d von %2$d</string>
+    <string name="attachment_remove_n">Bild %1$d entfernen</string>
 </resources>

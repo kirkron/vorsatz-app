@@ -1,5 +1,8 @@
 package de.kronhardt.vorsatz.lock
 
+import de.kronhardt.vorsatz.ui.a11yHeading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import de.kronhardt.vorsatz.ui.TabTopBar
 import de.kronhardt.vorsatz.ui.rememberTabScroll
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -124,7 +127,7 @@ internal fun SettingsDialogs(vm: LockViewModel, chooseCalendar: Boolean, onChoos
 @Composable
 internal fun Section(res: Int) {
     Text(stringResource(res), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp))
+        modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp).a11yHeading())
 }
 
 @Composable
@@ -161,7 +164,10 @@ fun BlockedAppsScreen(vm: LockViewModel, onBack: () -> Unit, onAdd: () -> Unit) 
             )
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(onClick = onAdd, icon = { Icon(painterResource(R.drawable.ic_add), null) }, text = { Text(stringResource(R.string.add_apps)) })
+            val addLabel = stringResource(R.string.add_apps)
+            // like the Tasks FAB: the animated label isn't exposed to accessibility, so it gets an explicit one
+            ExtendedFloatingActionButton(onClick = onAdd, icon = { Icon(painterResource(R.drawable.ic_add), null) }, text = { Text(addLabel) },
+                modifier = Modifier.semantics { contentDescription = addLabel })
         },
         snackbarHost = { SnackbarHost(host) },
     ) { padding ->

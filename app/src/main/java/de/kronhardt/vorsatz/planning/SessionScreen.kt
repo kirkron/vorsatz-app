@@ -463,7 +463,7 @@ private fun MinimalStep(s: SessionUi, vm: SessionViewModel, snackbar: SnackbarHo
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f)) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.minimal_q), style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.minimal_q), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.a11yHeading())
             Text(stringResource(R.string.minimal_sub), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             s.minimalCandidates.forEach { cand ->
                 val t = s.tasks[cand.taskId] ?: return@forEach
@@ -514,7 +514,7 @@ private fun ForesightStep(s: SessionUi, vm: SessionViewModel, snackbar: Snackbar
         LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 24.dp)) {
             item {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(stringResource(R.string.foresight_q), style = MaterialTheme.typography.headlineSmall)
+                    Text(stringResource(R.string.foresight_q), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.a11yHeading())
                     Text(stringResource(R.string.foresight_sub), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -595,8 +595,8 @@ private fun DoneNote(s: SessionUi, onClose: () -> Unit, returnLabel: String?, on
             Modifier.weight(1f).fillMaxWidth().padding(32.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically), horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            de.kronhardt.vorsatz.ui.AnimatedBrandMark(96)
-            Text(stringResource(if (s.evening) R.string.done_title_evening else R.string.done_title), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+            de.kronhardt.vorsatz.ui.AnimatedBrandMark(96, decorative = true)
+            Text(stringResource(if (s.evening) R.string.done_title_evening else R.string.done_title), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.a11yHeading().a11yLive(), textAlign = TextAlign.Center)
             Text(
                 when {
                     s.written > 0 -> pluralStringResource(R.plurals.done_blocks, s.written, s.written)
@@ -621,7 +621,7 @@ private fun RecheckStep(s: SessionUi, vm: SessionViewModel, snackbar: SnackbarHo
         Box(Modifier.weight(1f)) {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp)) {
                 item {
-                    Text(stringResource(R.string.recheck_q), style = MaterialTheme.typography.headlineSmall)
+                    Text(stringResource(R.string.recheck_q), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.a11yHeading())
                     Text(stringResource(R.string.recheck_sub, TaskFormat.fullDate(s.day)), style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp, bottom = 16.dp))
                 }
@@ -666,7 +666,7 @@ private fun YesterdayStep(s: SessionUi, vm: SessionViewModel, snackbar: Snackbar
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f)) {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                item { Text(stringResource(R.string.yesterday_q), style = MaterialTheme.typography.headlineSmall) }
+                item { Text(stringResource(R.string.yesterday_q), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.a11yHeading()) }
                 item {
                     OutlinedCard(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
