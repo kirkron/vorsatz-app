@@ -10,7 +10,7 @@ It adds two events, creates tasks through the tunnel, then runs sessions:
   3. minimal mode with one task.
 """
 import os, re, sys, time
-from ui import finish_foresight, adb, tap, type_text, expect, expect_absent, find, nodes, swipe, shot, texts, SERIAL
+from ui import handle_of, finish_foresight, adb, tap, type_text, expect, expect_absent, find, nodes, swipe, shot, texts, SERIAL
 
 if not SERIAL.startswith("emulator-") and os.environ.get("E2E_ALLOW_DEVICE") != "1":
     sys.exit(f"refusing to run on {SERIAL}: this flow wipes Vorsatz data and adds a test calendar")
@@ -126,7 +126,7 @@ tap("Bring back")
 expect("E2E_Ink")
 
 step("drag the Landlord card by its handle")
-h = find("Drag to move E2E_Landlord")
+h = handle_of("E2E_Landlord")
 adb("shell", "input", "swipe", str(h["cx"]), str(h["cy"]), str(h["cx"]), str(h["cy"] + 260), "900"); time.sleep(1)
 print("after drag:", [t for t in texts() if t in ("Moved.", "No free time there, so it went back.")])
 shot("m4_04_after_drag")
