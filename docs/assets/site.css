@@ -160,3 +160,11 @@ footer { border-top: none; margin-top: 40px; padding-top: 8px; }
 
 /* citations look the same in every fold-out */
 details.more .cite { font-size: 14px; line-height: 1.5; color: var(--muted); }
+
+/* dedicated pages (/adhd/, /de/adhs/) */
+.hero-small { padding: 28px 32px; }
+.hero-small h1 { font-size: 40px; }
+.lead { font-size: 21px; }
+figure.shot { margin: 16px 0 8px; }
+figure.shot img { width: 240px; border-radius: 16px; border: 1px solid var(--border); }
+@media (max-width: 520px) { .hero-small h1 { font-size: 30px; } .lead { font-size: 18px; } }

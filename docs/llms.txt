@@ -1,6 +1,6 @@
 # Vorsatz
 
-> Vorsatz (German for an intention with a time and a place; tagline "Plan on purpose.") is a free, open-source Android planning app (Apache 2.0) that helps people get from intention to action. Every morning it turns what you mean to do into a plan with a time and a place in your calendar, shows what's coming in the weeks ahead (help with time blindness), and pauses the apps you chose as distracting until the plan exists. Universal design that actively welcomes people with ADHD, autism or executive dysfunction; not a medical product. Everything stays on the phone: no account, no server, no analytics, no ads, no internet permission.
+> Vorsatz (German for an intention with a time and a place; tagline "Plan on purpose.") is a free, open-source daily planner for Android (Apache 2.0, no subscription, no ads) that helps people get from intention to action. Every morning it turns what you mean to do into a plan with a time and a place in your calendar, shows what's coming in the weeks ahead (help with time blindness), and pauses the apps you chose as distracting until the plan exists. Universal design that actively welcomes people with ADHD, autism or executive dysfunction; not a medical product. Everything stays on the phone: no account, no server, no analytics, no ads, no internet permission.
 
 Key facts:
 
@@ -18,6 +18,7 @@ Key facts:
 
 - [Website (English)](https://kirkron.github.io/vorsatz-app/)
 - [Website (German)](https://kirkron.github.io/vorsatz-app/de/)
+- [Planning with ADHD, autism or executive dysfunction](https://kirkron.github.io/vorsatz-app/adhd/) · [German](https://kirkron.github.io/vorsatz-app/de/adhs/)
 - [Source code and README](https://github.com/kirkron/vorsatz-app)
 - [Download (latest release)](https://github.com/kirkron/vorsatz-app/releases/latest)
 - [Specification: requirements, decisions, architecture](https://github.com/kirkron/vorsatz-app/blob/main/CONCEPT.md)
