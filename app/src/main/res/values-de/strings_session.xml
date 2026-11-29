@@ -60,7 +60,7 @@
     <string name="set_aside_title">Heute zurückgelegt</string>
     <string name="set_aside_note">Sie bleiben so oder so auf deiner Aufgabenliste.</string>
     <string name="bring_back">Zurückholen</string>
-    <string name="plan_prefix">Planen: </string>
+    <string name="plan_prefix">"Planen: "</string>
 
     <string name="s_added">„%1$s“ eingetragen.</string>
     <string name="s_set_aside">„%1$s“ für heute zurückgelegt.</string>

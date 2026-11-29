@@ -26,10 +26,10 @@ Diese Lücke zwischen Vorhaben und Tun kennen wir alle. _Vorsatz_ ist für alle 
 
 <table>
   <tr>
-    <td align="center" width="25%"><img src="docs/screenshots/1-paused.png" width="200" alt="Chrome wartet, bis heute geplant ist"></td>
-    <td align="center" width="25%"><img src="docs/screenshots/2-planning.png" width="200" alt="Planung mit Vorschlägen aus der Aufgabenliste"></td>
-    <td align="center" width="25%"><img src="docs/screenshots/3-look-ahead.png" width="200" alt="Vorausschauen: morgen, in 1 und 2 Wochen"></td>
-    <td align="center" width="25%"><img src="docs/screenshots/4-done.png" width="200" alt="Tag vorsätzlich geplant"></td>
+    <td align="center" width="25%"><img src="docs/screenshots/1-paused-de.png" width="200" alt="Chrome wartet, bis heute geplant ist"></td>
+    <td align="center" width="25%"><img src="docs/screenshots/2-planning-de.png" width="200" alt="Planung mit Vorschlägen aus der Aufgabenliste"></td>
+    <td align="center" width="25%"><img src="docs/screenshots/3-look-ahead-de.png" width="200" alt="Vorausschauen: morgen, in 1 und 2 Wochen"></td>
+    <td align="center" width="25%"><img src="docs/screenshots/4-done-de.png" width="200" alt="Tag vorsätzlich geplant"></td>
   </tr>
   <tr>
     <td align="center"><b>1. Dein Wecker klingelt.</b><br>Die gewählten Apps warten. Messenger, Anrufe und KI-Assistenten funktionieren weiter.</td>

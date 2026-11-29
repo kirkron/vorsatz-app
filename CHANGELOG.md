@@ -4,6 +4,9 @@ All notable changes to Vorsatz. Versions follow [semantic versioning](https://se
 
 ## [Unreleased]
 
+- Fix: calendar blocks for tasks that need planning were titled "Plan:Task" without a space (Android trims a trailing space in string resources).
+- Website and README.de: German screenshots and a German link-preview image on the German pages.
+
 ## [0.12.0] – 2026-11-29
 
 - **Accessibility (D-90):**

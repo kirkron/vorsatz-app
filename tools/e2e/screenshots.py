@@ -43,11 +43,12 @@ def q(uri, proj, where):
 
 def calendar():
     sync = f"content://com.android.calendar/calendars?caller_is_syncadapter=true\\&account_name={ACC}\\&account_type=LOCAL"
-    if "Row:" not in q("content://com.android.calendar/calendars", "_id", f"account_name='{ACC}'"):
-        sh("content", "insert", "--uri", f"'{sync}'", "--bind", f"account_name:s:{ACC}", "--bind", "account_type:s:LOCAL",
-           "--bind", f"name:s:{L['cal']}", "--bind", f"calendar_displayName:s:{L['cal']}", "--bind", "calendar_access_level:i:700",
-           "--bind", f"ownerAccount:s:{ACC}", "--bind", "visible:i:1", "--bind", "sync_events:i:1",
-           "--bind", "calendar_color:i:-11751600", "--bind", "isPrimary:i:1")
+    # always fresh, so the name matches the language (a run that stopped early leaves its calendar behind)
+    sh(f"content delete --uri 'content://com.android.calendar/calendars?caller_is_syncadapter=true&account_name={ACC}&account_type=LOCAL' --where \"account_name='{ACC}'\"")
+    sh("content", "insert", "--uri", f"'{sync}'", "--bind", f"account_name:s:{ACC}", "--bind", "account_type:s:LOCAL",
+       "--bind", f"name:s:{L['cal']}", "--bind", f"calendar_displayName:s:{L['cal']}", "--bind", "calendar_access_level:i:700",
+       "--bind", f"ownerAccount:s:{ACC}", "--bind", "visible:i:1", "--bind", "sync_events:i:1",
+       "--bind", "calendar_color:i:-11751600", "--bind", "isPrimary:i:1")
     cid = re.search(r"_id=(\d+)", q("content://com.android.calendar/calendars", "_id", f"account_name='{ACC}'")).group(1)
     sh(f"content delete --uri 'content://com.android.calendar/events?caller_is_syncadapter=true&account_name={ACC}&account_type=LOCAL' --where \"calendar_id={cid}\"")
     # leftovers of the e2e flows' test calendar
@@ -75,7 +76,7 @@ def log():
     return sh("logcat", "-d", "-s", "VorsatzBlocker:D", "VorsatzE2E:D")
 
 
-def pos(tag, timeout=15):
+def pos(tag, timeout=60):            # the first overlay after an install can take ~30 s on the emulator
     end = time.time() + timeout
     while time.time() < end:
         lines = [l for l in log().splitlines() if f"VorsatzE2E: {tag} " in l]
