@@ -3,7 +3,7 @@
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6A40A5"/><stop offset="1" stop-color="#4F3F68"/></linearGradient>
     <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C49AFF"/><stop offset="1" stop-color="#4F3F68"/></linearGradient>
-    <clipPath id="screen"><rect x="874" y="78" width="288" height="646" rx="30"/></clipPath>
+    <clipPath id="screen"><rect x="766" y="68" width="408" height="916" rx="40"/></clipPath>
     <filter id="shadow" x="-20%" y="-10%" width="140%" height="130%"><feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#000" flood-opacity="0.35"/></filter>
   </defs>
   <rect width="1280" height="640" fill="url(#bg)"/>
@@ -25,8 +25,8 @@
   </g>
   <!-- phone with the Today screen -->
   <g filter="url(#shadow)">
-    <rect x="860" y="64" width="316" height="674" rx="44" fill="#1D1B20"/>
+    <rect x="750" y="52" width="440" height="948" rx="56" fill="#1D1B20"/>
   </g>
-  <rect x="861" y="65" width="314" height="672" rx="43" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2"/>
-  <image x="874" y="78" width="288" height="646" href="../screenshots/0-today.png" xlink:href="../screenshots/0-today.png" clip-path="url(#screen)" preserveAspectRatio="xMidYMin slice"/>
+  <rect x="751" y="53" width="438" height="946" rx="55" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2"/>
+  <image x="766" y="68" width="408" height="916" href="../screenshots/0-today.png" xlink:href="../screenshots/0-today.png" clip-path="url(#screen)" preserveAspectRatio="xMidYMin slice"/>
 </svg>
