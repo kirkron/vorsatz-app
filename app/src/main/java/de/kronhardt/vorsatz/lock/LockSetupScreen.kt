@@ -71,6 +71,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Surface
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.runtime.key
 import de.kronhardt.vorsatz.R
 
 /** Steps of the lock setup tunnel (FR-SET-1 subset for M5; prototype onboarding "block" … "exit"). */
@@ -360,6 +361,12 @@ private fun ClockStep(vm: LockViewModel) {
     val apps = remember { vm.clockApps() }
     val next = remember { vm.nextAlarm() }
     val time = rememberTimeFormatter(java.time.ZoneId.systemDefault())
+    // The selection is this step's own observable state (it changes the instant a row is tapped); the stored setting
+    // follows. Before, "selected" also depended on clockChosen, a plain preference Compose can't observe, and on a
+    // first visit (nothing chosen yet) taps were saved but not drawn until the step was left and re-entered.
+    // A one-element list: the outer null = "not chosen yet", the element null = "any clock app".
+    var choice by remember { mutableStateOf(if (vm.clockChosen) listOf(s.clockPackage) else null) }
+    fun choose(pkg: String?) { choice = listOf(pkg); vm.setClock(pkg) }
     Headline(R.string.setup_clock_q)
     Body(R.string.setup_clock_sub)
     val nextText = next?.let { a ->
@@ -367,9 +374,9 @@ private fun ClockStep(vm: LockViewModel) {
         stringResource(R.string.next_alarm, TaskFormat.relative(LocalContext.current, d.toLocalDate(), java.time.LocalDate.now()), time(a.at))
     }
     apps.forEach { (pkg, label) ->
-        ChoiceRow(vm.clockChosen && s.clockPackage == pkg, label, nextText?.takeIf { next?.creatorPackage == pkg }) { vm.setClock(pkg) }
+        key(pkg) { ChoiceRow(choice == listOf(pkg), label, nextText?.takeIf { next?.creatorPackage == pkg }) { choose(pkg) } }
     }
-    ChoiceRow(vm.clockChosen && s.clockPackage == null, stringResource(R.string.setup_clock_any), stringResource(R.string.setup_clock_any_sub)) { vm.setClock(null) }
+    ChoiceRow(choice == listOf<String?>(null), stringResource(R.string.setup_clock_any), stringResource(R.string.setup_clock_any_sub)) { choose(null) }
     Text(nextText ?: stringResource(R.string.next_alarm_none), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
