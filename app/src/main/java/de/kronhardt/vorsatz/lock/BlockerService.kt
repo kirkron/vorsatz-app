@@ -104,11 +104,20 @@ class BlockerService : AccessibilityService() {
         if (pkg == packageName && !cls.startsWith("$packageName.")) return
         // notification shade, quick settings, volume panel: keep the current decision
         if (pkg == "com.android.systemui") return
+        // D-90: TalkBack's menus, the Accessibility Menu or Select to Speak must not close the overlay while someone uses it
+        if (pkg in assistivePackages()) return
         foregroundPkg = pkg
         evaluate()
     }
 
     override fun onInterrupt() {}
+
+    /** Packages of the enabled accessibility services other than ours (screen reader, menus, switch access). */
+    private fun assistivePackages(): Set<String> = runCatching {
+        getSystemService(android.view.accessibility.AccessibilityManager::class.java)
+            .getEnabledAccessibilityServiceList(android.accessibilityservice.AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
+            .mapNotNull { it.resolveInfo?.serviceInfo?.packageName }.filterNot { it == packageName }.toSet()
+    }.getOrDefault(emptySet())
 
     /** Show or hide the overlay for the app in front; wake up again when a postpone or emergency window ends. */
     private fun evaluate() {
@@ -189,6 +198,7 @@ class BlockerService : AccessibilityService() {
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT,
         )
+        params.title = getString(de.kronhardt.vorsatz.R.string.overlay_title, app.catalog.label(pkg))
         runCatching { getSystemService(WindowManager::class.java).addView(view, params) }
             .onSuccess { overlay = view; owner = o; overlayPkg = pkg; if (BuildConfig.DEBUG) Log.d(TAG, "overlay shown $pkg") }
             .onFailure { e -> o.stop(); Log.w(TAG, "overlay failed", e) }
