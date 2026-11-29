@@ -88,8 +88,8 @@ assets.mkdir(parents=True, exist_ok=True)
 
 # ---- social preview: text left, phone with the Today screen right
 SW, SH = 1280, 640
-PX, PY, PW = 860, 64, 316            # phone frame (runs off the bottom edge on purpose)
-BEZ = 14
+PX, PY, PW = 750, 52, 440            # phone frame: wide enough to read the screen, runs off the bottom edge
+BEZ = 16
 SCR_W = PW - 2 * BEZ
 SCR_H = round(SCR_W * 2424 / 1080)   # the screenshot's aspect ratio
 PH = SCR_H + 2 * BEZ
@@ -98,7 +98,7 @@ social = f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.
   <defs>
     {BG}
     {TILE}
-    <clipPath id="screen"><rect x="{PX + BEZ}" y="{PY + BEZ}" width="{SCR_W}" height="{SCR_H}" rx="30"/></clipPath>
+    <clipPath id="screen"><rect x="{PX + BEZ}" y="{PY + BEZ}" width="{SCR_W}" height="{SCR_H}" rx="40"/></clipPath>
     <filter id="shadow" x="-20%" y="-10%" width="140%" height="130%"><feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#000" flood-opacity="0.35"/></filter>
   </defs>
   <rect width="{SW}" height="{SH}" fill="url(#bg)"/>
@@ -114,9 +114,9 @@ social = f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.
   </g>
   <!-- phone with the Today screen -->
   <g filter="url(#shadow)">
-    <rect x="{PX}" y="{PY}" width="{PW}" height="{PH}" rx="44" fill="#1D1B20"/>
+    <rect x="{PX}" y="{PY}" width="{PW}" height="{PH}" rx="56" fill="#1D1B20"/>
   </g>
-  <rect x="{PX + 1}" y="{PY + 1}" width="{PW - 2}" height="{PH - 2}" rx="43" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2"/>
+  <rect x="{PX + 1}" y="{PY + 1}" width="{PW - 2}" height="{PH - 2}" rx="55" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2"/>
   <image x="{PX + BEZ}" y="{PY + BEZ}" width="{SCR_W}" height="{SCR_H}" href="../screenshots/0-today.png" xlink:href="../screenshots/0-today.png" clip-path="url(#screen)" preserveAspectRatio="xMidYMin slice"/>
 </svg>
 '''
