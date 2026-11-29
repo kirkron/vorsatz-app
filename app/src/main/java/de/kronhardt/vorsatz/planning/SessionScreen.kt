@@ -1,5 +1,8 @@
 package de.kronhardt.vorsatz.planning
 
+import de.kronhardt.vorsatz.ui.a11yHeading
+import de.kronhardt.vorsatz.ui.a11yLive
+import de.kronhardt.vorsatz.ui.scaledWithFont
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.ContentUris
@@ -159,8 +162,9 @@ fun SessionScreen(
                     title = { Text(stringResource(title)) },
                     navigationIcon = { IconButton(onClick = { leaving = true }) { Icon(painterResource(R.drawable.ic_close), stringResource(R.string.session_leave_cd)) } },
                     actions = {
+                        val stepCd = stringResource(R.string.step_of, stepNo, s.totalSteps)
                         Text(stringResource(R.string.session_progress, stepNo, s.totalSteps), style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(end = 16.dp))
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(end = 16.dp).semantics { contentDescription = stepCd })
                     },
                 )
                 LinearProgressIndicator(progress = { (stepNo - 0.5f) / s.totalSteps }, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
@@ -320,10 +324,12 @@ private fun TodayStep(s: SessionUi, vm: SessionViewModel, snackbar: SnackbarHost
 
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.padding(horizontal = 16.dp).padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(stringResource(if (s.evening) R.string.tomorrow_heading else R.string.today_heading), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            // D-90: wraps with a large font instead of squeezing the heading
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.Bottom) {
+                Text(stringResource(if (s.evening) R.string.tomorrow_heading else R.string.today_heading), style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.a11yHeading().padding(end = 12.dp))
                 Text(stringResource(R.string.today_sub, TaskFormat.fullDate(s.day)), style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.Bottom))
             }
             val allDay = s.events.filter { it.allDay }
             if (allDay.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -414,13 +420,22 @@ private fun TodayStep(s: SessionUi, vm: SessionViewModel, snackbar: SnackbarHost
         )
     }
 
-    blockTap?.let { p ->
+    blockTap?.let { tapped ->
+        val p = s.plan.accepted.find { it.id == tapped.id } ?: tapped
         AlertDialog(
             onDismissRequest = { blockTap = null },
             title = { Text(vm.blockTitle(p)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.event_time_range, time(p.start), time(p.end)) + " · " + TaskFormat.duration(c, p.durationMin.toInt()))
+                    Text(stringResource(R.string.event_time_range, time(p.start), time(p.end)) + " · " + TaskFormat.duration(c, p.durationMin.toInt()),
+                        modifier = Modifier.a11yLive())
+                    // D-90: everything dragging does, also as buttons (no fine motor control or screen reader needed)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        androidx.compose.material3.AssistChip(onClick = { vm.nudge(p.id, -1) }, label = { Text(stringResource(R.string.a11y_earlier)) })
+                        androidx.compose.material3.AssistChip(onClick = { vm.nudge(p.id, 1) }, label = { Text(stringResource(R.string.a11y_later)) })
+                        androidx.compose.material3.AssistChip(onClick = { vm.resizeBy(p.id, -5) }, label = { Text(stringResource(R.string.a11y_shorter)) })
+                        androidx.compose.material3.AssistChip(onClick = { vm.resizeBy(p.id, 5) }, label = { Text(stringResource(R.string.a11y_longer)) })
+                    }
                     Text(stringResource(R.string.block_hint), style = MaterialTheme.typography.bodySmall)
                 }
             },
@@ -542,7 +557,7 @@ private fun ForesightSection(s: SessionUi, d: ForesightDay, onNewTask: (TaskDraf
             val title = e.title ?: stringResource(R.string.no_title)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(if (e.allDay) stringResource(R.string.all_day) else time(e.begin), style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(56.dp))
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(scaledWithFont(56.dp)))
                 Surface(Modifier.weight(1f), shape = RoundedCornerShape(10.dp), color = bg,
                     border = if (e.blocksTime) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
                     Text(title, style = MaterialTheme.typography.bodyMedium, color = fg, maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -616,13 +631,14 @@ private fun RecheckStep(s: SessionUi, vm: SessionViewModel, snackbar: SnackbarHo
                         val planned = e.eventId in s.plannedEventIds
                         val bg = when { planned -> MaterialTheme.colorScheme.tertiaryContainer; e.blocksTime -> calendarTint(e.color); else -> MaterialTheme.colorScheme.surface }
                         val fg = when { planned -> MaterialTheme.colorScheme.onTertiaryContainer; e.blocksTime -> textOnCalendarTint(bg); else -> MaterialTheme.colorScheme.onSurface }
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp).semantics(mergeDescendants = true) {}) {
                             Text(if (e.allDay) stringResource(R.string.all_day) else time(e.begin), style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(64.dp))
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(scaledWithFont(64.dp)))
                             Surface(Modifier.weight(1f), shape = RoundedCornerShape(10.dp), color = bg,
                                 border = if (e.blocksTime || planned) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
-                                Text(e.title ?: stringResource(R.string.no_title), style = MaterialTheme.typography.bodyMedium, color = fg,
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp))
+                                // D-90: not by colour alone
+                                Text((e.title ?: stringResource(R.string.no_title)) + if (planned) " · " + stringResource(R.string.planned_label) else "",
+                                    style = MaterialTheme.typography.bodyMedium, color = fg, modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp))
                             }
                         }
                     }
@@ -739,11 +755,12 @@ private fun QuizCard(s: SessionUi, q: ForesightQuiz.Question, vm: SessionViewMod
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(R.drawable.ic_check), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.quiz_right, q.title, inPhrase(q.offsetDays)), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.quiz_right, q.title, inPhrase(q.offsetDays)), style = MaterialTheme.typography.titleSmall, modifier = Modifier.a11yLive())
                 }
             } else {
-                Text(stringResource(R.string.quiz_q, q.title), style = MaterialTheme.typography.titleMedium)
-                if (s.quizMissed) Text(stringResource(R.string.quiz_other), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.quiz_q, q.title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.a11yLive())
+                if (s.quizMissed) Text(stringResource(R.string.quiz_other), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.a11yLive())
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     s.foresight.map { it.offsetDays }.forEach { off ->
                         androidx.compose.material3.SuggestionChip(onClick = { vm.answerQuiz(off) }, label = { Text(offsetLabel(off)) })

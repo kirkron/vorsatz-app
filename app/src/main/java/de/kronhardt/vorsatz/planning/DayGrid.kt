@@ -1,5 +1,8 @@
 package de.kronhardt.vorsatz.planning
 
+import de.kronhardt.vorsatz.ui.scaledWithFont
+import de.kronhardt.vorsatz.ui.largeFont
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -165,6 +168,8 @@ fun DayGrid(
     onBlockTap: (PlanItem) -> Unit,
 ) {
     val grid = s.grid ?: return
+    // D-90: the hour labels need more room with a large system font
+    val gutter = scaledWithFont(GUTTER)
     val time = rememberTimeFormatter(s.zone)
     val density = LocalDensity.current
     val haptic = LocalHapticFeedback.current
@@ -271,17 +276,17 @@ fun DayGrid(
             .verticalScroll(scroll, enabled = dragId == null),
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth().height(totalH)) {
-            val contentW = maxWidth - GUTTER - 8.dp
+            val contentW = maxWidth - gutter - 8.dp
 
             // hour lines and labels
             var h = grid.start.atZone(s.zone).truncatedTo(ChronoUnit.HOURS).let { if (it.toInstant().isBefore(grid.start)) it.plusHours(1) else it }
             while (!h.toInstant().isAfter(grid.end)) {
                 val yy = TOP + y(h.toInstant())
-                Box(Modifier.offset(x = GUTTER, y = yy).width(contentW + 8.dp).height(1.dp).background(MaterialTheme.colorScheme.outlineVariant))
+                Box(Modifier.offset(x = gutter, y = yy).width(contentW + 8.dp).height(1.dp).background(MaterialTheme.colorScheme.outlineVariant))
                 Text(
                     time(h.toInstant()), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1, softWrap = false,          // "10:00 PM" must not wrap in 12-hour format
-                    modifier = Modifier.offset(x = 4.dp, y = yy - 8.dp).width(GUTTER - 4.dp),
+                    modifier = Modifier.offset(x = 4.dp, y = yy - 8.dp).width(gutter - 4.dp),
                 )
                 h = h.plusHours(1)
             }
@@ -295,7 +300,7 @@ fun DayGrid(
             val laneBlocks = s.plan.accepted.filter { it.id != lifted }
             val intervals = evs.map { Interval(maxOf(it.begin, grid.start), minOf(maxOf(it.end, it.begin), grid.end)) } + laneBlocks.map { it.interval }
             val lanes = Layout.lanes(intervals)
-            fun place(i: Int): Pair<Dp, Dp> = (GUTTER + contentW * lanes[i].lane / lanes[i].lanes) to (contentW / lanes[i].lanes - 2.dp)
+            fun place(i: Int): Pair<Dp, Dp> = (gutter + contentW * lanes[i].lane / lanes[i].lanes) to (contentW / lanes[i].lanes - 2.dp)
 
             evs.forEachIndexed { i, e ->
                 key(e.instanceKey) {
@@ -312,7 +317,7 @@ fun DayGrid(
 
             // time before "now" dimmed, drawn over past events
             if (s.now.isAfter(grid.start)) {
-                Box(Modifier.offset(x = GUTTER, y = TOP).width(contentW + 8.dp).height(y(minOf(s.now, grid.end)))
+                Box(Modifier.offset(x = gutter, y = TOP).width(contentW + 8.dp).height(y(minOf(s.now, grid.end)))
                     .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.55f)))
             }
 
@@ -324,7 +329,7 @@ fun DayGrid(
                     Text(
                         stringResource(R.string.free_label, TaskFormat.duration(ctx, slot.minutes.toInt())),
                         style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.offset(x = GUTTER + 8.dp, y = TOP + y(slot.start) + 4.dp),
+                        modifier = Modifier.offset(x = gutter + 8.dp, y = TOP + y(slot.start) + 4.dp),
                     )
                 }
             }
@@ -341,14 +346,14 @@ fun DayGrid(
                 val elsewhere = land != null && w0 != null && abs(Duration.between(w0, land.start).toMinutes()) >= 10
                 if (land != null) {
                     val hDp = if (dragKind == DragKind.SUGGESTION) maxOf(cardMinDp, (land.durationMin * DP_PER_MIN).dp) else maxOf((land.durationMin * DP_PER_MIN).dp - 2.dp, 20.dp)
-                    LandingOutline(GUTTER, yPx(land.start), contentW, hDp, visible = elsewhere)
+                    LandingOutline(gutter, yPx(land.start), contentW, hDp, visible = elsewhere)
                 }
             }
 
             s.plan.accepted.forEach { item ->
                 key(item.id) {
                     val li = laneBlocks.indexOf(item)
-                    val (x, w) = if (li >= 0) place(evs.size + li) else GUTTER to contentW
+                    val (x, w) = if (li >= 0) place(evs.size + li) else gutter to contentW
                     val ax by animateDpAsState(x, SETTLE_DP, label = "bx")
                     val aw by animateDpAsState(w, SETTLE_DP, label = "bw")
                     val moving = dragId == item.id && dragKind == DragKind.BLOCK
@@ -417,8 +422,8 @@ fun DayGrid(
             // current-time line
             if (s.now.isAfter(grid.start) && s.now.isBefore(grid.end)) {
                 val yy = TOP + y(s.now)
-                Box(Modifier.offset(x = GUTTER - 4.dp, y = yy - 4.dp).size(8.dp).background(MaterialTheme.colorScheme.primary, CircleShape).zIndex(2f))
-                Box(Modifier.offset(x = GUTTER, y = yy - 1.dp).width(contentW + 8.dp).height(2.dp).background(MaterialTheme.colorScheme.primary).zIndex(2f))
+                Box(Modifier.offset(x = gutter - 4.dp, y = yy - 4.dp).size(8.dp).background(MaterialTheme.colorScheme.primary, CircleShape).zIndex(2f))
+                Box(Modifier.offset(x = gutter, y = yy - 1.dp).width(contentW + 8.dp).height(2.dp).background(MaterialTheme.colorScheme.primary).zIndex(2f))
             }
 
             // suggestion cards (D-31): min height for the controls, darker band = real length
@@ -455,10 +460,10 @@ fun DayGrid(
                     SuggestionCard(
                         p = p, title = vm.blockTitle(p), why = why(p), time = time, cardMin = cardMinDp, shownStart = shownStart, lifted = dragged,
                         modifier = Modifier
-                            .offset { IntOffset(GUTTER.roundToPx(), (if (dragged) dragTopPx() else anim.value).roundToInt()) }
+                            .offset { IntOffset(gutter.roundToPx(), (if (dragged) dragTopPx() else anim.value).roundToInt()) }
                             .width(contentW),
                         onAdd = { vm.accept(p.id) }, onReject = { vm.reject(p.id) },
-                        onMove = { m -> vm.dropSuggestion(p.id, p.start.plusMin(m)) },
+                        onMove = { m -> vm.nudge(p.id, if (m < 0) -1 else 1) },
                         // the handle drags at once; anywhere else on the card after a long press (like calendar apps)
                         handle = Modifier.pointerInput(p.id) {
                             detectDragGestures(
@@ -545,7 +550,7 @@ private fun AddedBlock(
     val range = stringResource(R.string.event_time_range, time(shownStart), time(shownStart.plusMin(shownDur)))
     val shape = RoundedCornerShape(6.dp)
     val c = LocalContext.current
-    val a11y = stringResource(R.string.block_cd, title, range)
+    val a11y = stringResource(if (item.committed != null) R.string.block_cd_planned else R.string.block_cd, title, range)
     Box(
         modifier
             .zIndex(if (lifted) 10f else 1f)
@@ -560,10 +565,10 @@ private fun AddedBlock(
             .semantics {
                 contentDescription = a11y
                 customActions = listOf(
-                    CustomAccessibilityAction(c.getString(R.string.a11y_earlier)) { vm.moveAccepted(item.id, item.start.plusMin(-15)); true },
-                    CustomAccessibilityAction(c.getString(R.string.a11y_later)) { vm.moveAccepted(item.id, item.start.plusMin(15)); true },
-                    CustomAccessibilityAction(c.getString(R.string.a11y_longer)) { vm.resizeAccepted(item.id, item.durationMin + 5); true },
-                    CustomAccessibilityAction(c.getString(R.string.a11y_shorter)) { vm.resizeAccepted(item.id, item.durationMin - 5); true },
+                    CustomAccessibilityAction(c.getString(R.string.a11y_earlier)) { vm.nudge(item.id, -1); true },
+                    CustomAccessibilityAction(c.getString(R.string.a11y_later)) { vm.nudge(item.id, 1); true },
+                    CustomAccessibilityAction(c.getString(R.string.a11y_longer)) { vm.resizeBy(item.id, 5); true },
+                    CustomAccessibilityAction(c.getString(R.string.a11y_shorter)) { vm.resizeBy(item.id, -5); true },
                 )
             },
     ) {
@@ -623,10 +628,11 @@ private fun SuggestionCard(
                         CustomAccessibilityAction(c.getString(R.string.a11y_later)) { onMove(15); true },
                     )
                 }) {
-                    Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    // time on its own line so it never truncates; duration goes with the reason
+                    val big = largeFont()
+                    Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface, maxLines = if (big) 2 else 1, overflow = TextOverflow.Ellipsis)
+                    // time on its own line so it never truncates; duration goes with the reason (dropped with a large font, D-90)
                     Text(range, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text("$dur · $why", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (!big) Text("$dur · $why", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 // D-65: icon buttons (labelled for TalkBack) leave the width to the title; [Add] stays the filled, nudged default
                 androidx.compose.material3.IconButton(onClick = onReject) {
@@ -637,7 +643,7 @@ private fun SuggestionCard(
                 }
                 Box(
                     Modifier.size(36.dp, 48.dp).then(handle)
-                        .semantics { contentDescription = c.getString(R.string.drag_cd, title) },
+                        .clearAndSetSemantics { },
                     contentAlignment = Alignment.Center,
                 ) { Icon(painterResource(R.drawable.ic_drag_indicator), contentDescription = null, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(20.dp)) }
             }
