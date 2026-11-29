@@ -66,7 +66,7 @@ _Vorsatz_ isn't on Google Play. Updates are published as [releases](https://gith
 
 ## Status.
 
-Built milestone by milestone (details in [CONCEPT.md §9](CONCEPT.md#9-milestones)). **Current release: 0.12.0.**
+Built milestone by milestone (details in [CONCEPT.md §9](CONCEPT.md#9-milestones)). **Current release: 0.12.1.**
 
 | Milestone | What | State |
 |---|---|---|
@@ -78,7 +78,7 @@ Built milestone by milestone (details in [CONCEPT.md §9](CONCEPT.md#9-milestone
 | v0.9 | Feedback round: task cards, Settings with About and legal pages, editable blocks, look-ahead quiz | ✅ done |
 | v0.10 | Calendar selection, formatted legal pages, first public release | ✅ done |
 | v0.11 | Smooth dragging in the planning view (auto-scroll, items make room), export / import of all data; 0.11.1: lock setup on first start, "blocker off" hint, restricted-settings step | ✅ done |
-| v0.12 | Accessibility (large fonts, TalkBack, no-drag controls), new framing and website, alarm-app fix | ✅ done |
+| v0.12 | Accessibility (large fonts, TalkBack, no-drag controls), new framing and website, alarm-app fix; 0.12.1: quick capture in onboarding and Settings, "New task" on the app icon, crash fixes for Android 10–13 | ✅ done |
 | ~~M8~~ | ~~Look-up browser~~: dropped, look-ups go through emergency access (D-79) | — |
 | M9 | Two-week self-test and revision | next |
 
