@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="brand/readme-card.svg" width="720" alt="Vorsatz: plan on purpose. From intention to action, every morning: a plan with a time and a place.">
+  <img src="brand/readme-card.svg" width="720" alt="Vorsatz: plan on purpose. From intention to action, every morning: a plan with a time and a place. Beside it, a phone shows the Today screen with a planned day.">
 </p>
 
 <p align="center">
