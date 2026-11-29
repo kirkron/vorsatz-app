@@ -20,7 +20,7 @@
 - Der Plan existiert nur in deinem Kopf, bis der Tag vorbei ist.
 - Der Termin nächste Woche kommt aus dem Nichts.
 
-Diese Lücke zwischen Vorhaben und Tun kennt jeder. _Vorsatz_ ist für alle gemacht, die sie schließen wollen: Schritt für Schritt, ohne Druck und ohne schlechtes Gewissen. Und wenn dich das Anfangen, das Zeitgefühl oder unerwartete Änderungen besonders viel Kraft kosten – etwa mit ADHS, Autismus oder exekutiver Dysfunktion –, bist du hier besonders willkommen.
+Diese Lücke zwischen Vorhaben und Tun kennen wir alle. _Vorsatz_ ist für alle gemacht, die sie schließen wollen: Schritt für Schritt, ohne Druck und ohne schlechtes Gewissen. Und wenn dich das Anfangen, das Zeitgefühl oder unerwartete Änderungen besonders viel Kraft kosten – etwa mit ADHS, Autismus oder exekutiver Dysfunktion –, bist du hier besonders willkommen.
 
 ## So funktioniert’s.
 
