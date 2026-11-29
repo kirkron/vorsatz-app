@@ -1,0 +1,32 @@
+name: Accessibility
+description: TalkBack, Voice Access, Switch Access, large fonts, colours, motion – anything that makes Vorsatz harder to use.
+title: "Accessibility: "
+labels: [accessibility]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        *Vorsatz* follows Android's accessibility guidelines, but it hasn't been fully tested with TalkBack on a device yet.
+        Reports like yours are exactly what's missing – thank you.
+  - type: dropdown
+    id: tool
+    attributes:
+      label: What do you use?
+      multiple: true
+      options: [TalkBack, Voice Access, Switch Access, Large font or display size, Remove animations, High contrast or colour settings, Other]
+  - type: textarea
+    id: where
+    attributes:
+      label: Where in the app, and what happened?
+      placeholder: e.g. on the lock screen, TalkBack said nothing when …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What would have worked better?
+  - type: input
+    id: version
+    attributes:
+      label: Version and phone
+      placeholder: e.g. 0.12.0, Pixel 8, Android 15
