@@ -69,7 +69,9 @@ Vorsatz is a private, non-commercial project and not a service of TU Dortmund Un
 • Accessibility service (if you turn it on): it only sees which app is in front, so blocked apps can wait. It reads no screen content. Only lock events (for example “emergency access used”) are stored.\n
 • Installed apps: the list of apps on your phone, to offer and keep the list of blocked apps.\n
 • Alarm: the time of your next alarm from Android, to lock at the first ring.\n
-• Notifications: shown locally (check-ins, evening reminder, newly blocked apps).\n
+• Notifications: shown locally (check-ins, evening reminder, newly blocked apps).
+
+• Export (only if you use it): writes your tasks, plans, history and settings to a file at a place you pick (for example Downloads or a cloud folder). Whatever service holds that file then stores it under its own terms.\n
 # 3. Legal basis\n
 Because no personal data leaves your phone and the developer has no access to it, the developer does not process personal data of yours. You control the processing on your phone: you can delete everything at any time (Settings → App → Reset Vorsatz) or uninstall the app. Backups follow your Android backup settings.\n
 # 4. Your rights\n
@@ -78,4 +80,18 @@ You have the rights under Articles 15–21 GDPR (access, rectification, erasure,
 If a later version changes how data is processed, this policy will be updated before that version is released.\n
 > This English version is a translation. The German version (switch the app language to German) is the legally binding one.\n
 ~ Version: November 2026</string>
+    <!-- D-86: backup -->
+    <string name="settings_export">Export data</string>
+    <string name="settings_export_sub">Tasks, plans, history and settings as one file, e.g. to switch to a new install or phone</string>
+    <string name="settings_import">Import data</string>
+    <string name="settings_import_sub">Replace everything with an exported file</string>
+    <string name="settings_import_locked">Available once today’s lock is over: importing now could end it.</string>
+    <string name="export_done">Exported. Keep the file somewhere safe: it contains your tasks and notes.</string>
+    <string name="export_failed">Couldn’t export: %1$s</string>
+    <string name="import_confirm_title">Replace everything?</string>
+    <string name="import_confirm_body">All tasks, plans, history and settings in Vorsatz are replaced by the backup from %1$s (Vorsatz %2$s). Blocks already in your calendar stay. Vorsatz restarts afterwards; switch the blocker on again if Android asks.</string>
+    <string name="import_confirm_ok">Replace and restart</string>
+    <string name="import_not_backup">This file isn’t a Vorsatz backup.</string>
+    <string name="import_newer">This backup was made with a newer Vorsatz (%1$s). Update Vorsatz first.</string>
+    <string name="import_failed">Couldn’t import: %1$s</string>
 </resources>

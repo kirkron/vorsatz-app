@@ -49,6 +49,7 @@ Die Screenshots zeigen die englische Oberfläche; die App gibt es auf Deutsch un
 - **Aufgaben ohne Formulare.** Eine Frage pro Bildschirm, schnelles Erfassen über eine Kachel oder das Teilen-Menü, wiederkehrende Aufgaben, Zerlegen großer Aufgaben.
 - **Morgen schon heute Abend planen.** Eine Abend-Erinnerung lässt dich vorausplanen, dann ist der Morgen nur ein kurzer Blick.
 - **Check-ins.** Nach einem Block: erledigt, teilweise oder noch nicht. Deine Schätzungen passen sich an.
+- **Deine Daten, mitnehmbar.** Alles in eine Datei exportieren und bei einer Neuinstallation oder auf einem neuen Telefon importieren (Einstellungen → App).
 - **Immer ein Ausweg.** Halte den Notfallknopf 3 Sekunden für 5, 15 oder 30 Minuten, so oft du willst.
 
 ## Mit Absicht gebaut

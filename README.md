@@ -47,6 +47,7 @@
 - **Tasks without forms.** One question per screen, quick capture from a tile or the share menu, recurring tasks, tasks that need planning first, and a break-down for the big ones.
 - **Plan tomorrow tonight.** An evening reminder lets you plan ahead, so the morning is a quick check.
 - **Check-ins.** After a block: done, partly, or not yet. Your estimates adjust to how long things really take.
+- **Your data, portable.** Export everything to one file and import it on a new install or phone (Settings → App).
 - **Always a way out.** Hold the emergency button for 3 seconds for 5, 15 or 30 minutes, as often as you need.
 
 ## Built on purpose
