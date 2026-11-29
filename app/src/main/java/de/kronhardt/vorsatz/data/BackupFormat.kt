@@ -73,8 +73,9 @@ object BackupFormat {
         dec(k) to v
     }.toMap()
 
-    private fun enc(s: String) = URLEncoder.encode(s, Charsets.UTF_8)
-    private fun dec(s: String) = URLDecoder.decode(s, Charsets.UTF_8)
+    // the String overloads: the Charset ones need API 33 (minSdk is 29)
+    private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
+    private fun dec(s: String) = URLDecoder.decode(s, "UTF-8")
 
     // ---------- calendar ids: local row ids of Android's calendar database, different on every phone ----------
     data class CalRef(val id: Long, val accountType: String, val accountName: String, val displayName: String, val primary: Boolean)

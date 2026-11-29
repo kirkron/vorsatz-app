@@ -1,12 +1,13 @@
 """First run and lock hints (D-87) on the emulator. Minimal and seeded (CLAUDE.md):
 
   1. fresh install: the welcome screen asks for calendar access; granting it opens the lock setup tunnel (once);
-  2. leaving the tunnel: Today shows "Set up the lock"; "Not now" hides it;
+  2. leaving the tunnel: the quick-capture screen follows once (D-91; the tile is added through the system dialog),
+     then Today shows "Set up the lock"; "Not now" hides it;
   3. lock set up (seeded) but the blocker (accessibility service) off, as after a reinstall or an import: Today shows
      "Pausing apps is off" with "Turn on", which opens the setup at "allow restricted settings" (D-88), then the blocker.
 """
 import os, sys, time
-from ui import adb, tap, expect, expect_absent, find, shot, texts, SERIAL
+from ui import adb, tap, expect, expect_absent, find, shot, texts, nodes, SERIAL
 
 if not SERIAL.startswith("emulator-") and os.environ.get("E2E_ALLOW_DEVICE") != "1":
     sys.exit(f"refusing to run on {SERIAL}: this flow wipes Vorsatz data")
@@ -27,6 +28,7 @@ sh("pm", "clear", PKG)
 for s_ in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
     sh("settings", "put", "global", s_, "0")
 sh("settings", "put", "secure", "enabled_accessibility_services", "''")
+sh("cmd", "statusbar", "remove-tile", f"{PKG}/.capture.NewTaskTileService")   # so the "Add tile?" dialog shows (D-91)
 sh("am", "start", "-W", "-n", f"{PKG}/.MainActivity")
 time.sleep(2)
 
@@ -50,18 +52,28 @@ for option in ("Any clock app", "Clock"):
     assert any(abs(int(y) - row["y1"]) < 120 for y in sel), f"{option!r} was tapped but isn't shown as selected"
 tap("Back")
 
-step("2. leaving the tunnel: Today offers the setup; Not now hides it")
+step("2. leaving the tunnel: quick capture, then Today offers the setup; Not now hides it")
 sh("input", "keyevent", "KEYCODE_BACK"); time.sleep(1)
-if "Set up the lock" not in texts() and "Today" not in texts():
-    sh("input", "keyevent", "KEYCODE_BACK"); time.sleep(1)
 for _ in range(3):                                              # the tunnel may ask "Leave the setup?"
-    if "Takes about two minutes." in " ".join(texts()):
+    if "Catch a thought in seconds." in texts():                # D-91: the quick-capture screen follows the setup
         break
     for label in ("Leave", "Close", "Quit"):
         if label in texts():
             tap(label); time.sleep(1); break
     else:
         sh("input", "keyevent", "KEYCODE_BACK"); time.sleep(1)
+step("2a. quick capture (D-91) follows the lock setup, once")
+expect("Catch a thought in seconds.", timeout=10)
+expect("Touch and hold the Vorsatz icon on your home screen, then tap “New task”.")
+shot("onboarding_02a_capture")
+tap("Add tile"); time.sleep(2)                                  # Android 13+: the system's "Add tile?" dialog
+shot("onboarding_02b_tile_dialog")
+dialog = [n for n in nodes() if n["text"] in ("Add tile", "Add") and n["pkg"] != PKG]
+assert dialog, f"no system dialog to add the tile: {texts()}"
+adb("shell", "input", "tap", str(dialog[0]["cx"]), str(dialog[0]["cy"])); time.sleep(1.5)
+expect("Tile added")
+assert "new_task" in sh("dumpsys", "shortcut"), "launcher shortcut 'New task' isn't registered"
+tap("Done")
 expect("Set up the lock")
 expect("Choose which apps wait until you’ve planned, and when. Takes about two minutes.")
 shot("onboarding_02_hint")
@@ -80,5 +92,18 @@ expect("Allow restricted settings")                            # the sketch of t
 shot("onboarding_04_restricted")
 tap("Next")
 expect("Turn on the blocker")
+
+step("4. Settings → Quick capture opens the same screen")
+sh("input", "keyevent", "KEYCODE_BACK"); time.sleep(1)
+for _ in range(3):
+    if "Settings" in texts(): break
+    for label in ("Leave", "Close", "Quit"):
+        if label in texts(): tap(label); time.sleep(1); break
+    else: sh("input", "keyevent", "KEYCODE_BACK"); time.sleep(1)
+tap("Settings"); time.sleep(1)
+tap("Quick capture")
+expect("Catch a thought in seconds.")
+expect("Tile added")                                            # remembered (onTileAdded)
+tap("Done")
 
 print("\nOnboarding flow passed")

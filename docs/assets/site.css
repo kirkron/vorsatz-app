@@ -131,7 +131,7 @@ footer p { margin: 4px 0; }
 @media (max-width: 520px) { .block { padding: 4px 18px 16px; } }
 
 /* funnel: three cards, a second call to action, details folded */
-.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
 .card { background: var(--surface); border-radius: 24px; padding: 20px 22px; }
 .card h3 { margin: 0 0 6px; font-size: 1.25rem; }
 .card p { margin: 0; color: var(--muted); font-size: 1.0625rem; }

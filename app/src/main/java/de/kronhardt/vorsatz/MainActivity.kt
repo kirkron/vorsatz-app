@@ -111,7 +111,10 @@ class MainActivity : ComponentActivity() {
 }
 
 private enum class Tab { TODAY, TASKS, SETTINGS }
-private enum class Overlay { NONE, CALENDARS, EDITOR, SESSION, BLOCKED_APPS, ADD_APPS, LOCK_SETUP, BREAKDOWN }
+/** D-91: the quick-capture screen was shown on the first run. */
+private const val KEY_CAPTURE_OFFERED = "capture_offered"
+
+private enum class Overlay { NONE, CALENDARS, EDITOR, SESSION, BLOCKED_APPS, ADD_APPS, LOCK_SETUP, BREAKDOWN, CAPTURE_SETUP }
 
 @Composable
 private fun App(
@@ -134,6 +137,7 @@ private fun App(
     /** The app the block overlay intercepted; the end note offers to continue there (FR-PLN-12). */
     var returnPkg by rememberSaveable { mutableStateOf<String?>(null) }
     var setupStart by rememberSaveable { mutableStateOf(LockSetupStep.WHY) }
+    var captureAfterSetup by rememberSaveable { mutableStateOf(false) }   // D-91: first run shows quick capture after the lock setup
     var settingsPage by rememberSaveable { mutableStateOf(de.kronhardt.vorsatz.lock.SettingsPage.HOME) }
     val context = LocalContext.current
     /** Where the breakdown returns to (the session's Yesterday card, or the main tabs). */
@@ -232,7 +236,15 @@ private fun App(
             return
         }
         Overlay.LOCK_SETUP -> {
-            LockSetupScreen(lockVm, setupStart, onClose = { overlay = Overlay.NONE; lockVm.refreshStatus(); todayVm.refresh() })
+            LockSetupScreen(lockVm, setupStart, onClose = {
+                overlay = if (captureAfterSetup) Overlay.CAPTURE_SETUP else Overlay.NONE
+                captureAfterSetup = false
+                lockVm.refreshStatus(); todayVm.refresh()
+            })
+            return
+        }
+        Overlay.CAPTURE_SETUP -> {
+            de.kronhardt.vorsatz.onboarding.CaptureSetupScreen(onClose = { overlay = Overlay.NONE })
             return
         }
         Overlay.NONE -> {}
@@ -259,10 +271,14 @@ private fun App(
                 ), onFirstRun = {
                     // D-87: first start (calendar access just granted on the welcome screen): the lock setup follows, once
                     val prefs = context.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
+                    // D-91: then, once, the ways to capture a task quickly (after the lock setup, even if that was closed early)
+                    val offerCapture = !prefs.getBoolean(KEY_CAPTURE_OFFERED, false)
+                    if (offerCapture) prefs.edit().putBoolean(KEY_CAPTURE_OFFERED, true).apply()
                     if (!lockVm.setupDone && !prefs.getBoolean(TodayViewModel.KEY_SETUP_OFFERED, false)) {
                         prefs.edit().putBoolean(TodayViewModel.KEY_SETUP_OFFERED, true).apply()
                         setupStart = LockSetupStep.WHY; overlay = Overlay.LOCK_SETUP
-                    }
+                        captureAfterSetup = offerCapture
+                    } else if (offerCapture) overlay = Overlay.CAPTURE_SETUP
                 })
                 Tab.SETTINGS -> SettingsScreen(lockVm, onBlockedApps = { overlay = Overlay.BLOCKED_APPS },
                     onSetup = { step -> setupStart = step; overlay = Overlay.LOCK_SETUP },
@@ -272,6 +288,7 @@ private fun App(
                         Runtime.getRuntime().exit(0)
                     },
                     onShowCalendars = { overlay = Overlay.CALENDARS },
+                    onQuickCapture = { overlay = Overlay.CAPTURE_SETUP },
                     page = settingsPage, setPage = { settingsPage = it })
                 Tab.TASKS -> {
                     val sections by tasksVm.sections.collectAsStateWithLifecycle()

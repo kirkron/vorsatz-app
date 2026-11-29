@@ -2,6 +2,7 @@ package de.kronhardt.vorsatz.capture
 
 import android.annotation.SuppressLint
 import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.service.quicksettings.TileService
@@ -17,5 +18,16 @@ class NewTaskTileService : TileService() {
             @Suppress("DEPRECATION")
             startActivityAndCollapse(intent)
         }
+    }
+
+    // D-91: remembered, so the quick-capture screen can say "Tile added" (the system has no query for it)
+    override fun onTileAdded() = setAdded(this, true)
+    override fun onTileRemoved() = setAdded(this, false)
+
+    companion object {
+        private const val KEY = "qs_tile_added"
+        fun isAdded(c: Context) = c.getSharedPreferences("settings", Context.MODE_PRIVATE).getBoolean(KEY, false)
+        fun setAdded(c: Context, added: Boolean) =
+            c.getSharedPreferences("settings", Context.MODE_PRIVATE).edit().putBoolean(KEY, added).apply()
     }
 }

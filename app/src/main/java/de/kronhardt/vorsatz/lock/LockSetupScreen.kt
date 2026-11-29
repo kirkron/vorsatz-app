@@ -423,7 +423,7 @@ private fun FallbackTimesStep(vm: LockViewModel) {
         ListItem(
             modifier = Modifier.clickable { editing = idx },
             headlineContent = { Text(label) },
-            trailingContent = { Text(time(LocalDate.EPOCH.atTime(s.fallback[idx]).toInstant(java.time.ZoneOffset.UTC)), style = MaterialTheme.typography.titleMedium) },
+            trailingContent = { Text(time(LocalDate.of(1970, 1, 1).atTime(s.fallback[idx]).toInstant(java.time.ZoneOffset.UTC)), style = MaterialTheme.typography.titleMedium) },
         )
     }
     editing?.let { idx ->
@@ -449,7 +449,7 @@ private fun LatestStep(vm: LockViewModel) {
     ListItem(
         modifier = Modifier.clickable { editing = true },
         headlineContent = { Text(stringResource(R.string.setup_latest_label)) },
-        trailingContent = { Text(time(LocalDate.EPOCH.atTime(latest).toInstant(java.time.ZoneOffset.UTC)), style = MaterialTheme.typography.titleMedium) },
+        trailingContent = { Text(time(LocalDate.of(1970, 1, 1).atTime(latest).toInstant(java.time.ZoneOffset.UTC)), style = MaterialTheme.typography.titleMedium) },
     )
     if (editing) TimeDialog(latest, onDismiss = { editing = false }) { t -> editing = false; vm.setLatestPostpone(t) }
 }
