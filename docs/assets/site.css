@@ -157,3 +157,6 @@ details.more > :last-child { margin-bottom: 20px; }
 footer { border-top: none; margin-top: 40px; padding-top: 8px; }
 
 .science .stage { background: var(--surface); border-radius: 16px; padding: 14px 18px; margin: 8px 0 16px; }
+
+/* citations look the same in every fold-out */
+details.more .cite { font-size: 14px; line-height: 1.5; color: var(--muted); }

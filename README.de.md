@@ -20,7 +20,7 @@
 - Der Plan existiert nur in deinem Kopf, bis der Tag vorbei ist.
 - Der Termin nächste Woche kommt aus dem Nichts.
 
-Diese Lücke zwischen Vorhaben und Tun ist menschlich, und Vorsatz ist für alle gemacht, die sie kennen: ein kleiner Schritt nach dem anderen, ohne Druck und ohne Beschämung. Wenn dich das Anfangen, das Zeitgefühl oder unerwartete Änderungen besonders viel Kraft kosten, etwa mit ADHS, Autismus oder exekutiver Dysfunktion, bist du hier besonders willkommen.
+Diese Lücke zwischen Vorhaben und Tun ist menschlich, und _Vorsatz_ ist für alle gemacht, die sie kennen: ein kleiner Schritt nach dem anderen, ohne Druck und ohne Beschämung. Wenn dich das Anfangen, das Zeitgefühl oder unerwartete Änderungen besonders viel Kraft kosten, etwa mit ADHS, Autismus oder exekutiver Dysfunktion, bist du hier besonders willkommen.
 
 ## So funktioniert’s
 
@@ -43,27 +43,27 @@ Die Screenshots zeigen die englische Oberfläche; die App gibt es auf Deutsch un
 
 ## Was du bekommst
 
-- **Ein Plan, und eine Pause dafür.** Ein Plan mit Uhrzeit und Ort wird viel eher Wirklichkeit als ein guter Vorsatz allein. Vorsatz baut ihn jeden Morgen mit dir, in deinem eigenen Kalender (Google, Exchange, lokal). Bis er steht, warten die Apps, die dich wegziehen würden.
+- **Ein Plan, und eine Pause dafür.** Ein Plan mit Uhrzeit und Ort wird viel eher Wirklichkeit als ein guter _Vorsatz_ allein. _Vorsatz_ baut ihn jeden Morgen mit dir, in deinem eigenen Kalender (Google, Exchange, lokal). Bis er steht, warten die Apps, die dich wegziehen würden.
 - **Sieh, was kommt.** Wenn sich die Zukunft erst echt anfühlt, wenn sie da ist (oft *Zeitblindheit* genannt), hilft es, sie zu sehen: morgen und derselbe Tag in ein paar Wochen, eine kurze Frage, damit es hängen bleibt, und Termine, die ihre eigenen To-dos mitbringen, solange noch Zeit ist.
 - **Leicht für dich.** Eine Frage pro Bildschirm, Vorschläge statt einer leeren Seite, ein Minimalmodus für schwere Tage. Große Aufgaben werden klein, und Zeitschätzungen lernen, wie lange Dinge bei dir wirklich dauern. Keine Streaks, kein schlechtes Gewissen, Notfallzugang, wann immer du ihn brauchst.
 - **Privat by Design.** Alles bleibt auf deinem Telefon: kein Konto, kein Server, kein Tracking, keine Internet-Berechtigung. Deine Daten lassen sich als eine Datei exportieren und importieren.
 
 ## Die Wissenschaft dahinter
 
-**Noch am Anfang:** Vorsatz selbst wurde noch in keiner Studie untersucht. Es baut auf der Forschung unten auf, aber ob und für wen es hilft, ist noch offen; bisher erprobt es vor allem sein Entwickler.
+**Noch am Anfang:** _Vorsatz_ selbst wurde noch in keiner Studie untersucht. Es baut auf der Forschung unten auf, aber ob und für wen es hilft, ist noch offen; bisher erprobt es vor allem sein Entwickler.
 
-Ein geplanter Block ist eine *Durchführungsintention*, im Alltag ein Vorsatz: Wer festlegt, wann und wo er handelt, setzt es deutlich häufiger um (Gollwitzer, 1999; Gollwitzer & Sheeran, 2006). Vorsatz setzt an den Momenten an, in denen sich die Lücke zwischen Vorhaben und Tun öffnet (Sheeran & Webb, 2016); sie beruhen auf exekutiven Funktionen, deren Schwierigkeiten zu ADHS gehören und laut einer großen Metaanalyse auch bei Autismus häufig sind (Demetriou et al., 2018); etwa 28 % der autistischen Menschen haben auch ADHS (Lai et al., 2019). Es hält künftige Termine fürs prospektive Gedächtnis im Blick und stellt eine kurze Erinnerungsfrage, weil aktives Abrufen besser verankert (Roediger & Karpicke, 2006). Es ist *Counteractive Persuasive Technology*: persuasives Design für ein selbst gewähltes Ziel, gegen aufmerksamkeitsoptimierte Apps, mit verbindlicher Ethik (du bestimmst jede Regel, immer ein Ausweg, Lockerungen gelten erst ab dem nächsten Tag). Hintergrund: Kronhardt & Gerken (2026), [*Frontiers in Artificial Intelligence*](https://doi.org/10.3389/frai.2026.1952265), und [CONCEPT.md](CONCEPT.md) §3–§5.
+Ein geplanter Block ist eine *Durchführungsintention*, im Alltag ein _Vorsatz_: Wer festlegt, wann und wo er handelt, setzt es deutlich häufiger um (Gollwitzer, 1999; Gollwitzer & Sheeran, 2006). _Vorsatz_ setzt an den Momenten an, in denen sich die Lücke zwischen Vorhaben und Tun öffnet (Sheeran & Webb, 2016); sie beruhen auf exekutiven Funktionen, auf die alle angewiesen sind und die bei allen schwanken (Diamond, 2013), während sie manche, etwa mit ADHS oder Autismus, durchgehend mehr Kraft kosten (Demetriou et al., 2018; Lai et al., 2019). Für diese schwereren Tage zu gestalten, macht das Planen für alle leichter, wie eine abgesenkte Bordsteinkante (Blackwell, 2017). Es hält künftige Termine fürs prospektive Gedächtnis im Blick und stellt eine kurze Erinnerungsfrage, weil aktives Abrufen besser verankert (Roediger & Karpicke, 2006). Es ist *Counteractive Persuasive Technology*: persuasives Design für ein selbst gewähltes Ziel, gegen aufmerksamkeitsoptimierte Apps, mit verbindlicher Ethik (du bestimmst jede Regel, immer ein Ausweg, Lockerungen gelten erst ab dem nächsten Tag). Hintergrund: Kronhardt & Gerken (2026), [*Frontiers in Artificial Intelligence*](https://doi.org/10.3389/frai.2026.1952265), und [CONCEPT.md](CONCEPT.md) §3–§5.
 
-> Vorsatz ist ein Werkzeug zur Planung und Selbstorganisation. Es ist kein Medizinprodukt und diagnostiziert oder behandelt nichts.
+> _Vorsatz_ ist ein Werkzeug zur Planung und Selbstorganisation. Es ist kein Medizinprodukt und diagnostiziert oder behandelt nichts.
 
 ## Installieren
 
 1. Lade `vorsatz-<version>.apk` aus dem [neuesten Release](https://github.com/kirkron/vorsatz-app/releases/latest) auf deinem Android-Telefon herunter (Android 10 oder neuer).
 2. Öffne die Datei und erlaube die Installation, wenn Android fragt.
-3. **Google Play Protect** bietet eventuell an, Vorsatz zu scannen, oder warnt davor, weil die App nicht aus dem Play Store kommt und die Bedienungshilfen nutzen will. Scannen ist kein Problem: Vorsatz hat keinen Internetzugriff und keine Tracker. Meldet es, die App sei blockiert oder unsicher, tippe auf „Weitere Details“ → „Trotzdem installieren“.
+3. **Google Play Protect** bietet eventuell an, _Vorsatz_ zu scannen, oder warnt davor, weil die App nicht aus dem Play Store kommt und die Bedienungshilfen nutzen will. Scannen ist kein Problem: _Vorsatz_ hat keinen Internetzugriff und keine Tracker. Meldet es, die App sei blockiert oder unsicher, tippe auf „Weitere Details“ → „Trotzdem installieren“.
 4. Folge der Einrichtung in der App: Kalenderzugriff, die Apps zum Pausieren und die Bedienungshilfe, die das Pausieren übernimmt (sie sieht nur, welche App im Vordergrund ist, nie Bildschirminhalte). Ab Android 13 führt dich die Einrichtung zuerst durch „Eingeschränkte Einstellungen zulassen“; das verlangt Android bei Apps, die nicht aus einem App-Store kommen.
 
-Vorsatz ist in keinem App-Store. Neue Versionen erscheinen als [Releases](https://github.com/kirkron/vorsatz-app/releases) und werden über die alte Version installiert; deine Daten bleiben erhalten.
+_Vorsatz_ ist in keinem App-Store. Neue Versionen erscheinen als [Releases](https://github.com/kirkron/vorsatz-app/releases) und werden über die alte Version installiert; deine Daten bleiben erhalten.
 
 ## Mehr
 

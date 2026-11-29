@@ -24,6 +24,9 @@ Start with everyday moments people recognise (the morning that disappears into t
 
 ## Tone
 
+The app name is set in *italics* in running text (website, READMEs), not in titles, headings, links or buttons, so it reads as a name and not as the German word.
+
+
 Grounded and credible, in plain words. The research lives in its own section ("The science behind it"), with real citations; the rest of the page stays practical. English first; German written natively, not translated word for word.
 
 ## Words

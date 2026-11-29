@@ -20,7 +20,7 @@
 - The plan exists only in your head, until the day is over.
 - Next week's appointment arrives out of nowhere.
 
-That gap between intention and action is human, and Vorsatz is built for everyone who knows it: one small step at a time, without pressure or shame. If getting started, keeping track of time or unexpected changes take extra effort for you, for example with ADHD, autism or executive dysfunction, you're especially welcome here.
+That gap between intention and action is human, and _Vorsatz_ is built for everyone who knows it: one small step at a time, without pressure or shame. If getting started, keeping track of time or unexpected changes take extra effort for you, for example with ADHD, autism or executive dysfunction, you're especially welcome here.
 
 ## How it works
 
@@ -41,27 +41,27 @@ That gap between intention and action is human, and Vorsatz is built for everyon
 
 ## What you get
 
-- **A plan, and a pause to make it.** A plan with a time and a place is far more likely to happen than a good intention. Vorsatz builds one with you every morning, in your own calendar (Google, Exchange, local). Until it exists, the apps that would pull you away wait.
+- **A plan, and a pause to make it.** A plan with a time and a place is far more likely to happen than a good intention. _Vorsatz_ builds one with you every morning, in your own calendar (Google, Exchange, local). Until it exists, the apps that would pull you away wait.
 - **See what's coming.** When the future doesn't feel real until it's here (often called *time blindness*), it helps to see it: tomorrow and the same day a few weeks ahead, one quick question so it sticks, and appointments that bring their own to-dos while there's still time.
 - **Easy on you.** One question per screen, suggestions instead of a blank page, a minimal mode for bad days. Big tasks get broken into small ones, and time estimates learn how long things really take you. No streaks, no guilt, emergency access whenever you need it.
 - **Private by design.** Everything stays on your phone: no account, no server, no tracking, no internet permission. Export and import your data as one file.
 
 ## The science behind it
 
-**Early days:** Vorsatz itself hasn't been evaluated in a study yet. It builds on the research below, but whether and for whom it helps is still open; so far it's tested mainly by its developer.
+**Early days:** _Vorsatz_ itself hasn't been evaluated in a study yet. It builds on the research below, but whether and for whom it helps is still open; so far it's tested mainly by its developer.
 
-A planned block is an *implementation intention* (in German, a *Vorsatz*): deciding when and where you'll act makes it considerably more likely to happen (Gollwitzer, 1999; Gollwitzer & Sheeran, 2006). Vorsatz targets the moments where the intention–action gap opens (Sheeran & Webb, 2016), which draw on executive functions: difficulties with them are part of ADHD and, per a large meta-analysis, common in autism too (Demetriou et al., 2018); about 28 % of autistic people also have ADHD (Lai et al., 2019). It keeps future events in view for prospective memory, and asks one quick recall question because retrieval strengthens memory (Roediger & Karpicke, 2006). It's *counteractive persuasive technology*: persuasive design for a goal you chose, against attention-optimised apps, with binding ethics (you set every rule, always a way out, weakening only takes effect the next day). Background: Kronhardt & Gerken (2026), [*Frontiers in Artificial Intelligence*](https://doi.org/10.3389/frai.2026.1952265), and [CONCEPT.md](CONCEPT.md) §3–§5.
+A planned block is an *implementation intention* (in German, a *Vorsatz*): deciding when and where you'll act makes it considerably more likely to happen (Gollwitzer, 1999; Gollwitzer & Sheeran, 2006). _Vorsatz_ targets the moments where the intention–action gap opens (Sheeran & Webb, 2016), which draw on executive functions: everyone relies on them and they vary for everyone (Diamond, 2013), while for some people, for example with ADHD or autism, the effort is consistently higher (Demetriou et al., 2018; Lai et al., 2019). Designing for those harder days makes planning lighter for everyone, like a curb cut (Blackwell, 2017). It keeps future events in view for prospective memory, and asks one quick recall question because retrieval strengthens memory (Roediger & Karpicke, 2006). It's *counteractive persuasive technology*: persuasive design for a goal you chose, against attention-optimised apps, with binding ethics (you set every rule, always a way out, weakening only takes effect the next day). Background: Kronhardt & Gerken (2026), [*Frontiers in Artificial Intelligence*](https://doi.org/10.3389/frai.2026.1952265), and [CONCEPT.md](CONCEPT.md) §3–§5.
 
-> Vorsatz is a planning and self-organisation tool. It is not a medical product and does not diagnose or treat anything.
+> _Vorsatz_ is a planning and self-organisation tool. It is not a medical product and does not diagnose or treat anything.
 
 ## Install
 
 1. Download `vorsatz-<version>.apk` from the [latest release](https://github.com/kirkron/vorsatz-app/releases/latest) on your Android phone (Android 10 or newer).
 2. Open it and allow installing from your browser or file manager when Android asks.
-3. **Google Play Protect** may offer to scan Vorsatz, or warn about it, because it comes from outside the Play Store and asks for accessibility access. Scanning is fine: Vorsatz has no internet access and no trackers. If it says the app was blocked or is unsafe, tap "More details" → "Install anyway".
+3. **Google Play Protect** may offer to scan _Vorsatz_, or warn about it, because it comes from outside the Play Store and asks for accessibility access. Scanning is fine: _Vorsatz_ has no internet access and no trackers. If it says the app was blocked or is unsafe, tap "More details" → "Install anyway".
 4. Follow the setup in the app: calendar access, the apps to pause, and the accessibility service that does the pausing (it only sees which app is in front, never screen content). On Android 13 and newer, the setup first walks you through "Allow restricted settings", which Android requires for apps from outside an app store.
 
-Vorsatz isn't on Google Play. Updates are published as [releases](https://github.com/kirkron/vorsatz-app/releases); a new APK installs over the old one and keeps your data.
+_Vorsatz_ isn't on Google Play. Updates are published as [releases](https://github.com/kirkron/vorsatz-app/releases); a new APK installs over the old one and keeps your data.
 
 ## Status
 
@@ -80,7 +80,7 @@ Built milestone by milestone (details in [CONCEPT.md §9](CONCEPT.md#9-milestone
 | ~~M8~~ | ~~Look-up browser~~: dropped, look-ups go through emergency access (D-79) | — |
 | M9 | Two-week self-test and revision | next |
 
-Main test device: nubia Z60 Ultra (Android 15). Other phones should work; NebulaOS-style battery savers may need Vorsatz exempted (the setup shows how).
+Main test device: nubia Z60 Ultra (Android 15). Other phones should work; NebulaOS-style battery savers may need _Vorsatz_ exempted (the setup shows how).
 
 ## Build from source
 
@@ -130,5 +130,8 @@ Full rules (all colors, contrast, where each one goes, taglines) are in [brand/S
 Third-party: [Atkinson Hyperlegible Next](https://www.brailleinstitute.org/freefont/) (Braille Institute, SIL OFL 1.1, [licenses/](licenses/)); Material Symbols, AndroidX, Jetpack Compose, Room, Kotlin (Apache 2.0).
 
 ## Contact
+
+_Vorsatz_ is built by Kirill Kronhardt, a researcher in the Inclusive Human-Robot Interaction group at TU Dortmund University who studies how digital systems exploit psychological vulnerabilities and how persuasive technology can work for the user instead (Kronhardt & Gerken, 2026). It started as the tool he wanted for his own mornings; it is a private, non-commercial project.
+
 
 Kirill Kronhardt, c/o TU Dortmund University, Emil-Figge-Str. 50, 44227 Dortmund, Germany · kirill.kronhardt@tu-dortmund.de. Impressum and privacy policy are in the app (Settings → App).
