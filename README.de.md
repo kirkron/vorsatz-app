@@ -39,8 +39,6 @@ Diese Lücke zwischen Vorhaben und Tun kennen wir alle. _Vorsatz_ ist für alle 
   </tr>
 </table>
 
-Die Screenshots zeigen die englische Oberfläche; die App gibt es auf Deutsch und Englisch.
-
 ## Was dich erwartet.
 
 - **Ein Plan – und Raum dafür.** Ein Plan mit Uhrzeit und Ort wird viel eher Wirklichkeit als ein guter _Vorsatz_ allein. _Vorsatz_ baut ihn jeden Morgen mit dir, in deinem eigenen Kalender (Google, Exchange, lokal). Bis er steht, warten die Apps, die dich wegziehen würden.
