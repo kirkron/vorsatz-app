@@ -4,6 +4,9 @@
   2. the app's data is wiped (pm clear);
   3. Settings → App → Import data → pick the zip → confirm → Vorsatz restarts with the tasks back, and the planned
      blocks (preset m7, in the local test calendar) still point at the same calendar events.
+
+With MIGRATE_APK=<release apk>, step 2 instead uninstalls the (debug) app and installs that APK: the debug → release
+migration (different signatures). The debug build must be installed when the flow starts.
 """
 import os, re, sys, time
 from ui import adb, tap, expect, expect_absent, find, nodes, shot, texts, SERIAL
@@ -99,8 +102,18 @@ files = sh("ls", "/sdcard/Download/").split()
 print("backup files:", [f for f in files if f.startswith("vorsatz-backup")])
 assert any(f.startswith("vorsatz-backup") for f in files)
 
-step("2. wipe the app")
-fresh()
+MIGRATE = os.environ.get("MIGRATE_APK")
+if MIGRATE:
+    step(f"2. migrate: uninstall the debug build, install {os.path.basename(MIGRATE)}")
+    adb("uninstall", PKG, check=False)
+    adb("install", MIGRATE)
+    for p in ("READ_CALENDAR", "WRITE_CALENDAR", "POST_NOTIFICATIONS"):
+        sh("pm", "grant", PKG, f"android.permission.{p}")
+    sh("am", "start", "-W", "-n", f"{PKG}/.MainActivity")
+    time.sleep(2)
+else:
+    step("2. wipe the app")
+    fresh()
 tap("Tasks")
 expect_absent("E2E_Seminar")
 
@@ -122,8 +135,11 @@ time.sleep(4)
 tap("Tasks")
 expect("E2E_Seminar"); expect("E2E_Ink"); expect("E2E_Landlord")
 shot("backup_02_restored")
-after = links()
-print("block links after: ", after)
-assert after == before, "same phone: blocks must keep their calendar and event ids"
+if MIGRATE:
+    print("block links after: not readable (release builds aren't debuggable, so run-as can't read the database)")
+else:
+    after = links()
+    print("block links after: ", after)
+    assert after == before, "same phone: blocks must keep their calendar and event ids"
 
 print("\nBackup flow passed")

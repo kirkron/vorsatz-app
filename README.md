@@ -75,7 +75,7 @@ Vorsatz isn't on Google Play. Updates are published as [releases](https://github
 
 ## Status
 
-Built milestone by milestone (details in [CONCEPT.md §9](CONCEPT.md#9-milestones)). **Current release: 0.10.0.**
+Built milestone by milestone (details in [CONCEPT.md §9](CONCEPT.md#9-milestones)). **Current release: 0.11.0.**
 
 | Milestone | What | State |
 |---|---|---|
@@ -86,6 +86,7 @@ Built milestone by milestone (details in [CONCEPT.md §9](CONCEPT.md#9-milestone
 | M7 | Check-ins after blocks, "Yesterday" review, estimate calibration | ✅ done |
 | v0.9 | Feedback round: task cards, Settings with About and legal pages, editable blocks, look-ahead quiz | ✅ done |
 | v0.10 | Calendar selection, formatted legal pages, first public release | ✅ done |
+| v0.11 | Smooth dragging in the planning view (auto-scroll, items make room), export / import of all data | ✅ done |
 | ~~M8~~ | ~~Look-up browser~~: dropped, look-ups go through emergency access (D-79) | — |
 | M9 | Two-week self-test and revision | next |
 
