@@ -4,6 +4,8 @@ All notable changes to Vorsatz. Versions follow [semantic versioning](https://se
 
 ## [Unreleased]
 
+## [0.11.0] – 2026-11-29
+
 - **Smoother planning:** dragging in the day view works like a calendar app. Items follow the finger, the day scrolls when you hold an item near the top or bottom edge and glides past fixed appointments, other suggestions move aside smoothly (also for planned blocks, D-84), haptic ticks per 5-minute step, an outline only when the drop would land elsewhere, no "Moved." message (D-85).
 - **Export and import** (Settings → App): all tasks, plans, history and settings in one file, e.g. to move from a debug build to a release or to a new phone; calendar links are re-mapped on another phone (D-86).
 - Website on GitHub Pages ([kirkron.github.io/vorsatz-app](https://kirkron.github.io/vorsatz-app/)), English and German, with the impressum.
@@ -46,5 +48,6 @@ Milestones M0–M7.
 - M6: trigger at the real alarm, fallback time, catch-up, evening pre-planning, morning re-check.
 - M7: check-ins after blocks, "Yesterday" review, breakdown of big tasks, estimate calibration.
 
-[Unreleased]: https://github.com/kirkron/vorsatz-app/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/kirkron/vorsatz-app/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/kirkron/vorsatz-app/releases/tag/v0.11.0
 [0.10.0]: https://github.com/kirkron/vorsatz-app/releases/tag/v0.10.0
