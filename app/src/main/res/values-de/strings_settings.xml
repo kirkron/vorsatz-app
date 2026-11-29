@@ -30,11 +30,11 @@
     <string name="legal_licenses">Lizenzen</string>
     <string name="legal_licenses_sub">Vorsatz ist Open Source (Apache-2.0); Schrift und Bibliotheken</string>
 
-    <string name="about_short">Plane deinen Tag, bevor die Feeds ihn für dich planen.</string>
-    <string name="about_for_h">Ist das was für dich?</string>
-    <string name="about_for">Fällt es dir schwer, deinen Tag zu planen? Verschwindet der Morgen in Feeds, bevor du entschieden hast, was wichtig ist? Warten Aufgaben, bis sie dringend werden, und fangen große nie richtig an? Genau dabei will Vorsatz helfen: vom „Ich will“ zum „Ich hab’s gemacht“. Vorsatz ist ein Planungswerkzeug, kein Medizinprodukt, und diagnostiziert oder behandelt nichts.</string>
+    <string name="about_short">Vom Vorhaben ins Tun, jeden Morgen.</string>
+    <string name="about_for_h">Kommt dir das bekannt vor?</string>
+    <string name="about_for">Du weißt, was du heute tun willst, und trotzdem verschwindet der Morgen im Handy. Die wichtigste Aufgabe fängt nie so richtig an. Der Termin nächste Woche kommt aus dem Nichts. Diese Lücke zwischen Vorhaben und Tun ist menschlich, und bei manchen ist sie größer: Mit ADHS, Autismus oder exekutiver Dysfunktion kosten das Anfangen und das Zeitgefühl oft viel mehr Kraft. Vorsatz ist für alle gemacht und heißt Menschen, die diese Lücke gut kennen, ausdrücklich willkommen. Es ist ein Planungswerkzeug, kein Medizinprodukt, und diagnostiziert oder behandelt nichts.</string>
     <string name="about_what_h">Was Vorsatz ist</string>
-    <string name="about_what">Wenn dein Wecker klingelt, pausieren Apps, die du als ablenkend gewählt hast, bis du deinen Tag geplant hast: ein Blick auf heute, Vorschläge aus deiner Aufgabenliste in freier Zeit und ein Blick auf die kommenden Wochen. Geplante Blöcke kommen in deinen Kalender. Vorsatz ist eine selbst gewählte Selbstbindung, keine Kindersicherung: Du bestimmst jede Regel, jede Einschränkung sagt, warum, und es gibt immer einen Ausweg ohne Beschämung.</string>
+    <string name="about_what">Jeden Morgen macht Vorsatz aus dem, was du dir vornimmst, einen Plan mit Uhrzeit und Ort: Vorschläge aus deiner Aufgabenliste, in freie Zeit deines Kalenders gelegt. Es zeigt dir, was kommt (morgen und derselbe Tag in ein paar Wochen), damit dich nichts überrascht. Und bis der Plan steht, warten die Apps, die du als ablenkend gewählt hast. Du bestimmst jede Regel, jede Einschränkung sagt, warum, und es gibt immer einen Ausweg ohne Beschämung.</string>
     <string name="about_background_h">Die Ideen dahinter</string>
     <string name="about_background">Vorsatz verbindet Counteractive Persuasive Technology, die dem Sog engagement-optimierter Feeds genau im verletzlichsten Moment entgegenwirkt, mit klassischer, selbstbestimmter Persuasion, die ein Verhalten unterstützt, das du selbst gewählt hast. Das Design folgt Foggs Verhaltensmodell (Motivation, Fähigkeit, Auslöser), Persuasive Systems Design, der Selbstbestimmungstheorie und Implementierungsintentionen: Ein geplanter Block ist ein „Vorsatz“. Dark Patterns sind bewusst ausgeschlossen.</string>
     <string name="about_dev_h">Entwickler</string>

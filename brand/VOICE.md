@@ -1,0 +1,39 @@
+# Vorsatz: voice and framing
+
+How Vorsatz talks about itself on the website, in the READMEs, in the app's About page and in posts (D-89). Visual rules are in [STYLEGUIDE.md](STYLEGUIDE.md).
+
+## Who we speak to
+
+People for whom planning the day and getting started is genuinely hard. The design is universal, and it **actively welcomes** people with executive dysfunction, ADHD or autism. Name them as welcome, never as the purpose: "its design welcomes people with ADHD, autism or executive dysfunction", not "a tool for ADHD". No claims of treating anything; Vorsatz is a planning tool, not a medical product.
+
+## The promise
+
+**From intention to action.** Vorsatz turns what you mean to do into a plan with a time and a place. (A planned block is a *Vorsatz*: an implementation intention.)
+
+## The story, in three parts
+
+1. **Plan and pause, two halves of one idea.** The plan: suggestions from your list placed into free time in your calendar. The pause: the apps that would pull you away wait until the plan exists. Equal partners; the pause serves the plan.
+2. **See what's coming.** The answer to time blindness: things that sneak up, missing preparation, out of sight, out of mind. Tomorrow and the same day a few weeks ahead; one quick question as a memory anchor (never "a test"); every appointment can bring its own to-dos. Describe the situation first, then name the term.
+3. **Easy on you.** Low load, one step at a time (one question per screen, suggestions instead of a blank page, minimal mode). No shame, always a way out (no streaks, emergency access, plans can change). Big tasks get small (breakdowns, "needs planning", estimates that learn).
+
+## Naming the struggle
+
+Start with everyday moments people recognise (the morning that disappears into the phone, the task that never starts, the plan that only exists in your head, next week arriving out of nowhere). Then use the words people search for and talk in: *intention–action gap, executive dysfunction, task initiation / getting started / task paralysis, time blindness, ADHD, autism*.
+
+## Tone
+
+Grounded and credible, in plain words. The research lives in its own section ("The science behind it"), with real citations; the rest of the page stays practical. English first; German written natively, not translated word for word.
+
+## Words
+
+| Use | Avoid |
+|---|---|
+| pause, wait, a moment to decide | block, lock, blocker in headlines (fine once, plainly, in an FAQ answer) |
+| plan, intention, follow through, getting started | optimise, productivity hacks, crush your goals |
+| your phone, apps that pull you away | detox, addiction, "you waste hours" |
+| welcomes people with ADHD, autism or executive dysfunction | for ADHD, treats, therapy, symptoms |
+| a quick question so it sticks | quiz, test |
+
+## Call to action
+
+Install and try it: "Download for Android".

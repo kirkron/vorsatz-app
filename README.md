@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="brand/readme-card.svg" width="720" alt="Vorsatz: plan on purpose. Your morning alarm pauses distracting apps until you've planned your day.">
+  <img src="brand/readme-card.svg" width="720" alt="Vorsatz: plan on purpose. From intention to action, every morning: a plan with a time and a place.">
 </p>
 
 <p align="center">
-  <a href="https://github.com/kirkron/vorsatz-app/releases/latest"><b>Download the APK</b></a> ·
+  <a href="https://github.com/kirkron/vorsatz-app/releases/latest"><b>Download for Android</b></a> ·
   <a href="https://kirkron.github.io/vorsatz-app/">Website</a> ·
   <a href="README.de.md">Deutsch</a><br>
   Android 10+ · Free and open source · No account, no tracking, no internet access
@@ -11,57 +11,44 @@
 
 ---
 
-**Vorsatz is a free, open-source Android app blocker and day planner in one:** when your morning alarm rings, the apps you chose as distracting pause until you've planned your day, and the plan goes straight into your calendar.
+**Vorsatz helps you get from intention to action.** Every morning it turns what you mean to do into a plan with a time and a place, shows you what's coming, and pauses the apps that would pull you away until the plan exists. Free and open source, for Android.
 
-## Is Vorsatz for you?
+## Sound familiar?
 
-- Does planning your day feel hard, or does it simply never happen?
-- Does the morning disappear into feeds before you've decided what matters?
-- Do tasks wait until they turn urgent, and do the big ones never quite start?
-- Do you *know* what you want to do, but the getting-started part keeps slipping?
+- You know exactly what you want to do today, and the morning disappears into your phone anyway.
+- The task that matters most is the one that never quite starts.
+- The plan exists only in your head, until the day is over.
+- Next week's appointment arrives out of nowhere.
 
-**Vorsatz** (German for *intention*) ties a short planning ritual to the moment you wake up. When your alarm first rings, the apps you chose as distracting pause. They come back as soon as you have looked at your day and decided what goes into it. That takes a few minutes, and the rest of the day has a plan made by you.
+That gap between intention and action is human, and for some people it's wider. With ADHD, autism or executive dysfunction, getting started and keeping track of time can take far more effort than it looks. Vorsatz is designed for everyone, and it actively welcomes people who know this gap well.
 
 ## How it works
 
 <table>
   <tr>
-    <td align="center" width="25%"><img src="docs/screenshots/1-paused.png" width="200" alt="Chrome is paused until today is planned, with Plan now and emergency access"></td>
+    <td align="center" width="25%"><img src="docs/screenshots/1-paused.png" width="200" alt="Chrome waits until today is planned, with Plan now and emergency access"></td>
     <td align="center" width="25%"><img src="docs/screenshots/2-planning.png" width="200" alt="Planning: the day's calendar with one added block and a suggestion from the task list"></td>
     <td align="center" width="25%"><img src="docs/screenshots/3-look-ahead.png" width="200" alt="Looking ahead: tomorrow, in 1 week and in 2 weeks"></td>
-    <td align="center" width="25%"><img src="docs/screenshots/4-done.png" width="200" alt="Day planned on purpose: blocks added to the calendar, continue to Chrome"></td>
+    <td align="center" width="25%"><img src="docs/screenshots/4-done.png" width="200" alt="Day planned on purpose: blocks added to the calendar"></td>
   </tr>
   <tr>
-    <td align="center"><b>1. Your alarm rings</b><br>The apps you chose pause. Messengers, calls and AI assistants keep working.</td>
-    <td align="center"><b>2. Plan your day</b><br>Vorsatz suggests tasks for your free time. Add, drag or skip them.</td>
-    <td align="center"><b>3. Look ahead</b><br>Tomorrow and the weeks ahead, so nothing big sneaks up on you.</td>
-    <td align="center"><b>4. Done</b><br>The blocks are in your calendar and your apps are back.</td>
+    <td align="center"><b>1. Your alarm rings</b><br>The apps you chose wait. Messengers, calls and AI assistants keep working.</td>
+    <td align="center"><b>2. Plan your day</b><br>Suggestions from your task list, placed into free time in your calendar.</td>
+    <td align="center"><b>3. See what's coming</b><br>Tomorrow and the same day a few weeks ahead, so nothing sneaks up on you.</td>
+    <td align="center"><b>4. Off you go</b><br>Your plan is in your calendar, and your apps are back.</td>
   </tr>
 </table>
 
-## Features
+## Why it helps
 
-- **Morning lock at your real alarm.** Works with your normal clock app; no second alarm to set.
-- **Plan in minutes.** Suggestions come from your task list, ranked by deadline and age, and placed into actual free time across **all your calendars** (Google, Exchange, local). You choose which calendars count.
-- **Your calendar stays the source of truth.** Planned blocks land in the calendar you pick, with your notes, so normal calendar reminders work.
-- **Tasks without forms.** One question per screen, quick capture from a tile or the share menu, recurring tasks, tasks that need planning first, and a break-down for the big ones.
-- **Plan tomorrow tonight.** An evening reminder lets you plan ahead, so the morning is a quick check.
-- **Check-ins.** After a block: done, partly, or not yet. Your estimates adjust to how long things really take.
-- **Your data, portable.** Export everything to one file and import it on a new install or phone (Settings → App).
-- **Always a way out.** Hold the emergency button for 3 seconds for 5, 15 or 30 minutes, as often as you need.
+- **A plan, and a pause to make it.** A plan with a time and a place is far more likely to happen than a good intention. Vorsatz builds one with you every morning, in your own calendar (Google, Exchange, local). Until it exists, the apps that would pull you away wait.
+- **See what's coming.** When the future doesn't feel real until it's here (often called *time blindness*), it helps to see it: tomorrow and the same day a few weeks ahead, one quick question so it sticks, and appointments that bring their own to-dos while there's still time.
+- **Easy on you.** One question per screen, suggestions instead of a blank page, a minimal mode for bad days. Big tasks get broken into small ones, and time estimates learn how long things really take you. No streaks, no guilt, emergency access whenever you need it.
+- **Private by design.** Everything stays on your phone: no account, no server, no tracking, no internet permission. Export and import your data as one file.
 
-## Built on purpose
+## The science behind it
 
-Vorsatz is a **self-chosen commitment device**, not parental control and not another attention trap:
-
-- **You set every rule.** Which apps pause, when, and for how long. Every restriction says why it's there.
-- **There's always a way out.** Emergency access works any time. Unblocking an app during a lock takes effect the next day, not in a weak moment.
-- **No dark patterns.** No streaks to lose, no guilt, no notifications designed to pull you back in.
-- **Private by design.** Everything stays on your phone. No account, no server, no analytics, no ads, and no internet permission at all.
-
-Compared with app blockers such as one sec, Opal or ScreenZen, Vorsatz doesn't unlock after a timer or a delay: it unlocks once you've decided what your day is for. Compared with day planners, the plan happens every morning, because it's tied to your alarm.
-
-The design draws on Counteractive Persuasive Technology, Fogg's behaviour model, Persuasive Systems Design, self-determination theory and implementation intentions. The full rationale is in [CONCEPT.md](CONCEPT.md) and in the app (Settings → App → About).
+A planned block is an *implementation intention* (in German, a *Vorsatz*): deciding when and where you'll act makes it considerably more likely to happen (Gollwitzer, 1999; Gollwitzer & Sheeran, 2006). Vorsatz targets the moments where the intention–action gap opens (Sheeran & Webb, 2016), keeps future events in view for prospective memory, and asks one quick recall question because retrieval strengthens memory (Roediger & Karpicke, 2006). It's *counteractive persuasive technology*: persuasive design for a goal you chose, against attention-optimised apps, with binding ethics (you set every rule, always a way out, weakening only takes effect the next day). Background: Kronhardt & Gerken (2026), [*Frontiers in Artificial Intelligence*](https://doi.org/10.3389/frai.2026.1952265), and [CONCEPT.md](CONCEPT.md) §3–§5.
 
 > Vorsatz is a planning and self-organisation tool. It is not a medical product and does not diagnose or treat anything.
 

@@ -4,6 +4,8 @@ All notable changes to Vorsatz. Versions follow [semantic versioning](https://se
 
 ## [Unreleased]
 
+- New framing on the website, in the READMEs and in About: *from intention to action*; the website is shorter, with the details folded out (D-89).
+
 ## [0.11.1] – 2026-11-29
 
 Bug fixes for new installs and reinstalls.

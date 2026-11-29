@@ -9,6 +9,7 @@ Vorsatz is a personal Android app: a self-chosen morning planning commitment (al
 | Behaviour and requirements (`FR-*`), decisions (`D-*`), milestones | [CONCEPT.md](CONCEPT.md) |
 | Screens, copy and flow (UX reference) | The app itself (the old HTML prototype is outside the repo, D-81) |
 | Colors, logo and brand rules | [brand/STYLEGUIDE.md](brand/STYLEGUIDE.md) |
+| Voice and framing (website, READMEs, About, posts) | [brand/VOICE.md](brand/VOICE.md) |
 
 - If code and spec disagree, **ask the user** which is right (with the question tool), then fix the others. Never guess. Record answers as new `D-n` entries in CONCEPT.md §11.
 - Reference `FR-`/`D-` IDs in code comments and commit messages.

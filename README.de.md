@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/kirkron/vorsatz-app/releases/latest"><b>APK herunterladen</b></a> ·
+  <a href="https://github.com/kirkron/vorsatz-app/releases/latest"><b>Für Android herunterladen</b></a> ·
   <a href="https://kirkron.github.io/vorsatz-app/de/">Website</a> ·
   <a href="README.md">English</a><br>
   Android 10+ · Kostenlos und Open Source · Kein Konto, kein Tracking, kein Internetzugriff
@@ -11,57 +11,46 @@
 
 ---
 
-**Vorsatz ist eine kostenlose Open-Source-App für Android, App-Blocker und Tagesplaner in einem:** Wenn morgens dein Wecker klingelt, pausieren die Apps, die du als ablenkend gewählt hast, bis du deinen Tag geplant hast. Der Plan landet direkt in deinem Kalender.
+**Vorsatz hilft vom Vorhaben ins Tun.** Jeden Morgen macht es aus dem, was du dir vornimmst, einen Plan mit Uhrzeit und Ort, zeigt dir, was kommt, und pausiert die Apps, die dich wegziehen würden, bis der Plan steht. Kostenlos und Open Source, für Android.
 
-## Ist Vorsatz was für dich?
+## Kommt dir das bekannt vor?
 
-- Fällt es dir schwer, deinen Tag zu planen, oder passiert es einfach nie?
-- Verschwindet der Morgen in Feeds, bevor du entschieden hast, was wichtig ist?
-- Warten Aufgaben, bis sie dringend werden, und fangen die großen nie richtig an?
-- Weißt du eigentlich, was du tun willst, aber das Anfangen rutscht immer wieder weg?
+- Du weißt genau, was du heute tun willst, und trotzdem verschwindet der Morgen im Handy.
+- Ausgerechnet die wichtigste Aufgabe fängt nie so richtig an.
+- Der Plan existiert nur in deinem Kopf, bis der Tag vorbei ist.
+- Der Termin nächste Woche kommt aus dem Nichts.
 
-**Vorsatz** bindet ein kurzes Planungsritual an den Moment, in dem du aufwachst. Wenn dein Wecker zum ersten Mal klingelt, pausieren die Apps, die du gewählt hast. Sie sind wieder da, sobald du dir deinen Tag angesehen und entschieden hast, was hineingehört. Das dauert ein paar Minuten, und der Rest des Tages hat einen Plan, den du gemacht hast.
+Diese Lücke zwischen Vorhaben und Tun ist menschlich, und bei manchen ist sie größer. Mit ADHS, Autismus oder exekutiver Dysfunktion kosten das Anfangen und das Zeitgefühl oft viel mehr Kraft, als man von außen sieht. Vorsatz ist für alle gemacht und heißt Menschen, die diese Lücke gut kennen, ausdrücklich willkommen.
 
 ## So funktioniert’s
 
 <table>
   <tr>
-    <td align="center" width="25%"><img src="docs/screenshots/1-paused.png" width="200" alt="Chrome pausiert, bis heute geplant ist"></td>
+    <td align="center" width="25%"><img src="docs/screenshots/1-paused.png" width="200" alt="Chrome wartet, bis heute geplant ist"></td>
     <td align="center" width="25%"><img src="docs/screenshots/2-planning.png" width="200" alt="Planung mit Vorschlägen aus der Aufgabenliste"></td>
     <td align="center" width="25%"><img src="docs/screenshots/3-look-ahead.png" width="200" alt="Vorausschauen: morgen, in 1 und 2 Wochen"></td>
     <td align="center" width="25%"><img src="docs/screenshots/4-done.png" width="200" alt="Tag vorsätzlich geplant"></td>
   </tr>
   <tr>
-    <td align="center"><b>1. Dein Wecker klingelt</b><br>Die gewählten Apps pausieren. Messenger, Anrufe und KI-Assistenten funktionieren weiter.</td>
-    <td align="center"><b>2. Plane deinen Tag</b><br>Vorsatz schlägt Aufgaben für deine freie Zeit vor. Hinzufügen, verschieben oder auslassen.</td>
-    <td align="center"><b>3. Schau voraus</b><br>Morgen und die kommenden Wochen, damit dich nichts Großes überrascht.</td>
-    <td align="center"><b>4. Fertig</b><br>Die Blöcke stehen in deinem Kalender, deine Apps sind wieder da.</td>
+    <td align="center"><b>1. Dein Wecker klingelt</b><br>Die gewählten Apps warten. Messenger, Anrufe und KI-Assistenten funktionieren weiter.</td>
+    <td align="center"><b>2. Plane deinen Tag</b><br>Vorschläge aus deiner Aufgabenliste, in freie Zeit deines Kalenders gelegt.</td>
+    <td align="center"><b>3. Sieh, was kommt</b><br>Morgen und derselbe Tag in ein paar Wochen, damit dich nichts überrascht.</td>
+    <td align="center"><b>4. Los geht’s</b><br>Dein Plan steht im Kalender, deine Apps sind wieder da.</td>
   </tr>
 </table>
 
 Die Screenshots zeigen die englische Oberfläche; die App gibt es auf Deutsch und Englisch.
 
-## Funktionen
+## Warum das hilft
 
-- **Sperre beim echten Wecker.** Funktioniert mit deiner normalen Uhr-App, kein zweiter Wecker nötig.
-- **In Minuten geplant.** Vorschläge aus deiner Aufgabenliste, nach Frist und Alter sortiert, in echte freie Zeit **aller deiner Kalender** gelegt (Google, Exchange, lokal). Du wählst, welche Kalender zählen.
-- **Dein Kalender bleibt die Quelle.** Geplante Blöcke landen mit deinen Notizen in dem Kalender, den du wählst, normale Erinnerungen funktionieren.
-- **Aufgaben ohne Formulare.** Eine Frage pro Bildschirm, schnelles Erfassen über eine Kachel oder das Teilen-Menü, wiederkehrende Aufgaben, Zerlegen großer Aufgaben.
-- **Morgen schon heute Abend planen.** Eine Abend-Erinnerung lässt dich vorausplanen, dann ist der Morgen nur ein kurzer Blick.
-- **Check-ins.** Nach einem Block: erledigt, teilweise oder noch nicht. Deine Schätzungen passen sich an.
-- **Deine Daten, mitnehmbar.** Alles in eine Datei exportieren und bei einer Neuinstallation oder auf einem neuen Telefon importieren (Einstellungen → App).
-- **Immer ein Ausweg.** Halte den Notfallknopf 3 Sekunden für 5, 15 oder 30 Minuten, so oft du willst.
+- **Ein Plan, und eine Pause dafür.** Ein Plan mit Uhrzeit und Ort wird viel eher Wirklichkeit als ein guter Vorsatz allein. Vorsatz baut ihn jeden Morgen mit dir, in deinem eigenen Kalender (Google, Exchange, lokal). Bis er steht, warten die Apps, die dich wegziehen würden.
+- **Sieh, was kommt.** Wenn sich die Zukunft erst echt anfühlt, wenn sie da ist (oft *Zeitblindheit* genannt), hilft es, sie zu sehen: morgen und derselbe Tag in ein paar Wochen, eine kurze Frage, damit es hängen bleibt, und Termine, die ihre eigenen To-dos mitbringen, solange noch Zeit ist.
+- **Leicht für dich.** Eine Frage pro Bildschirm, Vorschläge statt einer leeren Seite, ein Minimalmodus für schwere Tage. Große Aufgaben werden klein, und Zeitschätzungen lernen, wie lange Dinge bei dir wirklich dauern. Keine Streaks, kein schlechtes Gewissen, Notfallzugang, wann immer du ihn brauchst.
+- **Privat by Design.** Alles bleibt auf deinem Telefon: kein Konto, kein Server, kein Tracking, keine Internet-Berechtigung. Deine Daten lassen sich als eine Datei exportieren und importieren.
 
-## Mit Absicht gebaut
+## Die Wissenschaft dahinter
 
-Vorsatz ist eine **selbst gewählte Selbstbindung**, keine Kindersicherung und keine weitere Aufmerksamkeitsfalle:
-
-- **Du bestimmst jede Regel.** Welche Apps pausieren, wann und wie lange. Jede Einschränkung sagt, warum es sie gibt.
-- **Es gibt immer einen Ausweg.** Der Notfallzugang geht jederzeit. Wenn du während einer Sperre eine App freigibst, gilt das ab dem nächsten Tag, nicht im schwachen Moment.
-- **Keine Dark Patterns.** Keine Streaks, kein schlechtes Gewissen, keine Benachrichtigungen, die dich zurückziehen sollen.
-- **Privat by Design.** Alles bleibt auf deinem Telefon. Kein Konto, kein Server, keine Analyse, keine Werbung und gar keine Internet-Berechtigung.
-
-Anders als App-Blocker wie one sec, Opal oder ScreenZen entsperrt Vorsatz nicht nach einem Timer oder einer Wartezeit, sondern sobald du entschieden hast, wofür dein Tag da ist. Die Hintergründe (Counteractive Persuasive Technology, Foggs Verhaltensmodell, Persuasive Systems Design, Selbstbestimmungstheorie, Implementierungsintentionen) stehen in [CONCEPT.md](CONCEPT.md) und in der App (Einstellungen → App → Über Vorsatz).
+Ein geplanter Block ist eine *Durchführungsintention*, im Alltag ein Vorsatz: Wer festlegt, wann und wo er handelt, setzt es deutlich häufiger um (Gollwitzer, 1999; Gollwitzer & Sheeran, 2006). Vorsatz setzt an den Momenten an, in denen sich die Lücke zwischen Vorhaben und Tun öffnet (Sheeran & Webb, 2016), hält künftige Termine fürs prospektive Gedächtnis im Blick und stellt eine kurze Erinnerungsfrage, weil aktives Abrufen besser verankert (Roediger & Karpicke, 2006). Es ist *Counteractive Persuasive Technology*: persuasives Design für ein selbst gewähltes Ziel, gegen aufmerksamkeitsoptimierte Apps, mit verbindlicher Ethik (du bestimmst jede Regel, immer ein Ausweg, Lockerungen gelten erst ab dem nächsten Tag). Hintergrund: Kronhardt & Gerken (2026), [*Frontiers in Artificial Intelligence*](https://doi.org/10.3389/frai.2026.1952265), und [CONCEPT.md](CONCEPT.md) §3–§5.
 
 > Vorsatz ist ein Werkzeug zur Planung und Selbstorganisation. Es ist kein Medizinprodukt und diagnostiziert oder behandelt nichts.
 
