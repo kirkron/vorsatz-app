@@ -40,6 +40,7 @@ def setup_calendar():
 
 
 step("fresh state, seeded check-in and yesterday's planning block")
+sh("settings", "put", "secure", "enabled_accessibility_services", "''")   # a blocker left on by m5 would cover the shade
 sh("pm", "clear", PKG)
 for s_ in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
     sh("settings", "put", "global", s_, "0")

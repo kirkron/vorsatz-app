@@ -261,7 +261,7 @@ private fun LockPage(vm: LockViewModel, onBlockedApps: () -> Unit, onSetup: (Loc
             }
             SettingRow(R.drawable.ic_lock_clock_alt, stringResource(R.string.settings_fallback), stringResource(R.string.fb_summary, f, hm(latest)), onClick = { onSetup(LockSetupStep.FB_MODE) })
         }
-        item { SettingRow(R.drawable.ic_accessibility, stringResource(R.string.settings_blocker), stringResource(R.string.settings_blocker_change), onClick = { onSetup(LockSetupStep.ACCESSIBILITY) }) }
+        item { SettingRow(R.drawable.ic_accessibility, stringResource(R.string.settings_blocker), stringResource(R.string.settings_blocker_change), onClick = { onSetup(blockerSetupStart()) }) }
         item { SettingRow(R.drawable.ic_battery, stringResource(R.string.settings_battery), stringResource(R.string.settings_battery_change), onClick = { onSetup(LockSetupStep.BATTERY) }) }
         if (vm.setupDone) item { SettingRow(R.drawable.ic_settings, stringResource(R.string.settings_setup_again), null, onClick = { onSetup(LockSetupStep.WHY) }) }
     }

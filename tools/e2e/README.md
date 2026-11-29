@@ -42,3 +42,6 @@ cd tools/e2e && python m2_flow.py               # SERIAL=<device> to target anot
 - `backup_flow.py`: export / import (D-86) through the system file picker: seeded tasks and planned blocks (presets
   m4 + m7) are exported to Downloads, the app is wiped, the file is imported, the app restarts with the tasks back and
   the blocks still linked to the same calendar events (database read on the host via `run-as cat` + Python sqlite3).
+- `onboarding_flow.py`: first run and lock hints (D-87/88): granting calendar access on the welcome screen opens the
+  lock setup; leaving it, Today offers "Set up the lock" ("Not now" hides it); with the lock set up but the blocker
+  off, Today shows "Pausing apps is off", and "Turn on" opens "allow restricted settings" before the blocker step.

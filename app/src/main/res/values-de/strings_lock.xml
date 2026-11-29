@@ -96,7 +96,7 @@
     <string name="setup_acc_q">Blocker einschalten</string>
     <string name="setup_acc_sub">Vorsatz nutzt den Bedienungshilfen-Dienst von Android nur, um zu sehen, welche App geöffnet ist. Inhalte liest es nicht.</string>
     <string name="setup_acc_1">1. Tippe auf „Bedienungshilfen öffnen“ und wähle Vorsatz (oft unter „Heruntergeladene Apps“).</string>
-    <string name="setup_acc_2">2. Steht dort „Eingeschränkte Einstellung“: Komm zurück, tippe auf „App-Info öffnen“, dann ⋮ → Eingeschränkte Einstellungen zulassen, und versuch es noch einmal.</string>
+    <string name="setup_acc_2">2. Steht dort „Eingeschränkte Einstellung“: Geh einen Schritt zurück und lass zuerst die eingeschränkten Einstellungen zu.</string>
     <string name="setup_acc_3">3. Schalte es ein und komm hierher zurück.</string>
     <string name="setup_acc_open">Bedienungshilfen öffnen</string>
     <string name="setup_open_app_info">App-Info öffnen</string>
@@ -121,4 +121,22 @@
     <string name="done_continue">Weiter zu %1$s</string>
     <string name="setup_block_distracting">Besonders ablenkend</string>
     <string name="setup_block_other">Andere</string>
+    <!-- D-87: Hinweise unter Heute zur Sperre -->
+    <string name="lock_hint_setup_title">Sperre einrichten</string>
+    <string name="lock_hint_setup_body">Wähle, welche Apps warten, bis du geplant hast, und wann. Dauert etwa zwei Minuten.</string>
+    <string name="lock_hint_setup_action">Einrichten</string>
+    <string name="lock_hint_off_title">Das Pausieren von Apps ist aus</string>
+    <string name="lock_hint_off_body">Morgens wartet nichts auf deine Planung, bis es wieder an ist.</string>
+    <string name="not_now">Nicht jetzt</string>
+    <!-- D-88: Eingeschränkte Einstellungen (Apps außerhalb eines App-Stores, ab Android 13) -->
+    <string name="setup_restricted_q">Zuerst: Eingeschränkte Einstellungen zulassen</string>
+    <string name="setup_restricted_sub">Android schützt die Bedienungshilfen von Apps, die nicht aus einem App-Store kommen, so wie Vorsatz von GitHub. Erlaube es einmal; das sind drei Schritte.</string>
+    <string name="setup_restricted_1">Öffne die Bedienungshilfen und tippe auf Vorsatz. Android antwortet „Eingeschränkte Einstellung“. Das ist richtig so: Erst dieser Versuch schaltet Schritt 2 frei. Komm dann zurück.</string>
+    <string name="setup_restricted_2">Öffne die App-Info, tippe oben rechts auf ⋮, dann auf „Eingeschränkte Einstellungen zulassen“, und bestätige mit deiner PIN oder deinem Fingerabdruck.</string>
+    <string name="setup_restricted_3">Komm hierher zurück. Im nächsten Schritt schaltest du den Blocker ein.</string>
+    <string name="setup_restricted_note">Kein ⋮-Menü oder kein solcher Eintrag? Dann fehlt noch Schritt 1, oder dein Telefon braucht das nicht: Mach einfach weiter.</string>
+    <string name="setup_restricted_done">Der Blocker ist schon an, hier ist nichts zu tun.</string>
+    <string name="sketch_app_info">App-Info</string>
+    <string name="sketch_uninstall">Updates deinstallieren</string>
+    <string name="sketch_allow_restricted">Eingeschränkte Einstellungen zulassen</string>
 </resources>

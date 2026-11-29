@@ -33,7 +33,7 @@
     "description": "An open-source Android app that ties a short daily planning ritual to the morning alarm: the apps you chose as distracting pause until you have planned your day. Suggestions from your task list are placed into free time across all calendars on the phone, and planned blocks are written to your calendar.",
     "applicationCategory": "ProductivityApplication",
     "operatingSystem": "Android 10 or newer",
-    "softwareVersion": "0.11.0",
+    "softwareVersion": "0.11.1",
     "dateModified": "2026-11-29",
     "datePublished": "2026-11-28",
     "inLanguage": ["en", "de"],
@@ -127,7 +127,8 @@
     <ol>
       <li>Download the APK from the <a href="https://github.com/kirkron/vorsatz-app/releases/latest">latest release</a> on your Android phone (Android 10 or newer).</li>
       <li>Open it and allow the install when Android asks.</li>
-      <li>Follow the setup in the app: calendar access, the apps to pause, and the accessibility service that does the pausing. It only sees which app is in front, never screen content.</li>
+      <li><strong>Google Play Protect</strong> may offer to scan Vorsatz, or warn about it, because it comes from outside the Play Store and asks for accessibility access. Scanning is fine: Vorsatz has no internet access and no trackers. If it says the app was blocked or is unsafe, tap “More details” → “Install anyway”.</li>
+      <li>Follow the setup in the app: calendar access, the apps to pause, and the accessibility service that does the pausing. It only sees which app is in front, never screen content. On Android 13 and newer, the setup first walks you through “Allow restricted settings”, which Android requires for apps from outside an app store.</li>
     </ol>
     <p>Vorsatz isn’t in an app store. New versions are published as <a href="https://github.com/kirkron/vorsatz-app/releases">releases</a> and install over the old one with your data kept.</p>
   </main>

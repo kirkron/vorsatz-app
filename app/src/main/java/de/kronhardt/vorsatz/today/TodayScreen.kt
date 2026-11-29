@@ -105,7 +105,8 @@ private fun Agenda(state: TodayState, dateText: String, a: TodayActions) {
     val time = rememberTimeFormatter(state.zone)
     LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item { Text(dateText, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        state.serviceOffSince?.let { since ->
+        if (state.lockHint != LockHint.NONE) item { LockHintCard(state, time, a) }
+        else state.serviceOffSince?.let { since ->
             item {
                 // FR-LCK-7: neutral, once; never nags
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh), modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
@@ -218,7 +219,33 @@ data class TodayActions(
     val onCalibrationDecline: (de.kronhardt.vorsatz.monitor.Calibration.Offer) -> Unit,
     val onEditBlock: (de.kronhardt.vorsatz.data.PlannedBlockEntity, Instant, Long) -> Unit,
     val onRemoveBlock: (de.kronhardt.vorsatz.data.PlannedBlockEntity) -> Unit,
+    /** D-87 */
+    val onSetUpLock: () -> Unit = {},
+    val onDismissLockHint: () -> Unit = {},
 )
+
+/** D-87: the lock isn't set up, or the blocker isn't running. Neutral, with "Not now"; Settings → Lock has the same. */
+@Composable
+private fun LockHintCard(state: TodayState, time: (Instant) -> String, a: TodayActions) {
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh), modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+        Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp)) {
+            val setUp = state.lockHint == LockHint.SET_UP
+            Text(stringResource(if (setUp) R.string.lock_hint_setup_title else R.string.lock_hint_off_title), style = MaterialTheme.typography.titleMedium)
+            Text(
+                if (setUp) stringResource(R.string.lock_hint_setup_body)
+                else state.serviceOffSince?.let { stringResource(R.string.service_off_notice, time(it)) + " " + stringResource(R.string.lock_hint_off_body) }
+                    ?: stringResource(R.string.lock_hint_off_body),
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp, end = 8.dp),
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                androidx.compose.material3.TextButton(onClick = a.onDismissLockHint) { Text(stringResource(R.string.not_now)) }
+                androidx.compose.material3.TextButton(onClick = if (setUp) a.onSetUpLock else a.onTurnOnBlocker) {
+                    Text(stringResource(if (setUp) R.string.lock_hint_setup_action else R.string.service_off_turn_on))
+                }
+            }
+        }
+    }
+}
 
 /** Tapping a Vorsatz block on Today (D-73): change start or length, remove it from the calendar, or open its task. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
