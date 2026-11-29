@@ -22,7 +22,7 @@
 
 That gap between intention and action is human, and _Vorsatz_ is built for everyone who knows it: one small step at a time, without pressure or shame. If getting started, keeping track of time or unexpected changes take extra effort for you, for example with ADHD, autism or executive dysfunction, you're especially welcome here.
 
-## How it works
+## How it works.
 
 <table>
   <tr>
@@ -32,21 +32,21 @@ That gap between intention and action is human, and _Vorsatz_ is built for every
     <td align="center" width="25%"><img src="docs/screenshots/4-done.png" width="200" alt="Day planned on purpose: blocks added to the calendar"></td>
   </tr>
   <tr>
-    <td align="center"><b>1. Your alarm rings</b><br>The apps you chose wait. Messengers, calls and AI assistants keep working.</td>
-    <td align="center"><b>2. Plan your day</b><br>Suggestions from your task list, placed into free time in your calendar.</td>
-    <td align="center"><b>3. See what's coming</b><br>Tomorrow and the same day a few weeks ahead, so nothing sneaks up on you.</td>
-    <td align="center"><b>4. Off you go</b><br>Your plan is in your calendar, and your apps are back.</td>
+    <td align="center"><b>1. Your alarm rings.</b><br>The apps you chose wait. Messengers, calls and AI assistants keep working.</td>
+    <td align="center"><b>2. Plan your day.</b><br>Suggestions from your task list, placed into free time in your calendar.</td>
+    <td align="center"><b>3. See what's coming.</b><br>Tomorrow and the same day a few weeks ahead, so nothing sneaks up on you.</td>
+    <td align="center"><b>4. Off you go.</b><br>Your plan is in your calendar, and your apps are back.</td>
   </tr>
 </table>
 
-## What you get
+## What you get.
 
 - **A plan, and a pause to make it.** A plan with a time and a place is far more likely to happen than a good intention. _Vorsatz_ builds one with you every morning, in your own calendar (Google, Exchange, local). Until it exists, the apps that would pull you away wait.
 - **See what's coming.** When the future doesn't feel real until it's here (often called *time blindness*), it helps to see it: tomorrow and the same day a few weeks ahead, one quick question so it sticks, and appointments that bring their own to-dos while there's still time.
 - **Easy on you.** One question per screen, suggestions instead of a blank page, a minimal mode for bad days. Big tasks get broken into small ones, and time estimates learn how long things really take you. No streaks, no guilt, emergency access whenever you need it.
 - **Private by design.** Everything stays on your phone: no account, no server, no tracking, no internet permission. Export and import your data as one file.
 
-## The science behind it
+## The science behind it.
 
 **Early days:** _Vorsatz_ itself hasn't been evaluated in a study yet. It builds on the research below, but whether and for whom it helps is still open; so far it's tested mainly by its developer.
 
@@ -54,7 +54,7 @@ A planned block is an *implementation intention* (in German, a *Vorsatz*): decid
 
 > _Vorsatz_ is a planning and self-organisation tool. It is not a medical product and does not diagnose or treat anything.
 
-## Install
+## Install.
 
 1. Download `vorsatz-<version>.apk` from the [latest release](https://github.com/kirkron/vorsatz-app/releases/latest) on your Android phone (Android 10 or newer).
 2. Open it and allow installing from your browser or file manager when Android asks.
@@ -63,7 +63,7 @@ A planned block is an *implementation intention* (in German, a *Vorsatz*): decid
 
 _Vorsatz_ isn't on Google Play. Updates are published as [releases](https://github.com/kirkron/vorsatz-app/releases); a new APK installs over the old one and keeps your data.
 
-## Status
+## Status.
 
 Built milestone by milestone (details in [CONCEPT.md §9](CONCEPT.md#9-milestones)). **Current release: 0.11.1.**
 

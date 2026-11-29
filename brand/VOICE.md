@@ -24,7 +24,7 @@ Start with everyday moments people recognise (the morning that disappears into t
 
 ## Tone
 
-The app name is set in *italics* in running text (website, READMEs), not in titles, headings, links or buttons, so it reads as a name and not as the German word.
+The app name is set in *italics* in running text and in section headings (website, READMEs), not in the page title, the H1, links or buttons, so it reads as a name and not as the German word. Headings and sentences end with a period (or ? / !). "Easy on you" means going easy on you, not "easy to use": German "Nachsichtig mit dir". German is written by a German copywriter's standards, not translated: natural word order, Gedankenstriche where a German text would use them, "du" throughout.
 
 
 Grounded and credible, in plain words. The research lives in its own section ("The science behind it"), with real citations; the rest of the page stays practical. English first; German written natively, not translated word for word.

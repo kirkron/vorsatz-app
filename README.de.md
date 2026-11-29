@@ -20,9 +20,9 @@
 - Der Plan existiert nur in deinem Kopf, bis der Tag vorbei ist.
 - Der Termin nächste Woche kommt aus dem Nichts.
 
-Diese Lücke zwischen Vorhaben und Tun ist menschlich, und _Vorsatz_ ist für alle gemacht, die sie kennen: ein kleiner Schritt nach dem anderen, ohne Druck und ohne Beschämung. Wenn dich das Anfangen, das Zeitgefühl oder unerwartete Änderungen besonders viel Kraft kosten, etwa mit ADHS, Autismus oder exekutiver Dysfunktion, bist du hier besonders willkommen.
+Diese Lücke zwischen Vorhaben und Tun kennt jeder. _Vorsatz_ ist für alle gemacht, die sie schließen wollen: Schritt für Schritt, ohne Druck und ohne schlechtes Gewissen. Und wenn dich das Anfangen, das Zeitgefühl oder unerwartete Änderungen besonders viel Kraft kosten – etwa mit ADHS, Autismus oder exekutiver Dysfunktion –, bist du hier besonders willkommen.
 
-## So funktioniert’s
+## So funktioniert’s.
 
 <table>
   <tr>
@@ -32,23 +32,23 @@ Diese Lücke zwischen Vorhaben und Tun ist menschlich, und _Vorsatz_ ist für al
     <td align="center" width="25%"><img src="docs/screenshots/4-done.png" width="200" alt="Tag vorsätzlich geplant"></td>
   </tr>
   <tr>
-    <td align="center"><b>1. Dein Wecker klingelt</b><br>Die gewählten Apps warten. Messenger, Anrufe und KI-Assistenten funktionieren weiter.</td>
-    <td align="center"><b>2. Plane deinen Tag</b><br>Vorschläge aus deiner Aufgabenliste, in freie Zeit deines Kalenders gelegt.</td>
-    <td align="center"><b>3. Sieh, was kommt</b><br>Morgen und derselbe Tag in ein paar Wochen, damit dich nichts überrascht.</td>
-    <td align="center"><b>4. Los geht’s</b><br>Dein Plan steht im Kalender, deine Apps sind wieder da.</td>
+    <td align="center"><b>1. Dein Wecker klingelt.</b><br>Die gewählten Apps warten. Messenger, Anrufe und KI-Assistenten funktionieren weiter.</td>
+    <td align="center"><b>2. Du planst deinen Tag.</b><br>Vorschläge aus deiner Aufgabenliste, in freie Zeit deines Kalenders gelegt.</td>
+    <td align="center"><b>3. Du siehst, was kommt.</b><br>Morgen und derselbe Tag in ein paar Wochen, damit dich nichts überrascht.</td>
+    <td align="center"><b>4. Los geht’s.</b><br>Dein Plan steht im Kalender, deine Apps sind wieder da.</td>
   </tr>
 </table>
 
 Die Screenshots zeigen die englische Oberfläche; die App gibt es auf Deutsch und Englisch.
 
-## Was du bekommst
+## Was dich erwartet.
 
-- **Ein Plan, und eine Pause dafür.** Ein Plan mit Uhrzeit und Ort wird viel eher Wirklichkeit als ein guter _Vorsatz_ allein. _Vorsatz_ baut ihn jeden Morgen mit dir, in deinem eigenen Kalender (Google, Exchange, lokal). Bis er steht, warten die Apps, die dich wegziehen würden.
-- **Sieh, was kommt.** Wenn sich die Zukunft erst echt anfühlt, wenn sie da ist (oft *Zeitblindheit* genannt), hilft es, sie zu sehen: morgen und derselbe Tag in ein paar Wochen, eine kurze Frage, damit es hängen bleibt, und Termine, die ihre eigenen To-dos mitbringen, solange noch Zeit ist.
-- **Leicht für dich.** Eine Frage pro Bildschirm, Vorschläge statt einer leeren Seite, ein Minimalmodus für schwere Tage. Große Aufgaben werden klein, und Zeitschätzungen lernen, wie lange Dinge bei dir wirklich dauern. Keine Streaks, kein schlechtes Gewissen, Notfallzugang, wann immer du ihn brauchst.
+- **Ein Plan – und Raum dafür.** Ein Plan mit Uhrzeit und Ort wird viel eher Wirklichkeit als ein guter _Vorsatz_ allein. _Vorsatz_ baut ihn jeden Morgen mit dir, in deinem eigenen Kalender (Google, Exchange, lokal). Bis er steht, warten die Apps, die dich wegziehen würden.
+- **Sehen, was kommt.** Wenn sich die Zukunft erst echt anfühlt, wenn sie da ist (oft *Zeitblindheit* genannt), hilft es, sie zu sehen: morgen und derselbe Tag in ein paar Wochen, eine kurze Frage, damit es hängen bleibt, und Termine, die ihre eigenen To-dos mitbringen, solange noch Zeit ist.
+- **Nachsichtig mit dir.** Eine Frage pro Bildschirm, Vorschläge statt einer leeren Seite, ein Minimalmodus für schwere Tage. Große Aufgaben werden klein, und Zeitschätzungen lernen, wie lange Dinge bei dir wirklich dauern. Keine Streaks, kein schlechtes Gewissen, Notfallzugang, wann immer du ihn brauchst.
 - **Privat by Design.** Alles bleibt auf deinem Telefon: kein Konto, kein Server, kein Tracking, keine Internet-Berechtigung. Deine Daten lassen sich als eine Datei exportieren und importieren.
 
-## Die Wissenschaft dahinter
+## Die Wissenschaft dahinter.
 
 **Noch am Anfang:** _Vorsatz_ selbst wurde noch in keiner Studie untersucht. Es baut auf der Forschung unten auf, aber ob und für wen es hilft, ist noch offen; bisher erprobt es vor allem sein Entwickler.
 
@@ -56,7 +56,7 @@ Ein geplanter Block ist eine *Durchführungsintention*, im Alltag ein _Vorsatz_:
 
 > _Vorsatz_ ist ein Werkzeug zur Planung und Selbstorganisation. Es ist kein Medizinprodukt und diagnostiziert oder behandelt nichts.
 
-## Installieren
+## Installieren.
 
 1. Lade `vorsatz-<version>.apk` aus dem [neuesten Release](https://github.com/kirkron/vorsatz-app/releases/latest) auf deinem Android-Telefon herunter (Android 10 oder neuer).
 2. Öffne die Datei und erlaube die Installation, wenn Android fragt.
@@ -65,7 +65,7 @@ Ein geplanter Block ist eine *Durchführungsintention*, im Alltag ein _Vorsatz_:
 
 _Vorsatz_ ist in keinem App-Store. Neue Versionen erscheinen als [Releases](https://github.com/kirkron/vorsatz-app/releases) und werden über die alte Version installiert; deine Daten bleiben erhalten.
 
-## Mehr
+## Mehr.
 
 Entwicklungsstand, Bauen aus dem Quellcode, Aufbau des Repositorys, Marke und Lizenzen: siehe die [englische README](README.md). Änderungen je Version: [CHANGELOG.md](CHANGELOG.md).
 
