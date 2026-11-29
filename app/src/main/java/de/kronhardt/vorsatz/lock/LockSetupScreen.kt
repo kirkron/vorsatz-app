@@ -65,12 +65,27 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.Surface
+import androidx.compose.ui.semantics.semantics
 import de.kronhardt.vorsatz.R
 
 /** Steps of the lock setup tunnel (FR-SET-1 subset for M5; prototype onboarding "block" … "exit"). */
-enum class LockSetupStep { WHY, CLOCK, FB_MODE, FB_TIMES, FB_LATEST, BLOCK, ALLOW, ACCESSIBILITY, NOTIFICATIONS, BATTERY, EXIT }
+enum class LockSetupStep { WHY, CLOCK, FB_MODE, FB_TIMES, FB_LATEST, BLOCK, ALLOW, RESTRICTED, ACCESSIBILITY, NOTIFICATIONS, BATTERY, EXIT }
 
-private fun steps(): List<LockSetupStep> = LockSetupStep.entries.filter { it != LockSetupStep.NOTIFICATIONS || Build.VERSION.SDK_INT >= 33 }
+/**
+ * D-88: from Android 13 on, apps installed outside an app store (Vorsatz comes from GitHub) need "Allow restricted
+ * settings" before their accessibility service can be switched on; that step is shown only there.
+ */
+private fun steps(): List<LockSetupStep> = LockSetupStep.entries.filter {
+    (it != LockSetupStep.NOTIFICATIONS && it != LockSetupStep.RESTRICTED) || Build.VERSION.SDK_INT >= 33
+}
+
+/** Where "turn the blocker on" starts: the restricted-settings step where it exists (a reinstall resets it, D-88). */
+fun blockerSetupStart(): LockSetupStep = if (Build.VERSION.SDK_INT >= 33) LockSetupStep.RESTRICTED else LockSetupStep.ACCESSIBILITY
 
 /**
  * Lock setup as a tunnel (D-27): one decision or one system permission per screen, each detour to system settings
@@ -198,6 +213,22 @@ fun LockSetupScreen(vm: LockViewModel, start: LockSetupStep, onClose: () -> Unit
                         }
                     }
                 }
+                LockSetupStep.RESTRICTED -> {
+                    Headline(R.string.setup_restricted_q)
+                    Body(R.string.setup_restricted_sub)
+                    if (status.serviceOn) StatusOr(true, R.string.setup_restricted_done) {}
+                    else {
+                        RestrictedStep(1, R.string.setup_restricted_1) {
+                            FilledTonalButton(onClick = { c.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }) { Text(stringResource(R.string.setup_acc_open)) }
+                        }
+                        RestrictedStep(2, R.string.setup_restricted_2) {
+                            RestrictedMenuSketch()
+                            Button(onClick = { openAppInfo(c) }) { Text(stringResource(R.string.setup_open_app_info)) }
+                        }
+                        RestrictedStep(3, R.string.setup_restricted_3) {}
+                        Text(stringResource(R.string.setup_restricted_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
                 LockSetupStep.ACCESSIBILITY -> {
                     Headline(R.string.setup_acc_q)
                     Body(R.string.setup_acc_sub)
@@ -238,6 +269,52 @@ fun LockSetupScreen(vm: LockViewModel, start: LockSetupStep, onClose: () -> Unit
                     Body(R.string.setup_exit_body)
                     Body(R.string.setup_exit_body2)
                 }
+            }
+        }
+    }
+}
+
+/** D-88: one numbered instruction of the restricted-settings tutorial, with its action below. */
+@Composable
+private fun RestrictedStep(n: Int, text: Int, actions: @Composable () -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Surface(shape = androidx.compose.foundation.shape.CircleShape, color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.size(28.dp)) {
+            Box(contentAlignment = Alignment.Center) { Text("$n", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer) }
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(text), style = MaterialTheme.typography.bodyLarge)
+            actions()
+        }
+    }
+}
+
+/** D-88: what to look for in App info: the ⋮ menu at the top right and its "Allow restricted settings" entry. */
+@Composable
+private fun RestrictedMenuSketch() {
+    val outline = MaterialTheme.colorScheme.outlineVariant
+    Box(
+        Modifier.fillMaxWidth().height(128.dp)
+            .border(1.dp, outline, androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+            .padding(12.dp)
+            .semantics(mergeDescendants = true) {},
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Icon(painterResource(R.drawable.ic_arrow_back), null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+            Text(stringResource(R.string.sketch_app_info), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 12.dp).weight(1f))
+            Surface(shape = androidx.compose.foundation.shape.CircleShape, color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.size(32.dp)) {
+                Box(contentAlignment = Alignment.Center) { Text("⋮", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer) }
+            }
+        }
+        Surface(
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), shadowElevation = 6.dp, tonalElevation = 2.dp,
+            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp),
+        ) {
+            Column(Modifier.padding(vertical = 4.dp)) {
+                Text(stringResource(R.string.sketch_uninstall), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+                // highlighted with primary: tertiary (amber) means "planned" only (CLAUDE.md colors)
+                Text(stringResource(R.string.sketch_allow_restricted), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.background(MaterialTheme.colorScheme.primaryContainer).padding(horizontal = 16.dp, vertical = 6.dp))
             }
         }
     }

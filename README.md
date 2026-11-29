@@ -69,13 +69,14 @@ The design draws on Counteractive Persuasive Technology, Fogg's behaviour model,
 
 1. Download `vorsatz-<version>.apk` from the [latest release](https://github.com/kirkron/vorsatz-app/releases/latest) on your Android phone (Android 10 or newer).
 2. Open it and allow installing from your browser or file manager when Android asks.
-3. Follow the setup in the app: calendar access, the apps to pause, and the accessibility service that does the pausing (it only sees which app is in front, never screen content).
+3. **Google Play Protect** may offer to scan Vorsatz, or warn about it, because it comes from outside the Play Store and asks for accessibility access. Scanning is fine: Vorsatz has no internet access and no trackers. If it says the app was blocked or is unsafe, tap "More details" → "Install anyway".
+4. Follow the setup in the app: calendar access, the apps to pause, and the accessibility service that does the pausing (it only sees which app is in front, never screen content). On Android 13 and newer, the setup first walks you through "Allow restricted settings", which Android requires for apps from outside an app store.
 
 Vorsatz isn't on Google Play. Updates are published as [releases](https://github.com/kirkron/vorsatz-app/releases); a new APK installs over the old one and keeps your data.
 
 ## Status
 
-Built milestone by milestone (details in [CONCEPT.md §9](CONCEPT.md#9-milestones)). **Current release: 0.11.0.**
+Built milestone by milestone (details in [CONCEPT.md §9](CONCEPT.md#9-milestones)). **Current release: 0.11.1.**
 
 | Milestone | What | State |
 |---|---|---|
@@ -86,7 +87,7 @@ Built milestone by milestone (details in [CONCEPT.md §9](CONCEPT.md#9-milestone
 | M7 | Check-ins after blocks, "Yesterday" review, estimate calibration | ✅ done |
 | v0.9 | Feedback round: task cards, Settings with About and legal pages, editable blocks, look-ahead quiz | ✅ done |
 | v0.10 | Calendar selection, formatted legal pages, first public release | ✅ done |
-| v0.11 | Smooth dragging in the planning view (auto-scroll, items make room), export / import of all data | ✅ done |
+| v0.11 | Smooth dragging in the planning view (auto-scroll, items make room), export / import of all data; 0.11.1: lock setup on first start, "blocker off" hint, restricted-settings step | ✅ done |
 | ~~M8~~ | ~~Look-up browser~~: dropped, look-ups go through emergency access (D-79) | — |
 | M9 | Two-week self-test and revision | next |
 

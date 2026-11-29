@@ -45,6 +45,8 @@ data class TodayState(
     val blocks: Map<Long, de.kronhardt.vorsatz.data.PlannedBlockEntity> = emptyMap(),
     /** FR-MON-3: a calibration factor to offer, if any. */
     val calibration: de.kronhardt.vorsatz.monitor.Calibration.Offer? = null,
+    /** D-87: the lock isn't set up yet, or set up but the blocker isn't running (e.g. after a reinstall / import). */
+    val lockHint: LockHint = LockHint.NONE,
 ) {
     private val byId by lazy { calendars.associateBy { it.id } }
     fun calendarOf(e: EventInstance): DeviceCalendar? = byId[e.calendarId]
@@ -161,12 +163,45 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
                 blocks = planning.blocksOn(day).associateBy { it.eventId },
                 calibration = (getApplication<VorsatzApp>()).calibration.offer(),
                 serviceOffSince = _state.value.serviceOffSince ?: (getApplication<VorsatzApp>()).lock.takeServiceOffNotice(),
+                lockHint = lockHint(),
             )
         }.onFailure { e ->
             _state.value = _state.value.copy(loading = false, error = e.message ?: e.javaClass.simpleName)
         }
     }
+
+    private fun prefs() = getApplication<VorsatzApp>().getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
+
+    /** D-87: neutral and dismissable ("Not now"), so it never nags; a dismissed blocker hint returns only after the blocker was on again. */
+    private fun lockHint(): LockHint {
+        val app = getApplication<VorsatzApp>()
+        return when {
+            app.lock.setupDate == null -> if (prefs().getBoolean(KEY_SETUP_HINT_DISMISSED, false)) LockHint.NONE else LockHint.SET_UP
+            !app.lock.serviceEnabled() -> if (prefs().getBoolean(KEY_BLOCKER_HINT_DISMISSED, false)) LockHint.NONE else LockHint.BLOCKER_OFF
+            else -> LockHint.NONE
+        }
+    }
+
+    fun dismissLockHint() {
+        val key = when (_state.value.lockHint) {
+            LockHint.SET_UP -> KEY_SETUP_HINT_DISMISSED
+            LockHint.BLOCKER_OFF -> KEY_BLOCKER_HINT_DISMISSED
+            LockHint.NONE -> return
+        }
+        prefs().edit().putBoolean(key, true).apply()
+        _state.value = _state.value.copy(lockHint = LockHint.NONE, serviceOffSince = null)
+    }
+
+    companion object {
+        const val KEY_SETUP_HINT_DISMISSED = "setup_hint_dismissed"
+        const val KEY_BLOCKER_HINT_DISMISSED = "blocker_hint_dismissed"
+        /** D-87: the lock setup was opened once on first run; it isn't forced again. */
+        const val KEY_SETUP_OFFERED = "lock_setup_offered"
+    }
 }
+
+/** D-87: what Today says about the lock. */
+enum class LockHint { NONE, SET_UP, BLOCKER_OFF }
 
 /** FR-PLN-10: sessions after 17:00 (default, editable later) offer "Plan tomorrow". */
 val EVENING_FROM: java.time.LocalTime = java.time.LocalTime.of(17, 0)

@@ -70,6 +70,9 @@ class BlockerService : AccessibilityService() {
 
     override fun onServiceConnected() {
         app.lock.serviceOffSince = null
+        // D-87: once on again, a later "blocker is off" shows on Today again even if it was dismissed before
+        app.getSharedPreferences("settings", MODE_PRIVATE).edit()
+            .remove(de.kronhardt.vorsatz.today.TodayViewModel.KEY_BLOCKER_HINT_DISMISSED).apply()
         scope.launch {
             fixedAllowed = withContext(Dispatchers.Default) { app.catalog.fixedAllowed() }
             homes = withContext(Dispatchers.Default) { app.catalog.homes() }

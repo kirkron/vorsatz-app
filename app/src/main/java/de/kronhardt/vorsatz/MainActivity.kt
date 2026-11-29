@@ -232,7 +232,7 @@ private fun App(
             return
         }
         Overlay.LOCK_SETUP -> {
-            LockSetupScreen(lockVm, setupStart, onClose = { overlay = Overlay.NONE; lockVm.refreshStatus() })
+            LockSetupScreen(lockVm, setupStart, onClose = { overlay = Overlay.NONE; lockVm.refreshStatus(); todayVm.refresh() })
             return
         }
         Overlay.NONE -> {}
@@ -244,7 +244,7 @@ private fun App(
                 Tab.TODAY -> TodayTab(todayVm, todaySnackbar, de.kronhardt.vorsatz.today.TodayActions(
                     onPlan = { startSession() },
                     onPlanTomorrow = { startSession(tomorrow = true) },
-                    onTurnOnBlocker = { setupStart = LockSetupStep.ACCESSIBILITY; overlay = Overlay.LOCK_SETUP },
+                    onTurnOnBlocker = { setupStart = de.kronhardt.vorsatz.lock.blockerSetupStart(); overlay = Overlay.LOCK_SETUP },
                     onOpenTask = { id -> editorSession++; editorFromSession = false; editorVm.open("edit-$editorSession", editId = id); overlay = Overlay.EDITOR },
                     onOpenEvent = { id ->
                         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, android.content.ContentUris.withAppendedId(android.provider.CalendarContract.Events.CONTENT_URI, id))) }
@@ -254,7 +254,16 @@ private fun App(
                     onCalibrationDecline = todayVm::declineCalibration,
                     onEditBlock = { b, start, min -> todayVm.editBlock(b, start, min) },
                     onRemoveBlock = { b -> todayVm.removeBlock(b) },
-                ))
+                    onSetUpLock = { setupStart = LockSetupStep.WHY; overlay = Overlay.LOCK_SETUP },
+                    onDismissLockHint = todayVm::dismissLockHint,
+                ), onFirstRun = {
+                    // D-87: first start (calendar access just granted on the welcome screen): the lock setup follows, once
+                    val prefs = context.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
+                    if (!lockVm.setupDone && !prefs.getBoolean(TodayViewModel.KEY_SETUP_OFFERED, false)) {
+                        prefs.edit().putBoolean(TodayViewModel.KEY_SETUP_OFFERED, true).apply()
+                        setupStart = LockSetupStep.WHY; overlay = Overlay.LOCK_SETUP
+                    }
+                })
                 Tab.SETTINGS -> SettingsScreen(lockVm, onBlockedApps = { overlay = Overlay.BLOCKED_APPS },
                     onSetup = { step -> setupStart = step; overlay = Overlay.LOCK_SETUP },
                     onReset = {
@@ -295,12 +304,15 @@ private fun App(
 
 /** Today tab: asks for READ_CALENDAR first (one onboarding step, FR-SET-1), then the agenda (M1). */
 @Composable
-private fun TodayTab(vm: TodayViewModel, snackbar: SnackbarHostState, actions: de.kronhardt.vorsatz.today.TodayActions) {
+private fun TodayTab(vm: TodayViewModel, snackbar: SnackbarHostState, actions: de.kronhardt.vorsatz.today.TodayActions, onFirstRun: () -> Unit) {
     val context = LocalContext.current
     fun granted() = ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED
     var hasCalendar by rememberSaveable { mutableStateOf(granted()) }
     var denied by rememberSaveable { mutableStateOf(false) }
-    val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> hasCalendar = ok; denied = !ok }
+    val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        hasCalendar = ok; denied = !ok
+        if (ok) onFirstRun()
+    }
     LifecycleResumeEffect(Unit) { hasCalendar = granted(); onPauseOrDispose { } }
     LaunchedEffect(hasCalendar) { if (hasCalendar) vm.start() }
 

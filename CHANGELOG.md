@@ -4,6 +4,15 @@ All notable changes to Vorsatz. Versions follow [semantic versioning](https://se
 
 ## [Unreleased]
 
+## [0.11.1] – 2026-11-29
+
+Bug fixes for new installs and reinstalls.
+
+- **First start opens the lock setup.** After you allow calendar access, the lock setup follows right away (it had been hard to find since Settings was reorganised in 0.9). If you leave it, Today offers "Set up the lock" until it's done (D-87).
+- **"Pausing apps is off"** now shows on Today whenever the lock is set up but the blocker isn't running, for example after a reinstall or an import, with a button to turn it on (D-87).
+- **New setup step on Android 13+: "Allow restricted settings"**, step by step with a picture of the menu, because Android requires it for apps from outside an app store before their accessibility service can be switched on (D-88).
+- Install instructions explain Google Play Protect's scan and warning.
+
 ## [0.11.0] – 2026-11-29
 
 - **Smoother planning:** dragging in the day view works like a calendar app. Items follow the finger, the day scrolls when you hold an item near the top or bottom edge and glides past fixed appointments, other suggestions move aside smoothly (also for planned blocks, D-84), haptic ticks per 5-minute step, an outline only when the drop would land elsewhere, no "Moved." message (D-85).
@@ -48,6 +57,7 @@ Milestones M0–M7.
 - M6: trigger at the real alarm, fallback time, catch-up, evening pre-planning, morning re-check.
 - M7: check-ins after blocks, "Yesterday" review, breakdown of big tasks, estimate calibration.
 
-[Unreleased]: https://github.com/kirkron/vorsatz-app/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/kirkron/vorsatz-app/compare/v0.11.1...HEAD
+[0.11.1]: https://github.com/kirkron/vorsatz-app/releases/tag/v0.11.1
 [0.11.0]: https://github.com/kirkron/vorsatz-app/releases/tag/v0.11.0
 [0.10.0]: https://github.com/kirkron/vorsatz-app/releases/tag/v0.10.0

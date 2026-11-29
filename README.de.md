@@ -69,7 +69,8 @@ Anders als App-Blocker wie one sec, Opal oder ScreenZen entsperrt Vorsatz nicht 
 
 1. Lade `vorsatz-<version>.apk` aus dem [neuesten Release](https://github.com/kirkron/vorsatz-app/releases/latest) auf deinem Android-Telefon herunter (Android 10 oder neuer).
 2. Öffne die Datei und erlaube die Installation, wenn Android fragt.
-3. Folge der Einrichtung in der App: Kalenderzugriff, die Apps zum Pausieren und die Bedienungshilfe, die das Pausieren übernimmt (sie sieht nur, welche App im Vordergrund ist, nie Bildschirminhalte).
+3. **Google Play Protect** bietet eventuell an, Vorsatz zu scannen, oder warnt davor, weil die App nicht aus dem Play Store kommt und die Bedienungshilfen nutzen will. Scannen ist kein Problem: Vorsatz hat keinen Internetzugriff und keine Tracker. Meldet es, die App sei blockiert oder unsicher, tippe auf „Weitere Details“ → „Trotzdem installieren“.
+4. Folge der Einrichtung in der App: Kalenderzugriff, die Apps zum Pausieren und die Bedienungshilfe, die das Pausieren übernimmt (sie sieht nur, welche App im Vordergrund ist, nie Bildschirminhalte). Ab Android 13 führt dich die Einrichtung zuerst durch „Eingeschränkte Einstellungen zulassen“; das verlangt Android bei Apps, die nicht aus einem App-Store kommen.
 
 Vorsatz ist in keinem App-Store. Neue Versionen erscheinen als [Releases](https://github.com/kirkron/vorsatz-app/releases) und werden über die alte Version installiert; deine Daten bleiben erhalten.
 

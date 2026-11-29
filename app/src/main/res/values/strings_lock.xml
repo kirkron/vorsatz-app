@@ -103,7 +103,7 @@
     <string name="setup_acc_q">Turn on the blocker</string>
     <string name="setup_acc_sub">Vorsatz uses Android’s accessibility service only to see which app is open. It reads no content.</string>
     <string name="setup_acc_1">1. Tap “Open accessibility settings” and choose Vorsatz (often under “Downloaded apps”).</string>
-    <string name="setup_acc_2">2. If it says “Restricted setting”: come back, tap “Open App info”, then ⋮ → Allow restricted settings, and try again.</string>
+    <string name="setup_acc_2">2. If it says “Restricted setting”: go back one step and allow restricted settings first.</string>
     <string name="setup_acc_3">3. Switch it on and come back here.</string>
     <string name="setup_acc_open">Open accessibility settings</string>
     <string name="setup_open_app_info">Open App info</string>
@@ -129,4 +129,22 @@
     <string name="done_continue">Continue to %1$s</string>
     <string name="setup_block_distracting">Especially distracting</string>
     <string name="setup_block_other">Other</string>
+    <!-- D-87: Today hints about the lock -->
+    <string name="lock_hint_setup_title">Set up the lock</string>
+    <string name="lock_hint_setup_body">Choose which apps wait until you’ve planned, and when. Takes about two minutes.</string>
+    <string name="lock_hint_setup_action">Set up</string>
+    <string name="lock_hint_off_title">Pausing apps is off</string>
+    <string name="lock_hint_off_body">Nothing waits for your planning in the morning until it’s on again.</string>
+    <string name="not_now">Not now</string>
+    <!-- D-88: restricted settings (apps installed outside an app store, Android 13+) -->
+    <string name="setup_restricted_q">First: allow restricted settings</string>
+    <string name="setup_restricted_sub">Android protects the accessibility service of apps installed outside an app store, like Vorsatz from GitHub. Allow it once; it takes three steps.</string>
+    <string name="setup_restricted_1">Open the accessibility settings and tap Vorsatz. Android answers “Restricted setting”. That’s expected: trying once is what unlocks step 2. Then come back.</string>
+    <string name="setup_restricted_2">Open App info, tap ⋮ at the top right, then “Allow restricted settings”, and confirm with your PIN or fingerprint.</string>
+    <string name="setup_restricted_3">Come back here. The next step switches the blocker on.</string>
+    <string name="setup_restricted_note">No ⋮ menu, or no such entry? Then step 1 hasn’t happened yet, or your phone doesn’t need this: just continue.</string>
+    <string name="setup_restricted_done">The blocker is already on, nothing to do here.</string>
+    <string name="sketch_app_info">App info</string>
+    <string name="sketch_uninstall">Uninstall updates</string>
+    <string name="sketch_allow_restricted">Allow restricted settings</string>
 </resources>
