@@ -4,8 +4,8 @@ Copyright 2026 Kirill Kronhardt
 The source code of Vorsatz (app/, tools/, brand/tools/, build files) is licensed under the
 Apache License, Version 2.0 (see LICENSE).
 
-The concept and specification (CONCEPT.md), documentation (README.md, CLAUDE.md, *.md), the screenshots
-(docs/) and the brand assets (brand/, except brand/tools/) are licensed under the
+The concept and specification (CONCEPT.md), documentation (README.md, CLAUDE.md, *.md), the website and screenshots
+(docs/, except the font in docs/assets/fonts/, SIL OFL 1.1) and the brand assets (brand/, except brand/tools/) are licensed under the
 Creative Commons Attribution 4.0 International License (CC BY 4.0, see LICENSE-docs.txt).
 Attribution: "Vorsatz by Kirill Kronhardt".
 

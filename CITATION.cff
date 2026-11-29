@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+message: "If you use or refer to Vorsatz, please cite it as below."
+type: software
+title: "Vorsatz: Plan on purpose"
+abstract: >-
+  An open-source Android app that ties a short daily planning ritual to the
+  morning alarm: the apps the user chose as distracting pause until the day is
+  planned. A hybrid of Counteractive Persuasive Technology and self-directed
+  persuasion; everything stays on the device.
+authors:
+  - family-names: Kronhardt
+    given-names: Kirill
+    affiliation: TU Dortmund University
+version: 0.10.0
+date-released: 2026-11-28
+license: Apache-2.0
+repository-code: "https://github.com/kirkron/vorsatz-app"
+url: "https://kirkron.github.io/vorsatz-app/"
+keywords:
+  - Android
+  - persuasive technology
+  - counteractive persuasive technology
+  - commitment device
+  - digital wellbeing
+  - app blocker
+  - day planning
+  - time blocking
+  - implementation intentions
+references:
+  - type: article
+    title: "Systemic Digital Exploitation and Counteractive Persuasive Technologies: intermediate-level concept synthesis from an annotated portfolio"
+    authors:
+      - family-names: Kronhardt
+        given-names: Kirill
+      - family-names: Gerken
+        given-names: Jens
+    journal: Frontiers in Artificial Intelligence
+    volume: 9
+    start: 1952265
+    year: 2026
+    doi: 10.3389/frai.2026.1952265

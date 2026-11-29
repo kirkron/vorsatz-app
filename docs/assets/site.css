@@ -1,0 +1,114 @@
+/* Vorsatz website (GitHub Pages). Colors from brand/tokens/scheme.json (Violet, Dusk, Amber); see brand/STYLEGUIDE.md. */
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("fonts/AtkinsonHyperlegibleNext.ttf") format("truetype");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  --violet: #6A40A5;
+  --dusk: #4F3F68;
+  --amber: #FFB547;
+  --bg: #FDF7FF;
+  --surface: #F3EDF7;
+  --text: #1D1B20;
+  --muted: #49454F;
+  --link: #6A40A5;
+  --border: #E2DAEC;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141218;
+    --surface: #211F26;
+    --text: #E6E0E9;
+    --muted: #CAC4D0;
+    --link: #D4BBFF;
+    --border: #36343B;
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 18px/1.6 "Atkinson Hyperlegible Next", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+a { color: var(--link); }
+img { max-width: 100%; height: auto; }
+
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+
+header.top { display: flex; justify-content: flex-end; gap: 16px; padding: 16px 0 0; font-size: 15px; }
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  margin: 16px 0 40px;
+  padding: 40px 32px;
+  border-radius: 32px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--violet), var(--dusk));
+}
+.hero::after {           /* watermark: the mark, faint */
+  content: "";
+  position: absolute; right: -60px; bottom: -90px; width: 360px; height: 360px;
+  background: url("mark-white.svg") center / contain no-repeat;
+  opacity: .10;
+  pointer-events: none;
+}
+.hero .id { display: flex; align-items: center; gap: 24px; }
+.hero .id img { width: 120px; height: 120px; flex: none; }
+.hero h1 { margin: 0; font-size: 56px; line-height: 1.05; font-weight: 700; }
+.hero .tagline { margin: 4px 0 0; font-size: 26px; opacity: .85; }
+.hero .pitch { margin: 28px 0 0; max-width: 640px; font-size: 22px; }
+.hero .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.btn {
+  display: inline-block; padding: 14px 24px; border-radius: 999px;
+  font-weight: 700; text-decoration: none;
+}
+.btn.primary { background: #fff; color: var(--violet); }
+.btn.ghost { border: 2px solid rgba(255,255,255,.7); color: #fff; }
+.hero .facts { margin: 20px 0 0; font-size: 15px; opacity: .8; }
+
+h2 { font-size: 30px; line-height: 1.2; margin: 56px 0 16px; }
+.questions { padding-left: 0; list-style: none; }
+.questions li { padding: 10px 0 10px 32px; position: relative; font-size: 20px; }
+.questions li::before {
+  content: ""; position: absolute; left: 4px; top: 21px; width: 12px; height: 12px;
+  border-radius: 4px; background: var(--amber);
+}
+
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; padding: 0; list-style: none; }
+.steps li { background: var(--surface); border-radius: 24px; padding: 16px; }
+.steps img { display: block; width: 100%; border-radius: 16px; border: 1px solid var(--border); }
+.steps h3 { margin: 14px 0 4px; font-size: 19px; }
+.steps p { margin: 0; color: var(--muted); font-size: 16px; }
+
+.features { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; padding: 0; list-style: none; }
+.features li { border: 1px solid var(--border); border-radius: 20px; padding: 18px 20px; }
+.features b { display: block; margin-bottom: 4px; }
+
+.note { background: var(--surface); border-radius: 16px; padding: 14px 18px; color: var(--muted); font-size: 16px; }
+
+footer { margin: 64px 0 40px; padding-top: 24px; border-top: 1px solid var(--border); font-size: 15px; color: var(--muted); }
+footer h2 { font-size: 18px; margin: 20px 0 6px; }
+footer p { margin: 4px 0; }
+
+@media (max-width: 820px) {
+  .steps { grid-template-columns: repeat(2, 1fr); }
+  .features { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  body { font-size: 17px; }
+  .hero { padding: 28px 20px; border-radius: 24px; }
+  .hero .id { gap: 16px; }
+  .hero .id img { width: 80px; height: 80px; }
+  .hero h1 { font-size: 40px; }
+  .hero .tagline { font-size: 21px; }
+  .hero .pitch { font-size: 19px; }
+  .steps { grid-template-columns: 1fr; }
+  .steps li { max-width: 360px; margin: 0 auto; }
+}

@@ -4,10 +4,14 @@
 
 <p align="center">
   <a href="https://github.com/kirkron/vorsatz-app/releases/latest"><b>Download the APK</b></a> ·
+  <a href="https://kirkron.github.io/vorsatz-app/">Website</a> ·
+  <a href="README.de.md">Deutsch</a><br>
   Android 10+ · Free and open source · No account, no tracking, no internet access
 </p>
 
 ---
+
+**Vorsatz is a free, open-source Android app blocker and day planner in one:** when your morning alarm rings, the apps you chose as distracting pause until you've planned your day, and the plan goes straight into your calendar.
 
 ## Is Vorsatz for you?
 
@@ -53,6 +57,8 @@ Vorsatz is a **self-chosen commitment device**, not parental control and not ano
 - **There's always a way out.** Emergency access works any time. Unblocking an app during a lock takes effect the next day, not in a weak moment.
 - **No dark patterns.** No streaks to lose, no guilt, no notifications designed to pull you back in.
 - **Private by design.** Everything stays on your phone. No account, no server, no analytics, no ads, and no internet permission at all.
+
+Compared with app blockers such as one sec, Opal or ScreenZen, Vorsatz doesn't unlock after a timer or a delay: it unlocks once you've decided what your day is for. Compared with day planners, the plan happens every morning, because it's tied to your alarm.
 
 The design draws on Counteractive Persuasive Technology, Fogg's behaviour model, Persuasive Systems Design, self-determination theory and implementation intentions. The full rationale is in [CONCEPT.md](CONCEPT.md) and in the app (Settings → App → About).
 
@@ -104,8 +110,10 @@ export JAVA_HOME="C:/Program Files/Android/Android Studio/jbr"
 | [CONCEPT.md](CONCEPT.md) | The spec: requirements (`FR-*`), decisions (`D-*`), architecture, milestones |
 | [app/](app/) | The Android app (Kotlin, Jetpack Compose, Material 3, Room), package `de.kronhardt.vorsatz` |
 | [brand/](brand/) | Logo, [style guide](brand/STYLEGUIDE.md), color tokens and the generators for theme colors, icons and the card above |
-| [docs/screenshots/](docs/screenshots/) | The screenshots on this page, made with seeded demo data ([tools/e2e/screenshots.py](tools/e2e/screenshots.py)) |
+| [docs/](docs/) | The website ([kirkron.github.io/vorsatz-app](https://kirkron.github.io/vorsatz-app/), GitHub Pages) and the screenshots on this page, made with seeded demo data ([tools/e2e/screenshots.py](tools/e2e/screenshots.py)) |
 | [tools/e2e/](tools/e2e/) | End-to-end UI scripts for the emulator (adb + uiautomator) |
+| [CHANGELOG.md](CHANGELOG.md) | What changed in each version |
+| [CITATION.cff](CITATION.cff) | How to cite Vorsatz (GitHub shows a "Cite this repository" button) |
 | [CLAUDE.md](CLAUDE.md) | Working notes for Claude Code, which writes most of the code |
 | [licenses/](licenses/) | Third-party licenses |
 

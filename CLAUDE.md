@@ -12,7 +12,7 @@ Vorsatz is a personal Android app: a self-chosen morning planning commitment (al
 
 - If code and spec disagree, **ask the user** which is right (with the question tool), then fix the others. Never guess. Record answers as new `D-n` entries in CONCEPT.md §11.
 - Reference `FR-`/`D-` IDs in code comments and commit messages.
-- Keep [README.md](README.md) (the GitHub front page) current: update its status table and anything else that changed in the same commit that finishes or changes a milestone, build steps or repo layout.
+- Keep [README.md](README.md) (the GitHub front page), [README.de.md](README.de.md), the website ([docs/index.html](docs/index.html), [docs/de/index.html](docs/de/index.html), [docs/llms.txt](docs/llms.txt)) and [CHANGELOG.md](CHANGELOG.md) current; on a release also bump `softwareVersion` in the pages' JSON-LD and `version`/`date-released` in [CITATION.cff](CITATION.cff). For README.md: update its status table and anything else that changed in the same commit that finishes or changes a milestone, build steps or repo layout.
 - The ethics properties in CONCEPT.md §5.5 are binding (autogenic goal, disclosure, unconditional exit, deferred weakening, no outcome policing).
 
 ## Build and run (Windows)
@@ -52,7 +52,7 @@ ADB="$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe"
 - **Generated files are not edited by hand.** Re-run the generator instead:
   - `ui/theme/Color.kt` ← `node brand/tools/scheme-to-kotlin.cjs` (from `brand/tokens/scheme.json`, which comes from `brand/tools/generate-scheme.cjs`)
   - `res/drawable/ic_launcher_*.xml` ← `python brand/tools/make-android-icons.py` (from `brand/vorsatz-leap-mono.svg`)
-  - `brand/readme-card.svg` ← `python brand/tools/make-readme-card.py` (from `brand/vorsatz-leap.svg`)
+  - `brand/readme-card.svg`, `docs/assets/{mark,mark-white,social-preview}.svg` ← `python brand/tools/make-readme-card.py` (from `brand/vorsatz-leap.svg`); then `docs/assets/social-preview.png` with headless Chrome: `chrome --headless=new --hide-scrollbars --window-size=1280,640 --screenshot=docs/assets/social-preview.png docs/assets/social-preview.svg`
 - **Strings:** every user-visible string goes in `res/values/strings.xml` (EN) **and** `res/values-de/strings.xml` (DE). No hard-coded UI text (FR-SET-4).
 - **Typography:** Atkinson Hyperlegible Next through `VorsatzTypography` only (FR-UI-3). No wordmark: the app name is never set as a logo (D-46).
 - **UI patterns:** tunnels (one question per screen) instead of forms (D-26/27), and Undo snackbars instead of confirmation dialogs (D-30).
@@ -65,7 +65,7 @@ CONCEPT.md            spec
 CLAUDE.md             this file
 app/                  Android app (package de.kronhardt.vorsatz)
 brand/                logo, style guide, tokens, generators (tools/), explorations/
-docs/screenshots/     README screenshots (tools/e2e/screenshots.py)
+docs/                 website (GitHub Pages from main:/docs) + README screenshots (tools/e2e/screenshots.py)
 licenses/             third-party licenses (font: SIL OFL 1.1)
 ```
 
