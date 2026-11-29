@@ -1,0 +1,28 @@
+name: Bug report
+description: Something doesn't work as it should.
+title: "Bug: "
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect instead?
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can it be reproduced?
+      placeholder: "1. …\n2. …"
+  - type: input
+    id: version
+    attributes:
+      label: Version and phone
+      description: Settings → App shows the version.
+      placeholder: e.g. 0.12.0, Pixel 8, Android 15
+    validations:
+      required: true

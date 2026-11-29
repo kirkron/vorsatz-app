@@ -106,6 +106,7 @@ export JAVA_HOME="C:/Program Files/Android/Android Studio/jbr"
 | [docs/](docs/) | The website ([kirkron.github.io/vorsatz-app](https://kirkron.github.io/vorsatz-app/), GitHub Pages) and the screenshots on this page, made with seeded demo data ([tools/e2e/screenshots.py](tools/e2e/screenshots.py)) |
 | [tools/e2e/](tools/e2e/) | End-to-end UI scripts for the emulator (adb + uiautomator) |
 | [CHANGELOG.md](CHANGELOG.md) | What changed in each version |
+| [.github/ISSUE_TEMPLATE/](.github/ISSUE_TEMPLATE/) | Forms for experience reports, bugs and accessibility issues |
 | [CITATION.cff](CITATION.cff) | How to cite Vorsatz (GitHub shows a "Cite this repository" button) |
 | [CLAUDE.md](CLAUDE.md) | Working notes for Claude Code, which writes most of the code |
 | [licenses/](licenses/) | Third-party licenses |
