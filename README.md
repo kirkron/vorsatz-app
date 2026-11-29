@@ -20,7 +20,7 @@
 - The plan exists only in your head, until the day is over.
 - Next week's appointment arrives out of nowhere.
 
-That gap between intention and action is human, and Vorsatz is built for everyone who knows it: one small step at a time, without pressure or shame. If getting started or keeping track of time takes extra effort for you, for example with ADHD, autism or executive dysfunction, you're especially welcome here.
+That gap between intention and action is human, and Vorsatz is built for everyone who knows it: one small step at a time, without pressure or shame. If getting started, keeping track of time or unexpected changes take extra effort for you, for example with ADHD, autism or executive dysfunction, you're especially welcome here.
 
 ## How it works
 
@@ -48,7 +48,9 @@ That gap between intention and action is human, and Vorsatz is built for everyon
 
 ## The science behind it
 
-A planned block is an *implementation intention* (in German, a *Vorsatz*): deciding when and where you'll act makes it considerably more likely to happen (Gollwitzer, 1999; Gollwitzer & Sheeran, 2006). Vorsatz targets the moments where the intention–action gap opens (Sheeran & Webb, 2016), keeps future events in view for prospective memory, and asks one quick recall question because retrieval strengthens memory (Roediger & Karpicke, 2006). It's *counteractive persuasive technology*: persuasive design for a goal you chose, against attention-optimised apps, with binding ethics (you set every rule, always a way out, weakening only takes effect the next day). Background: Kronhardt & Gerken (2026), [*Frontiers in Artificial Intelligence*](https://doi.org/10.3389/frai.2026.1952265), and [CONCEPT.md](CONCEPT.md) §3–§5.
+**Early days:** Vorsatz itself hasn't been evaluated in a study yet. It builds on the research below, but whether and for whom it helps is still open; so far it's tested mainly by its developer.
+
+A planned block is an *implementation intention* (in German, a *Vorsatz*): deciding when and where you'll act makes it considerably more likely to happen (Gollwitzer, 1999; Gollwitzer & Sheeran, 2006). Vorsatz targets the moments where the intention–action gap opens (Sheeran & Webb, 2016), which draw on executive functions: difficulties with them are part of ADHD and, per a large meta-analysis, common in autism too (Demetriou et al., 2018); about 28 % of autistic people also have ADHD (Lai et al., 2019). It keeps future events in view for prospective memory, and asks one quick recall question because retrieval strengthens memory (Roediger & Karpicke, 2006). It's *counteractive persuasive technology*: persuasive design for a goal you chose, against attention-optimised apps, with binding ethics (you set every rule, always a way out, weakening only takes effect the next day). Background: Kronhardt & Gerken (2026), [*Frontiers in Artificial Intelligence*](https://doi.org/10.3389/frai.2026.1952265), and [CONCEPT.md](CONCEPT.md) §3–§5.
 
 > Vorsatz is a planning and self-organisation tool. It is not a medical product and does not diagnose or treat anything.
 

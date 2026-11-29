@@ -155,3 +155,5 @@ details.more > :last-child { margin-bottom: 20px; }
 .card p { font-size: 17px; }
 /* the last fold-out's line separates the footer; the footer gets no second line */
 footer { border-top: none; margin-top: 40px; padding-top: 8px; }
+
+.science .stage { background: var(--surface); border-radius: 16px; padding: 14px 18px; margin: 8px 0 16px; }
