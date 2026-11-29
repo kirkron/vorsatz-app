@@ -45,4 +45,7 @@ Grounded and credible, in plain words. The research lives in its own section ("T
 
 ## Call to action
 
+"Not studied yet" is always phrased as an invitation: try it for a week or two and tell me what helped and what didn't (email or GitHub). The "not a medical product" note stays separate and factual.
+
+
 Install and try it: "Download for Android".

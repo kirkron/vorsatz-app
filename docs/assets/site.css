@@ -168,3 +168,7 @@ details.more .cite { font-size: 14px; line-height: 1.5; color: var(--muted); }
 figure.shot { margin: 16px 0 8px; }
 figure.shot img { width: 240px; border-radius: 16px; border: 1px solid var(--border); }
 @media (max-width: 520px) { .hero-small h1 { font-size: 30px; } .lead { font-size: 18px; } }
+
+.why { margin: 10px 0 2px; }
+main > .cite { font-size: 14px; line-height: 1.5; color: var(--muted); margin-top: 2px; }
+.hero h1 .what { max-width: 640px; }
