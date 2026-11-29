@@ -68,7 +68,6 @@
     <string name="s_nothing_else">Heute passt nichts weiter hinein.</string>
     <string name="s_back_to_suggestion">Wieder ein Vorschlag.</string>
     <string name="s_no_room">Dort ist keine freie Zeit, deshalb ist es zurückgesprungen.</string>
-    <string name="s_moved">Verschoben.</string>
     <string name="s_minimal_no_fit">Das passt heute nirgends hin. Es bleibt auf deiner Liste.</string>
     <string name="s_write_failed">Konnte nicht in den Kalender schreiben: %1$s</string>
     <string name="s_calendar_missing">Keine Kalender-App gefunden.</string>

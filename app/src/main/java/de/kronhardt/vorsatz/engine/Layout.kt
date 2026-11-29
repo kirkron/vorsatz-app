@@ -50,19 +50,33 @@ object Layout {
         val dragged = cards.first { it.id == draggedId }
         val newStart = nearestFree(dragged.durationMin, want, fixed, window, bufferMin) ?: return null
         val moved = dragged.copy(start = newStart)
-        val result = cards.associateBy { it.id }.toMutableMap().apply { put(draggedId, moved) }
-        val placedFootprints = mutableListOf(moved.footprint(visualMinMin))
-        // displaced cards in their original order, each re-placed avoiding fixed items and already placed cards
-        val displaced = cards.filter { it.id != draggedId && it.footprint(visualMinMin).overlaps(moved.footprint(visualMinMin)) }
-        val staying = cards.filter { it.id != draggedId && it !in displaced }
-        placedFootprints += staying.map { it.footprint(visualMinMin) }
+        val others = makeRoom(cards.filter { it.id != draggedId }, moved.footprint(visualMinMin), dragged.start, fixed, window, bufferMin, visualMinMin)
+            ?: return null
+        val byId = others.associateBy { it.id }
+        return cards.map { if (it.id == draggedId) moved else byId.getValue(it.id) }
+    }
+
+    /**
+     * Suggestions make room for something that now takes [taken] (D-41, D-84): every card whose footprint overlaps it
+     * moves, first to [freedStart] (where the moved thing came from, a swap) if it fits there, otherwise to its own
+     * nearest free position. [fixed] never moves. Null if any displaced card has nowhere to go.
+     */
+    fun makeRoom(
+        cards: List<Card>, taken: Interval, freedStart: Instant, fixed: List<Interval>, window: Interval,
+        bufferMin: Long, visualMinMin: Long,
+    ): List<Card>? {
+        val displaced = cards.filter { it.footprint(visualMinMin).overlaps(taken) }
+        val result = cards.associateBy { it.id }.toMutableMap()
+        val placed = mutableListOf(taken)
+        placed += cards.filter { it !in displaced }.map { it.footprint(visualMinMin) }
         for (c in displaced) {
-            val obstacles = fixed + placedFootprints
-            val swapOk = nearestFree(maxOf(c.durationMin, visualMinMin), dragged.start, obstacles, window, bufferMin) == dragged.start
-            val start = if (swapOk) dragged.start else nearestFree(maxOf(c.durationMin, visualMinMin), c.start, obstacles, window, bufferMin) ?: return null
+            val obstacles = fixed + placed
+            val len = maxOf(c.durationMin, visualMinMin)
+            val swapOk = nearestFree(len, freedStart, obstacles, window, bufferMin) == freedStart
+            val start = if (swapOk) freedStart else nearestFree(len, c.start, obstacles, window, bufferMin) ?: return null
             val nc = c.copy(start = start)
             result[c.id] = nc
-            placedFootprints += nc.footprint(visualMinMin)
+            placed += nc.footprint(visualMinMin)
         }
         return cards.map { result.getValue(it.id) }
     }

@@ -299,22 +299,28 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
     /** Preview for live dragging (D-41): the plan as it would be after dropping at [want], or null (springs back). */
     fun previewDrop(id: Long, want: Instant): TodayPlan? { val s = _ui.value; return PlanOps.dropSuggestion(s.ctx(), s.plan, id, want) }
 
-    fun dropSuggestion(id: Long, want: Instant) {
+    /** D-84: what moving an added block to [want] would do (live preview while dragging). */
+    fun previewMoveAccepted(id: Long, want: Instant): TodayPlan? { val s = _ui.value; return PlanOps.moveAccepted(s.ctx(), s.plan, id, want) }
+
+    /** False if the drop was refused (nothing changed). */
+    fun dropSuggestion(id: Long, want: Instant): Boolean {
         val s = _ui.value
         val before = s.plan
         val next = PlanOps.dropSuggestion(s.ctx(), before, id, want)
-        if (next == null) { _snacks.tryEmit(SessionSnack(str(R.string.s_no_room))); return }
-        if (next == before) return
-        setPlan(next)
-        _snacks.tryEmit(SessionSnack(str(R.string.s_moved), undoTo(before)))
+        if (next == null) { _snacks.tryEmit(SessionSnack(str(R.string.s_no_room))); return false }
+        if (next == before) return true
+        setPlan(next)                      // no "Moved." snackbar: the move is visible, and a toast per drag gets old fast
+        return true
     }
 
-    fun moveAccepted(id: Long, want: Instant) {
+    /** False if the move was refused (nothing changed). */
+    fun moveAccepted(id: Long, want: Instant): Boolean {
         val s = _ui.value
         val before = s.plan
         val next = PlanOps.moveAccepted(s.ctx(), before, id, want)
-        if (next == null) { _snacks.tryEmit(SessionSnack(str(R.string.s_no_room))); return }
-        if (next != before) { setPlan(next); _snacks.tryEmit(SessionSnack(str(R.string.s_moved), undoTo(before))) }
+        if (next == null) { _snacks.tryEmit(SessionSnack(str(R.string.s_no_room))); return false }
+        if (next != before) setPlan(next)  // no "Moved." snackbar (user feedback)
+        return true
     }
 
     fun maxDuration(id: Long): Long { val s = _ui.value; return PlanOps.maxDuration(s.ctx(), s.plan, id) }

@@ -4,6 +4,8 @@ All notable changes to Vorsatz. Versions follow [semantic versioning](https://se
 
 ## [Unreleased]
 
+- **Smoother planning:** dragging in the day view works like a calendar app. Items follow the finger, the day scrolls when you hold an item near the top or bottom edge and glides past fixed appointments, other suggestions move aside smoothly (also for planned blocks, D-84), haptic ticks per 5-minute step, an outline only when the drop would land elsewhere, no "Moved." message (D-85).
+
 - Website on GitHub Pages ([kirkron.github.io/vorsatz-app](https://kirkron.github.io/vorsatz-app/)), English and German, with the impressum.
 - German README, citation file, this changelog.
 

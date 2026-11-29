@@ -156,14 +156,24 @@ object PlanOps {
         return p.copy(proposals = p.proposals.map { it.copy(start = starts.getValue(it.id)) })
     }
 
-    /** Dragging an added block (FR-PLN-4): snaps to the nearest free start; suggestions don't move for it. */
+    /**
+     * Dragging an added block (FR-PLN-4): snaps to the nearest free start among events and other added blocks;
+     * suggestions in the way make room, like for a dragged suggestion (D-84). Null = refused, everything springs back.
+     */
     fun moveAccepted(ctx: PlanContext, p: TodayPlan, id: Long, want: Instant): TodayPlan? {
         val w = ctx.dragWindow ?: return null
         val c = ctx.config
         val item = p.accepted.find { it.id == id } ?: return null
-        val others = p.copy(accepted = p.accepted - item)
-        val start = Layout.nearestFree(item.durationMin, want, occupied(ctx, others, c), w, c.bufferMin) ?: return null
-        return p.copy(accepted = p.accepted.map { if (it.id == id) it.copy(start = start) else it })
+        val fixed = ctx.busy + (p.accepted - item).map { it.interval }
+        val start = Layout.nearestFree(item.durationMin, want, fixed, w, c.bufferMin) ?: return null
+        val moved = item.copy(start = start)
+        val cards = Layout.makeRoom(p.proposals.map { Layout.Card(it.id, it.start, it.durationMin) }, moved.interval, item.start,
+            fixed, w, c.bufferMin, c.visualMinMin) ?: return null
+        val starts = cards.associate { it.id to it.start }
+        return p.copy(
+            accepted = p.accepted.map { if (it.id == id) moved else it },
+            proposals = p.proposals.map { it.copy(start = starts.getValue(it.id)) },
+        )
     }
 
     /** Longest an added block may get: up to the next obstacle (minus buffer) or the end of the window. */
