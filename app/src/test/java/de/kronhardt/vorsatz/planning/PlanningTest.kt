@@ -128,10 +128,20 @@ class PlanningTest {
         val p0 = PlanOps.initial(c)                                          // t1 08:00, t2 08:45 (card 40 min)
         val p1 = PlanOps.accept(p0, p0.proposals.first { it.taskId == 1L }.id)!!
         val moved = PlanOps.moveAccepted(c, p1, p1.accepted.single().id, at("10:20"))!!
-        // before the event only 09:25 would fit, but the suggestion card occupies 08:45–09:25 (+5 buffer) -> after the event
+        // nearest free start around the event: 11:05 (45 min away) beats 09:25 (55 min away)
         assertEquals("11:05", hm(moved.accepted.single().start))
-        assertNotNull(moved.proposals.single())                              // the suggestion stays where it was
+        assertNotNull(moved.proposals.single())                              // not in the way: the suggestion stays
         assertEquals("08:45", hm(moved.proposals.single().start))
+    }
+
+    @Test fun movingAnAddedBlockOntoASuggestionMakesItSwap() {
+        // D-84: suggestions make room for a moved block, first by taking the block's old place
+        val c = ctx(tasks = listOf(task(1, est = 30, deadlineIn = 1), task(2, est = 15)))
+        val p0 = PlanOps.initial(c)                                          // t1 08:00, t2 08:45 (card 08:45–09:25)
+        val p1 = PlanOps.accept(p0, p0.proposals.first { it.taskId == 1L }.id)!!
+        val moved = PlanOps.moveAccepted(c, p1, p1.accepted.single().id, at("08:45"))!!
+        assertEquals("08:45", hm(moved.accepted.single().start))
+        assertEquals("08:00", hm(moved.proposals.single().start))
     }
 
     @Test fun unacceptReturnsTheBlockAsASuggestion() {

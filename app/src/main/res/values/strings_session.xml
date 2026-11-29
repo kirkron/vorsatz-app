@@ -72,7 +72,6 @@
     <string name="s_nothing_else">Nothing else fits today.</string>
     <string name="s_back_to_suggestion">Back to a suggestion.</string>
     <string name="s_no_room">No free time there, so it went back.</string>
-    <string name="s_moved">Moved.</string>
     <string name="s_minimal_no_fit">It doesn’t fit anywhere today. It stays on your list.</string>
     <string name="s_write_failed">Couldn’t write to the calendar: %1$s</string>
     <string name="s_calendar_missing">Calendar app not found.</string>
