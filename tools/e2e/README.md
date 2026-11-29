@@ -45,3 +45,6 @@ cd tools/e2e && python m2_flow.py               # SERIAL=<device> to target anot
 - `onboarding_flow.py`: first run and lock hints (D-87/88): granting calendar access on the welcome screen opens the
   lock setup; leaving it, Today offers "Set up the lock" ("Not now" hides it); with the lock set up but the blocker
   off, Today shows "Pausing apps is off", and "Turn on" opens "allow restricted settings" before the blocker step.
+- `a11y_scan.py`: not a pass/fail test. Walks the main screens with demo data at a large system font
+  (`SCALE=2.0`, optionally `DENSITY=1.15` for display size) and reports clickable elements without a label and touch
+  targets under 48 dp, with a screenshot per screen to check for clipped text. Resets the font scale afterwards.

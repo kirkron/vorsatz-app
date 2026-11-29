@@ -4,6 +4,14 @@ All notable changes to Vorsatz. Versions follow [semantic versioning](https://se
 
 ## [Unreleased]
 
+- **Accessibility (D-90):**
+  - Large system font sizes: the planning screen wraps instead of squeezing, times are no longer cut off, cards get two-line titles, buttons grow with the text.
+  - TalkBack: headings to jump between sections; the lock screen announces itself; the emergency button works with a double-tap; moving a block skips past appointments and says the new time; quiz results, step progress and selections are spoken.
+  - The block dialog has buttons for earlier, later, shorter and longer, so nothing needs dragging.
+  - Fix: with "Remove animations" switched on, a short tap opened emergency access; the hold always takes 3 seconds now.
+  - Not yet tested with TalkBack on a device; the changes follow Android's accessibility guidelines.
+- Website: dedicated pages for planning with ADHD, autism or executive dysfunction, with the research behind each feature; font sizes respect the browser setting.
+
 - New framing on the website, in the READMEs and in About: *from intention to action*; the website is shorter, with the details folded out (D-89).
 - Fix: on the first visit to "Which app wakes you?" in the lock setup, a tapped option was saved but not shown as selected until you went one step on and back.
 
