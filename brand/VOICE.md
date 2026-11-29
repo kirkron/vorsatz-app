@@ -8,6 +8,8 @@ People for whom planning the day and getting started is genuinely hard. The desi
 
 ## The promise
 
+The tagline stays: **Plan on purpose.** / **Plane vorsätzlich.**, directly under the name (website hero, title card). The promise below leads the first sentence after it.
+
 **From intention to action.** Vorsatz turns what you mean to do into a plan with a time and a place. (A planned block is a *Vorsatz*: an implementation intention.)
 
 ## The story, in three parts
