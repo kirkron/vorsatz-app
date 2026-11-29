@@ -4,6 +4,8 @@ All notable changes to Vorsatz. Versions follow [semantic versioning](https://se
 
 ## [Unreleased]
 
+- Fix: on the first visit to "Which app wakes you?" in the lock setup, a tapped option was saved but not shown as selected until you went one step on and back.
+
 ## [0.11.1] – 2026-11-29
 
 Bug fixes for new installs and reinstalls.
