@@ -63,7 +63,9 @@ Verantwortlich nach § 18 Abs. 2 MStV: Kirill Kronhardt, Anschrift wie oben.\n
 • Bedienungshilfe (wenn du sie einschaltest): Sie erkennt nur, welche App im Vordergrund ist, damit gesperrte Apps warten. Sie liest keine Bildschirminhalte. Gespeichert werden nur Sperrereignisse (z. B. „Notfallzugang genutzt“).\n
 • Installierte Apps: die Liste der Apps auf deinem Telefon, um die Sperrliste anzubieten und zu pflegen.\n
 • Wecker: die Zeit deines nächsten Weckers von Android, um beim ersten Klingeln zu sperren.\n
-• Benachrichtigungen: lokal angezeigt (Check-ins, Abend-Erinnerung, neu gesperrte Apps).\n
+• Benachrichtigungen: lokal angezeigt (Check-ins, Abend-Erinnerung, neu gesperrte Apps).
+
+• Export (nur wenn du ihn nutzt): schreibt deine Aufgaben, Pläne, den Verlauf und die Einstellungen in eine Datei an einem Ort, den du wählst (z. B. Downloads oder ein Cloud-Ordner). Dort gelten dann die Bedingungen des jeweiligen Dienstes.\n
 # 3. Rechtsgrundlage\n
 Da keine personenbezogenen Daten dein Telefon verlassen und der Entwickler keinen Zugriff darauf hat, verarbeitet der Entwickler keine personenbezogenen Daten von dir. Die Verarbeitung auf deinem Telefon steuerst du selbst: Du kannst jederzeit alles löschen (Einstellungen → App → Vorsatz zurücksetzen) oder die App deinstallieren. Sicherungen folgen deinen Android-Sicherungseinstellungen.\n
 # 4. Deine Rechte\n
@@ -71,4 +73,18 @@ Du hast die Rechte aus Art. 15–21 DSGVO (Auskunft, Berichtigung, Löschung, Ei
 # 5. Änderungen\n
 Wenn eine spätere Version die Verarbeitung von Daten ändert, wird diese Erklärung vor der Veröffentlichung dieser Version aktualisiert.\n
 ~ Stand: November 2026</string>
+    <!-- D-86: Sicherung -->
+    <string name="settings_export">Daten exportieren</string>
+    <string name="settings_export_sub">Aufgaben, Pläne, Verlauf und Einstellungen als eine Datei, z. B. für eine Neuinstallation oder ein neues Telefon</string>
+    <string name="settings_import">Daten importieren</string>
+    <string name="settings_import_sub">Alles durch eine exportierte Datei ersetzen</string>
+    <string name="settings_import_locked">Verfügbar, sobald die heutige Sperre vorbei ist: Ein Import könnte sie jetzt beenden.</string>
+    <string name="export_done">Exportiert. Bewahre die Datei sicher auf: Sie enthält deine Aufgaben und Notizen.</string>
+    <string name="export_failed">Export fehlgeschlagen: %1$s</string>
+    <string name="import_confirm_title">Alles ersetzen?</string>
+    <string name="import_confirm_body">Alle Aufgaben, Pläne, der Verlauf und die Einstellungen in Vorsatz werden durch die Sicherung vom %1$s (Vorsatz %2$s) ersetzt. Blöcke in deinem Kalender bleiben. Vorsatz startet danach neu; schalte die Bedienungshilfe wieder ein, falls Android fragt.</string>
+    <string name="import_confirm_ok">Ersetzen und neu starten</string>
+    <string name="import_not_backup">Diese Datei ist keine Vorsatz-Sicherung.</string>
+    <string name="import_newer">Diese Sicherung stammt von einem neueren Vorsatz (%1$s). Aktualisiere Vorsatz zuerst.</string>
+    <string name="import_failed">Import fehlgeschlagen: %1$s</string>
 </resources>

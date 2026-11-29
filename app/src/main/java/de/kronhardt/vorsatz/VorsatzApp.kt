@@ -29,6 +29,8 @@ class VorsatzApp : Application() {
         de.kronhardt.vorsatz.monitor.CheckIns(this, database, tasks, de.kronhardt.vorsatz.calendar.EventWriter(contentResolver))
     }
     val calibration: de.kronhardt.vorsatz.monitor.Calibration by lazy { de.kronhardt.vorsatz.monitor.Calibration(this, database) }
+    /** D-86: export / import of all app data. */
+    val backup: de.kronhardt.vorsatz.data.Backup by lazy { de.kronhardt.vorsatz.data.Backup(this) }
 
     /**
      * Reset (D-60): deletes tasks, plans, sessions, blocked apps and every setting. Blocks already written to the

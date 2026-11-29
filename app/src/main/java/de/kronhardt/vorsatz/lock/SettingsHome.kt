@@ -320,6 +320,7 @@ private fun AppPage(vm: LockViewModel, host: SnackbarHostState, open: (SettingsP
         item { SettingRow(R.drawable.ic_list, stringResource(R.string.legal_impressum), null, onClick = { open(SettingsPage.IMPRESSUM) }) }
         item { SettingRow(R.drawable.ic_lock, stringResource(R.string.legal_privacy), null, onClick = { open(SettingsPage.PRIVACY) }) }
         item { SettingRow(R.drawable.ic_list, stringResource(R.string.legal_licenses), stringResource(R.string.legal_licenses_sub), onClick = { open(SettingsPage.LICENSES) }) }
+        item { BackupRows(vm, host) }
         item {
             SettingRow(R.drawable.ic_delete, stringResource(R.string.settings_reset),
                 stringResource(if (vm.canReset()) R.string.settings_reset_sub else R.string.settings_reset_locked), onClick = onReset)
@@ -453,5 +454,102 @@ private fun DeveloperPage(vm: LockViewModel, onLeave: () -> Unit) {
         item { InfoCard(listOf(stringResource(R.string.settings_developer), stringResource(R.string.dev_info))) }
         item { SettingRow(R.drawable.ic_lock, stringResource(R.string.settings_test_lock), stringResource(R.string.settings_test_lock_sub), onClick = { vm.testLock() }) }
         item { SettingRow(R.drawable.ic_close, stringResource(R.string.dev_off), null, onClick = { vm.devMode = false; onLeave() }) }
+    }
+}
+
+/**
+ * D-86: Export (a zip at a place the user picks, e.g. Downloads or a cloud folder) and Import (replaces everything,
+ * then restarts). Ships in release builds: it's how data moves from a debug build to a release, or to a new phone.
+ */
+@Composable
+private fun BackupRows(vm: LockViewModel, host: SnackbarHostState) {
+    val c = LocalContext.current
+    val app = c.applicationContext as VorsatzApp
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    var pending by remember { mutableStateOf<Pair<Uri, de.kronhardt.vorsatz.data.Backup.Info>?>(null) }
+    var problem by remember { mutableStateOf<String?>(null) }
+
+    fun describe(r: de.kronhardt.vorsatz.data.Backup.Result): String? = when (r) {
+        is de.kronhardt.vorsatz.data.Backup.Result.Ok -> null
+        de.kronhardt.vorsatz.data.Backup.Result.Locked -> c.getString(R.string.settings_import_locked)
+        is de.kronhardt.vorsatz.data.Backup.Result.Refused -> when (val p = r.problem) {
+            de.kronhardt.vorsatz.data.BackupFormat.Problem.NotABackup -> c.getString(R.string.import_not_backup)
+            is de.kronhardt.vorsatz.data.BackupFormat.Problem.Newer -> c.getString(R.string.import_newer, p.appVersion)
+        }
+    }
+
+    val exportLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/zip"),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        busy = true
+        scope.launch {
+            val ok = runCatching { app.backup.export(uri) }
+            busy = false
+            host.showSnackbar(ok.fold({ c.getString(R.string.export_done) }, { c.getString(R.string.export_failed, it.message ?: it.javaClass.simpleName) }))
+        }
+    }
+    val importLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        busy = true
+        scope.launch {
+            val r = app.backup.peek(uri)
+            busy = false
+            if (r is de.kronhardt.vorsatz.data.Backup.Result.Ok) pending = uri to r.info else problem = describe(r)
+        }
+    }
+
+    // on a fresh install, ask for calendar access first: the import maps calendar ids with it (D-86)
+    val zipTypes = arrayOf("application/zip", "application/octet-stream", "application/x-zip-compressed")
+    val calendarPermission = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) { importLauncher.launch(zipTypes) }
+
+    Column {
+        SettingRow(R.drawable.ic_file_download, stringResource(R.string.settings_export), stringResource(R.string.settings_export_sub), onClick = {
+            if (!busy) exportLauncher.launch(app.backup.fileName(java.time.LocalDate.now()))
+        })
+        SettingRow(R.drawable.ic_file_upload, stringResource(R.string.settings_import),
+            stringResource(if (vm.canReset()) R.string.settings_import_sub else R.string.settings_import_locked), onClick = {
+                if (busy) return@SettingRow
+                if (!vm.canReset()) { problem = c.getString(R.string.settings_import_locked); return@SettingRow }
+                val granted = androidx.core.content.ContextCompat.checkSelfPermission(c, android.Manifest.permission.READ_CALENDAR) ==
+                    android.content.pm.PackageManager.PERMISSION_GRANTED
+                if (granted) importLauncher.launch(zipTypes) else calendarPermission.launch(android.Manifest.permission.READ_CALENDAR)
+            })
+    }
+
+    pending?.let { (uri, info) ->
+        val created = info.created?.let { java.time.format.DateTimeFormatter.ofLocalizedDateTime(java.time.format.FormatStyle.MEDIUM)
+            .withZone(java.time.ZoneId.systemDefault()).format(it) } ?: "?"
+        AlertDialog(
+            onDismissRequest = { pending = null },
+            title = { Text(stringResource(R.string.import_confirm_title)) },
+            text = { Text(stringResource(R.string.import_confirm_body, created, info.appVersion)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    pending = null
+                    busy = true
+                    scope.launch {
+                        val r = runCatching { app.backup.import(uri) }.getOrElse { e ->
+                            busy = false; problem = c.getString(R.string.import_failed, e.message ?: e.javaClass.simpleName); return@launch
+                        }
+                        if (r is de.kronhardt.vorsatz.data.Backup.Result.Ok) de.kronhardt.vorsatz.data.Backup.restart(c)
+                        else { busy = false; problem = describe(r) }
+                    }
+                }) { Text(stringResource(R.string.import_confirm_ok)) }
+            },
+            dismissButton = { TextButton(onClick = { pending = null }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+    problem?.let { msg ->
+        AlertDialog(
+            onDismissRequest = { problem = null },
+            text = { Text(msg) },
+            confirmButton = { TextButton(onClick = { problem = null }) { Text(stringResource(R.string.ok)) } },
+        )
     }
 }

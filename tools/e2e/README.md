@@ -39,3 +39,6 @@ cd tools/e2e && python m2_flow.py               # SERIAL=<device> to target anot
 - `drag_flow.py`: the planning grid's drag (D-84/85): an added block held at the bottom edge auto-scrolls and lands
   much later; a suggestion dragged by its handle moves, without a snackbar. Quick (about a minute); feel itself
   (smoothness, haptics) needs a real phone.
+- `backup_flow.py`: export / import (D-86) through the system file picker: seeded tasks and planned blocks (presets
+  m4 + m7) are exported to Downloads, the app is wiped, the file is imported, the app restarts with the tasks back and
+  the blocks still linked to the same calendar events (database read on the host via `run-as cat` + Python sqlite3).
