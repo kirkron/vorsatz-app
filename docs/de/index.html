@@ -3,18 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Vorsatz – Plane vorsätzlich. Open-Source-App für Android, die ablenkende Apps pausiert, bis dein Tag geplant ist</title>
-  <meta name="description" content="Vorsatz ist eine kostenlose Open-Source-App für Android: Wenn morgens dein Wecker klingelt, pausieren die Apps, die du als ablenkend gewählt hast, bis du deinen Tag geplant hast. Vorschläge aus deiner Aufgabenliste landen in freier Kalenderzeit. Kein Konto, kein Tracking, kein Internetzugriff.">
+  <title>Vorsatz – App-Blocker für Android: erst den Tag planen</title>
+  <meta name="description" content="Kostenlose Open-Source-App für Android: Klingelt der Wecker, pausieren ablenkende Apps, bis du deinen Tag geplant hast. Ohne Konto, ohne Tracking.">
   <link rel="canonical" href="https://kirkron.github.io/vorsatz-app/de/">
   <link rel="alternate" hreflang="en" href="https://kirkron.github.io/vorsatz-app/">
   <link rel="alternate" hreflang="de" href="https://kirkron.github.io/vorsatz-app/de/">
   <link rel="alternate" hreflang="x-default" href="https://kirkron.github.io/vorsatz-app/">
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
   <meta name="theme-color" content="#6A40A5">
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Vorsatz">
-  <meta property="og:title" content="Vorsatz – Plane vorsätzlich.">
+  <meta property="og:title" content="Vorsatz – App-Blocker für Android: erst den Tag planen">
   <meta property="og:description" content="Dein Wecker pausiert ablenkende Apps, bis du deinen Tag geplant hast. Kostenlose Open-Source-App für Android. Kein Konto, kein Tracking, kein Internetzugriff.">
   <meta property="og:url" content="https://kirkron.github.io/vorsatz-app/de/">
   <meta property="og:image" content="https://kirkron.github.io/vorsatz-app/assets/social-preview.png">
@@ -44,6 +46,21 @@
     "codeRepository": "https://github.com/kirkron/vorsatz-app",
     "url": "https://kirkron.github.io/vorsatz-app/de/",
     "image": "https://kirkron.github.io/vorsatz-app/assets/social-preview.png",
+    "screenshot": [
+      "https://kirkron.github.io/vorsatz-app/screenshots/1-paused.png",
+      "https://kirkron.github.io/vorsatz-app/screenshots/2-planning.png",
+      "https://kirkron.github.io/vorsatz-app/screenshots/3-look-ahead.png",
+      "https://kirkron.github.io/vorsatz-app/screenshots/4-done.png"
+    ],
+    "featureList": [
+      "Pausiert gewählte Apps, wenn morgens der Wecker klingelt, bis der Tag geplant ist",
+      "Aufgabenvorschläge in freier Zeit aller Kalender auf dem Telefon (Google, Exchange, lokal)",
+      "Geplante Blöcke im Kalender deiner Wahl, mit Erinnerungen",
+      "Blick auf morgen und die kommenden Wochen",
+      "Abendplanung und Check-ins nach Blöcken",
+      "Notfallzugang jederzeit",
+      "Kein Konto, keine Analyse, keine Werbung, keine Internet-Berechtigung"
+    ],
     "author": { "@type": "Person", "name": "Kirill Kronhardt", "affiliation": { "@type": "CollegeOrUniversity", "name": "TU Dortmund" } },
     "citation": "https://doi.org/10.3389/frai.2026.1952265"
   }
@@ -57,15 +74,12 @@
   <section class="hero">
     <div class="id">
       <img src="../assets/mark.svg" alt="Das Vorsatz-Symbol: ein Satz von heute auf einen geplanten Tag" width="120" height="120">
-      <div>
-        <h1>Vorsatz</h1>
-        <p class="tagline">Plane vorsätzlich.</p>
-      </div>
+      <h1>Vorsatz <span class="what">Der App-Blocker für Android, der wartet, bis dein Tag geplant ist</span></h1>
     </div>
-    <p class="pitch">Dein Wecker pausiert ablenkende Apps, bis du deinen Tag geplant hast.</p>
+    <p class="pitch">Plane vorsätzlich. Dein Wecker pausiert ablenkende Apps, bis du entschieden hast, wofür dein Tag da ist.</p>
     <div class="cta">
       <a class="btn primary" href="https://github.com/kirkron/vorsatz-app/releases/latest">APK herunterladen</a>
-      <a class="btn ghost" href="https://github.com/kirkron/vorsatz-app">Quellcode</a>
+      <a class="btn ghost" href="https://github.com/kirkron/vorsatz-app">Quellcode auf GitHub</a>
     </div>
     <p class="facts">Android 10+ · Kostenlos und Open Source (Apache 2.0) · Kein Konto, kein Tracking, kein Internetzugriff</p>
   </section>
@@ -79,6 +93,7 @@
       <li>Weißt du eigentlich, was du tun willst, aber das Anfangen rutscht immer wieder weg?</li>
     </ul>
     <p><strong>Vorsatz</strong> bindet ein kurzes Planungsritual an den Moment, in dem du aufwachst. Wenn dein Wecker zum ersten Mal klingelt, pausieren die Apps, die du als ablenkend gewählt hast. Sie sind wieder da, sobald du dir deinen Tag angesehen und entschieden hast, was hineingehört. Das dauert ein paar Minuten, und der Rest des Tages hat einen Plan, den du gemacht hast.</p>
+    <p>Statt die erste Stunde in Social Media und Kurzvideos zu verlieren, startest du mit einem Plan: Vorsatz legt Aufgaben aus deiner Liste in die freie Zeit deines Kalenders (Timeblocking), damit aus „Ich will“ eine Uhrzeit wird.</p>
 
     <h2>So funktioniert’s</h2>
     <ol class="steps">
@@ -108,6 +123,22 @@
     <h2>Mit Absicht gebaut</h2>
     <p>Vorsatz ist eine <strong>selbst gewählte Selbstbindung</strong>, keine Kindersicherung und keine weitere Aufmerksamkeitsfalle. Du bestimmst jede Regel, und jede Einschränkung sagt, warum es sie gibt. Wenn du während einer Sperre eine App freigibst, gilt das ab dem nächsten Tag, nicht im schwachen Moment. Es gibt keine Streaks zu verlieren und kein schlechtes Gewissen. Das Design stützt sich auf Counteractive Persuasive Technology, Foggs Verhaltensmodell, Persuasive Systems Design, die Selbstbestimmungstheorie und Implementierungsintentionen (<a href="https://doi.org/10.3389/frai.2026.1952265">Kronhardt &amp; Gerken 2026</a>).</p>
     <p class="note">Vorsatz ist ein Werkzeug zur Planung und Selbstorganisation. Es ist kein Medizinprodukt und diagnostiziert oder behandelt nichts.</p>
+
+    <h2>Fragen</h2>
+    <div class="faq">
+      <h3>Was unterscheidet Vorsatz von anderen App-Blockern?</h3>
+      <p>Die meisten App-Blocker entsperren nach einem Timer, einer Wartezeit oder einem Limit. Vorsatz entsperrt, sobald du deinen Tag geplant hast, und startet von selbst, wenn morgens dein Wecker klingelt. Alle Regeln legst du selbst fest.</p>
+      <h3>Welche Apps werden pausiert?</h3>
+      <p>Die, die du auswählst. Die Einrichtung schlägt Social Media, Kurzvideo-Apps, Spiele und Browser vor. Messenger, Anrufe, Karten und KI-Assistenten funktionieren weiter.</p>
+      <h3>Funktioniert es mit Google Kalender und Outlook / Exchange?</h3>
+      <p>Ja. Vorsatz liest alle Kalender auf deinem Telefon, auch Google- und Exchange-Konten, und schreibt deine geplanten Blöcke in den Kalender, den du wählst, damit die normalen Erinnerungen funktionieren.</p>
+      <h3>Braucht es Internet oder ein Konto?</h3>
+      <p>Nein. Alles bleibt auf deinem Telefon. Vorsatz hat kein Konto, keinen Server, kein Tracking und nicht einmal die Internet-Berechtigung.</p>
+      <h3>Was, wenn ich eine pausierte App sofort brauche?</h3>
+      <p>Halte den Notfallknopf 3 Sekunden, dann ist alles für 5, 15 oder 30 Minuten offen, so oft du willst.</p>
+      <h3>Gibt es Vorsatz im Play Store? Ist es kostenlos?</h3>
+      <p>Es ist kostenlos und Open Source (Apache 2.0). In einem App-Store ist es noch nicht: Du installierst die APK von GitHub, wie unten beschrieben.</p>
+    </div>
 
     <h2>Installieren</h2>
     <ol>
