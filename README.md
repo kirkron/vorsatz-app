@@ -20,7 +20,7 @@
 - The plan exists only in your head, until the day is over.
 - Next week's appointment arrives out of nowhere.
 
-That gap between intention and action is human, and for some people it's wider. With ADHD, autism or executive dysfunction, getting started and keeping track of time can take far more effort than it looks. Vorsatz is designed for everyone, and it actively welcomes people who know this gap well.
+That gap between intention and action is human, and Vorsatz is built for everyone who knows it: one small step at a time, without pressure or shame. If getting started or keeping track of time takes extra effort for you, for example with ADHD, autism or executive dysfunction, you're especially welcome here.
 
 ## How it works
 
@@ -39,7 +39,7 @@ That gap between intention and action is human, and for some people it's wider. 
   </tr>
 </table>
 
-## Why it helps
+## What you get
 
 - **A plan, and a pause to make it.** A plan with a time and a place is far more likely to happen than a good intention. Vorsatz builds one with you every morning, in your own calendar (Google, Exchange, local). Until it exists, the apps that would pull you away wait.
 - **See what's coming.** When the future doesn't feel real until it's here (often called *time blindness*), it helps to see it: tomorrow and the same day a few weeks ahead, one quick question so it sticks, and appointments that bring their own to-dos while there's still time.

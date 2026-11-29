@@ -4,7 +4,7 @@ How Vorsatz talks about itself on the website, in the READMEs, in the app's Abou
 
 ## Who we speak to
 
-People for whom planning the day and getting started is genuinely hard. The design is universal, and it **actively welcomes** people with executive dysfunction, ADHD or autism. Name them as welcome, never as the purpose: "its design welcomes people with ADHD, autism or executive dysfunction", not "a tool for ADHD". No claims of treating anything; Vorsatz is a planning tool, not a medical product.
+People for whom planning the day and getting started is genuinely hard. The design is universal, and it **actively welcomes** people with executive dysfunction, ADHD or autism. Lead with the universal design; name them last, as an example of who is especially welcome, never as the purpose: "its design welcomes people with ADHD, autism or executive dysfunction", not "a tool for ADHD". No claims of treating anything; Vorsatz is a planning tool, not a medical product.
 
 ## The promise
 

@@ -20,7 +20,7 @@
 - Der Plan existiert nur in deinem Kopf, bis der Tag vorbei ist.
 - Der Termin nächste Woche kommt aus dem Nichts.
 
-Diese Lücke zwischen Vorhaben und Tun ist menschlich, und bei manchen ist sie größer. Mit ADHS, Autismus oder exekutiver Dysfunktion kosten das Anfangen und das Zeitgefühl oft viel mehr Kraft, als man von außen sieht. Vorsatz ist für alle gemacht und heißt Menschen, die diese Lücke gut kennen, ausdrücklich willkommen.
+Diese Lücke zwischen Vorhaben und Tun ist menschlich, und Vorsatz ist für alle gemacht, die sie kennen: ein kleiner Schritt nach dem anderen, ohne Druck und ohne Beschämung. Wenn dich das Anfangen oder das Zeitgefühl besonders viel Kraft kostet, etwa mit ADHS, Autismus oder exekutiver Dysfunktion, bist du hier besonders willkommen.
 
 ## So funktioniert’s
 
@@ -41,7 +41,7 @@ Diese Lücke zwischen Vorhaben und Tun ist menschlich, und bei manchen ist sie g
 
 Die Screenshots zeigen die englische Oberfläche; die App gibt es auf Deutsch und Englisch.
 
-## Warum das hilft
+## Was du bekommst
 
 - **Ein Plan, und eine Pause dafür.** Ein Plan mit Uhrzeit und Ort wird viel eher Wirklichkeit als ein guter Vorsatz allein. Vorsatz baut ihn jeden Morgen mit dir, in deinem eigenen Kalender (Google, Exchange, lokal). Bis er steht, warten die Apps, die dich wegziehen würden.
 - **Sieh, was kommt.** Wenn sich die Zukunft erst echt anfühlt, wenn sie da ist (oft *Zeitblindheit* genannt), hilft es, sie zu sehen: morgen und derselbe Tag in ein paar Wochen, eine kurze Frage, damit es hängen bleibt, und Termine, die ihre eigenen To-dos mitbringen, solange noch Zeit ist.
