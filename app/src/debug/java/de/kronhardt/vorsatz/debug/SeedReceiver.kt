@@ -97,6 +97,15 @@ class SeedReceiver : BroadcastReceiver() {
                 TaskDraft(title = "Order printer ink", needsPlanning = false, estimateMin = 5, deadline = today.plusDays(5), repeat = RepeatKind.NONE),
                 TaskDraft(title = "Prepare lecture slides", needsPlanning = true, deadline = today.plusDays(9), repeat = RepeatKind.NONE),
             )
+            // the same, in German (the German social preview, screenshots.py with SHOT_LANG=de)
+            "demo-de" -> listOf(
+                TaskDraft(title = "Seminar-Feedback schreiben", needsPlanning = false, estimateMin = 60, deadline = today.plusDays(3), repeat = RepeatKind.NONE),
+                TaskDraft(title = "Steuererklärung 2025", needsPlanning = true, deadline = today.plusDays(20), repeat = RepeatKind.NONE),
+                TaskDraft(title = "Vermieter antworten", needsPlanning = false, estimateMin = 15, repeat = RepeatKind.NONE),
+                TaskDraft(title = "Pflanzen gießen", needsPlanning = false, estimateMin = 10, repeat = RepeatKind.AFTER, afterDays = 3),
+                TaskDraft(title = "Druckertinte bestellen", needsPlanning = false, estimateMin = 5, deadline = today.plusDays(5), repeat = RepeatKind.NONE),
+                TaskDraft(title = "Vorlesungsfolien vorbereiten", needsPlanning = true, deadline = today.plusDays(9), repeat = RepeatKind.NONE),
+            )
             else -> emptyList()
         }
         val pending = goAsync()
