@@ -9,7 +9,7 @@
   <g clip-path="url(#card)">
     <rect width="960" height="320" fill="url(#bg)"/>
     <!-- watermark -->
-    <g transform="translate(300 -30) scale(6)" opacity="0.10"><rect x="34.25" y="60.9" width="9.44" height="9.44" rx="2.58" fill="none" stroke="#FFFFFF" stroke-width="3.01"/>
+    <g transform="translate(190 -400) scale(11)" opacity="0.10"><rect x="34.25" y="60.9" width="9.44" height="9.44" rx="2.58" fill="none" stroke="#FFFFFF" stroke-width="3.01"/>
   <rect x="49.28" y="60.9" width="9.44" height="9.44" rx="2.58" fill="none" stroke="#FFFFFF" stroke-width="3.01"/>
   <rect x="62.8" y="59.39" width="12.45" height="12.45" rx="3.86" fill="#FFFFFF"/>
   

@@ -72,7 +72,7 @@ card = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="
   <g clip-path="url(#card)">
     <rect width="{W}" height="{H}" fill="url(#bg)"/>
     <!-- watermark -->
-    <g transform="translate(300 -30) scale(6)" opacity="0.10">{white}</g>
+    <g transform="translate(190 -400) scale(11)" opacity="0.10">{white}</g>
     <!-- phone with the Today screen, in front of the watermark -->
     {RP_BODY}
   </g>
@@ -122,7 +122,7 @@ social = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {SW} {SH}" wid
   </defs>
   <rect width="{SW}" height="{SH}" fill="url(#bg)"/>
   <!-- watermark, behind the phone -->
-  <g transform="translate(250 -20) scale(9)" opacity="0.10">{white}</g>
+  <g transform="translate(150 -480) scale(15)" opacity="0.10">{white}</g>
   {icon(80, 92, 150)}
   <g font-family="{FONT}" fill="#FFFFFF">
     <text x="260" y="172" font-size="80" font-weight="700">Vorsatz</text>

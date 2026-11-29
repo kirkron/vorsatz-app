@@ -7,7 +7,7 @@
   </defs>
   <rect width="1280" height="640" fill="url(#bg)"/>
   <!-- watermark, behind the phone -->
-  <g transform="translate(250 -20) scale(9)" opacity="0.10"><rect x="34.25" y="60.9" width="9.44" height="9.44" rx="2.58" fill="none" stroke="#FFFFFF" stroke-width="3.01"/>
+  <g transform="translate(150 -480) scale(15)" opacity="0.10"><rect x="34.25" y="60.9" width="9.44" height="9.44" rx="2.58" fill="none" stroke="#FFFFFF" stroke-width="3.01"/>
   <rect x="49.28" y="60.9" width="9.44" height="9.44" rx="2.58" fill="none" stroke="#FFFFFF" stroke-width="3.01"/>
   <rect x="62.8" y="59.39" width="12.45" height="12.45" rx="3.86" fill="#FFFFFF"/>
   
