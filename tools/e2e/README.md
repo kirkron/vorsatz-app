@@ -48,3 +48,9 @@ cd tools/e2e && python m2_flow.py               # SERIAL=<device> to target anot
 - `a11y_scan.py`: not a pass/fail test. Walks the main screens with demo data at a large system font
   (`SCALE=2.0`, optionally `DENSITY=1.15` for display size) and reports clickable elements without a label and touch
   targets under 48 dp, with a screenshot per screen to check for clipped text. Resets the font scale afterwards.
+- `talkback_flow.py` (**experimental, not passing yet**): real TalkBack on the emulator, used by exploring by touch
+  and double-tap, checked by what it says. What TalkBack says is captured by the debug build's text-to-speech engine
+  (`SpeechLogEngine`, set as the default engine), which logs every sentence (`VorsatzSpeech`) instead of speaking it;
+  this already shows e.g. "Today. Heading". Open problems: injected swipes aren't TalkBack gestures (no swipe
+  navigation, no actions menu), TalkBack's own verbose log resets whenever it restarts, and reading element positions
+  needs TalkBack off, after which it re-orients and the next touch lands on the screen title.
