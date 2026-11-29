@@ -4,6 +4,8 @@ All notable changes to Vorsatz. Versions follow [semantic versioning](https://se
 
 ## [Unreleased]
 
+- **Quick capture (D-91):** after the first setup, one screen shows how to get a task into Vorsatz from anywhere: the Quick Settings tile (added with one tap on Android 13+), touching and holding the app icon ("New task", new), and sharing. Also under Settings → Quick capture.
+- Fix: on Android 10–13, the fallback-time steps of the lock setup could crash (an API from Android 14 was used); on Android 10–12, backup export and import could crash (an API from Android 13).
 - Fix: calendar blocks for tasks that need planning were titled "Plan:Task" without a space (Android trims a trailing space in string resources).
 - Website and README.de: German screenshots and a German link-preview image on the German pages.
 

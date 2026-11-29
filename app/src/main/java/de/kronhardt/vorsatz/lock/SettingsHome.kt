@@ -93,6 +93,7 @@ private fun parentOf(p: SettingsPage) = when (p) {
 @Composable
 fun SettingsScreen(
     vm: LockViewModel, onBlockedApps: () -> Unit, onSetup: (LockSetupStep) -> Unit, onReset: () -> Unit, onShowCalendars: () -> Unit,
+    onQuickCapture: () -> Unit,
     page: SettingsPage, setPage: (SettingsPage) -> Unit,
 ) {
     // the page lives outside: Blocked apps, Calendars and the setup replace this screen and must come back to it
@@ -129,7 +130,7 @@ fun SettingsScreen(
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             when (page) {
-                SettingsPage.HOME -> HomePage(vm) { go(it) }
+                SettingsPage.HOME -> HomePage(vm, onQuickCapture) { go(it) }
                 SettingsPage.LOCK -> LockPage(vm, onBlockedApps, onSetup)
                 SettingsPage.PLANNING -> PlanningPage(vm, onShowCalendars, onChooseCalendar = { vm.loadWriteTargets(); chooseCalendar = true })
                 SettingsPage.APP -> AppPage(vm, host, open = { go(it) }, onReset = { confirmReset = true })
@@ -191,7 +192,7 @@ private fun devModeOn(vm: LockViewModel) = BuildConfig.DEBUG && vm.devMode
 // ---------------------------------------------------------------- pages
 
 @Composable
-private fun HomePage(vm: LockViewModel, open: (SettingsPage) -> Unit) {
+private fun HomePage(vm: LockViewModel, onQuickCapture: () -> Unit, open: (SettingsPage) -> Unit) {
     val stateRaw by vm.lockState.collectAsStateWithLifecycle()
     val app = LocalContext.current.applicationContext as VorsatzApp
     val time = rememberTimeFormatter(app.lock.zone())
@@ -202,6 +203,7 @@ private fun HomePage(vm: LockViewModel, open: (SettingsPage) -> Unit) {
                 lockStateText(state, time), onClick = { open(SettingsPage.LOCK) })
         }
         item { SettingRow(R.drawable.ic_event, stringResource(R.string.settings_planning), stringResource(R.string.settings_planning_sub), onClick = { open(SettingsPage.PLANNING) }) }
+        item { SettingRow(R.drawable.ic_add_task, stringResource(R.string.settings_capture), stringResource(R.string.settings_capture_sub), onClick = onQuickCapture) }   // D-91
         item {
             SettingRow(null, stringResource(R.string.settings_app), stringResource(R.string.settings_app_sub), onClick = { open(SettingsPage.APP) },
                 iconContent = { BrandMark(28, decorative = true) })

@@ -175,4 +175,20 @@
     <string name="complete_again">%1$s ist vorerst erledigt. Schon jetzt wieder erledigen</string>
     <string name="attachment_cd">Bild %1$d von %2$d</string>
     <string name="attachment_remove_n">Bild %1$d entfernen</string>
+
+    <!-- quick capture screen (D-91) -->
+    <string name="capture_setup_title">Schnell erfassen</string>
+    <string name="capture_setup_q">Gedanken in Sekunden festhalten.</string>
+    <string name="capture_setup_body">Wenn dir tagsüber etwas einfällt, gib es gleich in Vorsatz ein. Am Morgen kommt es als Vorschlag zurück, du musst es dir also nicht merken.</string>
+    <string name="capture_tile_title">Kachel in den Schnelleinstellungen</string>
+    <string name="capture_tile_body">Wisch vom oberen Bildschirmrand nach unten und tipp auf „Neue Aufgabe“, egal in welcher App.</string>
+    <string name="capture_tile_add">Kachel hinzufügen</string>
+    <string name="capture_tile_added">Kachel hinzugefügt</string>
+    <string name="capture_tile_manual">So fügst du sie hinzu: zweimal nach unten wischen, auf den Stift tippen und „Neue Aufgabe“ zu deinen Kacheln ziehen.</string>
+    <string name="capture_shortcut_title">App-Symbol</string>
+    <string name="capture_shortcut_body">Halte das Vorsatz-Symbol auf dem Startbildschirm gedrückt und tipp auf „Neue Aufgabe“.</string>
+    <string name="capture_share_title">Teilen</string>
+    <string name="capture_share_body">Tipp in einer beliebigen App auf Teilen und wähl „Als Aufgabe hinzufügen“: Text, Links und Bilder werden zur Aufgabe.</string>
+    <string name="settings_capture">Schnell erfassen</string>
+    <string name="settings_capture_sub">Kachel, App-Symbol und Teilen</string>
 </resources>

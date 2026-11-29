@@ -181,4 +181,20 @@
     <string name="complete_again">%1$s is done for now. Complete it again early</string>
     <string name="attachment_cd">Image %1$d of %2$d</string>
     <string name="attachment_remove_n">Remove image %1$d</string>
+
+    <!-- quick capture screen (D-91) -->
+    <string name="capture_setup_title">Quick capture</string>
+    <string name="capture_setup_q">Catch a thought in seconds.</string>
+    <string name="capture_setup_body">When something comes to mind during the day, put it into Vorsatz right away. In the morning it comes back as a suggestion, so you don’t have to keep it in your head.</string>
+    <string name="capture_tile_title">Quick Settings tile</string>
+    <string name="capture_tile_body">Swipe down from the top of the screen and tap “New task”, from any app.</string>
+    <string name="capture_tile_add">Add tile</string>
+    <string name="capture_tile_added">Tile added</string>
+    <string name="capture_tile_manual">To add it: swipe down twice, tap the pencil and drag “New task” into your tiles.</string>
+    <string name="capture_shortcut_title">App icon</string>
+    <string name="capture_shortcut_body">Touch and hold the Vorsatz icon on your home screen, then tap “New task”.</string>
+    <string name="capture_share_title">Share</string>
+    <string name="capture_share_body">In any app, tap Share and choose “Add as task”: text, links and pictures become a task.</string>
+    <string name="settings_capture">Quick capture</string>
+    <string name="settings_capture_sub">Tile, app icon and sharing</string>
 </resources>

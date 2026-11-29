@@ -22,7 +22,7 @@ def nodes():
     for n in root.iter("node"):
         b = re.findall(r"\d+", n.get("bounds", "[0,0][0,0]"))
         x1, y1, x2, y2 = map(int, b)
-        out.append({"text": n.get("text", ""), "desc": n.get("content-desc", ""), "cls": n.get("class", ""),
+        out.append({"text": n.get("text", ""), "desc": n.get("content-desc", ""), "cls": n.get("class", ""), "pkg": n.get("package", ""),
                     "clickable": n.get("clickable") == "true", "enabled": n.get("enabled") == "true",
                     "cx": (x1 + x2) // 2, "cy": (y1 + y2) // 2, "x1": x1, "y1": y1, "x2": x2, "y2": y2})
     return out
