@@ -327,6 +327,16 @@ private fun AppPage(vm: LockViewModel, host: SnackbarHostState, open: (SettingsP
                 runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(updateCheckUrl(ctx)))) }
             })
         }
+        item {
+            // D-97: Obtainium installs updates straight from GitHub releases; without it, its website explains it
+            val ctx = LocalContext.current
+            SettingRow(R.drawable.ic_repeat, stringResource(R.string.settings_obtainium), stringResource(R.string.settings_obtainium_sub), onClick = {
+                val add = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("obtainium://add/https://github.com/kirkron/vorsatz-app"))
+                runCatching { ctx.startActivity(add) }.onFailure {
+                    runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://obtainium.imranr.dev/"))) }
+                }
+            })
+        }
         item { SettingRow(R.drawable.ic_list, stringResource(R.string.legal_impressum), null, onClick = { open(SettingsPage.IMPRESSUM) }) }
         item { SettingRow(R.drawable.ic_lock, stringResource(R.string.legal_privacy), null, onClick = { open(SettingsPage.PRIVACY) }) }
         item { SettingRow(R.drawable.ic_list, stringResource(R.string.legal_licenses), stringResource(R.string.legal_licenses_sub), onClick = { open(SettingsPage.LICENSES) }) }

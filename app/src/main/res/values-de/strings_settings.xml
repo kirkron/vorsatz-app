@@ -90,4 +90,7 @@ Wenn eine spätere Version die Verarbeitung von Daten ändert, wird diese Erklä
     <!-- D-97: update check via the website -->
     <string name="settings_updates">Nach Updates suchen</string>
     <string name="settings_updates_sub">Öffnet die Website, die dir sagt, ob es eine neuere Version gibt</string>
+    <!-- D-97: Obtainium -->
+    <string name="settings_obtainium">Automatische Updates</string>
+    <string name="settings_obtainium_sub">Vorsatz zu Obtainium hinzufügen, einer kostenlosen App, die Updates von GitHub installiert</string>
 </resources>

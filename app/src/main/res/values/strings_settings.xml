@@ -97,4 +97,7 @@ If a later version changes how data is processed, this policy will be updated be
     <!-- D-97: update check via the website -->
     <string name="settings_updates">Check for updates</string>
     <string name="settings_updates_sub">Opens the website, which tells you whether a newer version is out</string>
+    <!-- D-97: Obtainium -->
+    <string name="settings_obtainium">Automatic updates</string>
+    <string name="settings_obtainium_sub">Add Vorsatz to Obtainium, a free app that installs updates from GitHub</string>
 </resources>
