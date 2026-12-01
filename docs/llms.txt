@@ -4,7 +4,7 @@
 
 Key facts:
 
-- Platform: Android 10 or newer. Distributed as an APK on GitHub Releases, not in an app store; automatic updates work with Obtainium (add https://github.com/kirkron/vorsatz-app). Current version 0.12.1 (2026-11-29).
+- Platform: Android 10 or newer. Distributed as an APK on GitHub Releases, not in an app store; automatic updates work with Obtainium (add https://github.com/kirkron/vorsatz-app). Current version 0.12.2 (2026-12-01).
 - Languages: English and German.
 - How it works: (1) the alarm rings and chosen apps pause; messengers, calls and AI assistants keep working; (2) the user plans the day: Vorsatz suggests tasks from its task list, ranked by deadline and age, placed into free time across all calendars on the phone (Google, Exchange, local); planned blocks are written to the calendar the user picks; (3) a look-ahead at tomorrow and 1, 2 and 4 weeks ahead; (4) apps unlock.
 - Also: export / import of all data to one file (new install or phone), evening pre-planning, check-ins after blocks that calibrate time estimates, recurring tasks, quick capture of tasks from anywhere (Quick Settings tile, app-icon shortcut, share menu; offered during onboarding), a per-calendar switch for which calendars count.

@@ -4,6 +4,8 @@ All notable changes to Vorsatz. Versions follow [semantic versioning](https://se
 
 ## [Unreleased]
 
+## [0.12.2] – 2026-12-01
+
 - **Undo button in planning (D-92):** adding, setting aside, moving or resizing no longer shows a message each time; a permanent Undo button in the bottom bar steps back through the changes. Remaining messages no longer queue up.
 - **Settings open only what you tap (D-93):** e.g. "Alarm source" shows just that screen with Done, and Back returns to Settings instead of into the setup.
 - **Doesn't fit today (D-94):** every task that's longer than any free time today is listed with its length; tap it to break it down or to plan a shorter block anyway.
@@ -88,7 +90,8 @@ Milestones M0–M7.
 - M6: trigger at the real alarm, fallback time, catch-up, evening pre-planning, morning re-check.
 - M7: check-ins after blocks, "Yesterday" review, breakdown of big tasks, estimate calibration.
 
-[Unreleased]: https://github.com/kirkron/vorsatz-app/compare/v0.12.1...HEAD
+[Unreleased]: https://github.com/kirkron/vorsatz-app/compare/v0.12.2...HEAD
+[0.12.2]: https://github.com/kirkron/vorsatz-app/releases/tag/v0.12.2
 [0.12.1]: https://github.com/kirkron/vorsatz-app/releases/tag/v0.12.1
 [0.12.0]: https://github.com/kirkron/vorsatz-app/releases/tag/v0.12.0
 [0.11.1]: https://github.com/kirkron/vorsatz-app/releases/tag/v0.11.1
