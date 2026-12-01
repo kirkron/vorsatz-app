@@ -257,7 +257,13 @@ private fun StepContent(step: Step, s: TunnelState, vm: TaskEditorViewModel, tod
                 ESTIMATES.forEach { m ->
                     BigChip(selected = Step.ESTIMATE in s.answered && d.estimateMin == m, label = TaskFormat.duration(c, m)) { vm.answer(d.copy(estimateMin = m)) }
                 }
+                // D-95: any length, not only the chips
+                val custom = d.estimateMin?.takeIf { it !in ESTIMATES }
+                var typing by remember { mutableStateOf(false) }
+                BigChip(selected = Step.ESTIMATE in s.answered && custom != null,
+                    label = custom?.let { TaskFormat.duration(c, it) } ?: stringResource(R.string.a_other_length)) { typing = true }
                 BigChip(selected = Step.ESTIMATE in s.answered && d.estimateMin == null, label = stringResource(R.string.a_not_sure)) { vm.answer(d.copy(estimateMin = null)) }
+                if (typing) CustomLengthDialog(initial = d.estimateMin, onDismiss = { typing = false }) { m -> typing = false; vm.answer(d.copy(estimateMin = m)) }
             }
         }
         Step.DEADLINE -> {
@@ -361,6 +367,32 @@ private fun TextStep(q: Int, sub: Int, label: Int, value: String, singleLine: Bo
         modifier = Modifier.fillMaxWidth().focusRequester(focus),
     )
     LaunchedEffect(Unit) { focus.requestFocus() }
+}
+
+/** D-95: type a length: hours and minutes, anything from 5 minutes to 12 hours. */
+@Composable
+private fun CustomLengthDialog(initial: Int?, onDismiss: () -> Unit, onDone: (Int) -> Unit) {
+    var hours by remember { mutableStateOf(initial?.let { (it / 60).takeIf { h -> h > 0 }?.toString() }.orEmpty()) }
+    var minutes by remember { mutableStateOf(initial?.let { (it % 60).takeIf { m -> m > 0 }?.toString() }.orEmpty()) }
+    val total = (hours.toIntOrNull() ?: 0) * 60 + (minutes.toIntOrNull() ?: 0)
+    val ok = total in 5..12 * 60
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.q_custom_length)) },
+        text = {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(hours, { v -> hours = v.filter(Char::isDigit).take(2) }, Modifier.weight(1f), singleLine = true,
+                    label = { Text(stringResource(R.string.unit_hours)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number, imeAction = ImeAction.Next))
+                OutlinedTextField(minutes, { v -> minutes = v.filter(Char::isDigit).take(3) }, Modifier.weight(1f), singleLine = true,
+                    label = { Text(stringResource(R.string.unit_minutes)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { if (ok) onDone(total) }))
+            }
+        },
+        confirmButton = { TextButton(onClick = { onDone(total) }, enabled = ok) { Text(stringResource(R.string.ok)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 @Composable

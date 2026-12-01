@@ -55,4 +55,15 @@ class CheckInRulesTest {
         assertTrue(CheckInRules.shouldOffer(1.3, 1.0, 22, declinedAtSamples = 12))
         assertFalse(CheckInRules.shouldOffer(1.3, 1.3, 30, null))            // already applied
     }
+
+    // D-96: "compared to the plan?" as approximate minutes, and back
+    @Test fun timingAnswers() {
+        assertEquals(45, Timing.SHORTER.minutes(60))
+        assertEquals(60, Timing.AS_PLANNED.minutes(60))
+        assertEquals(90, Timing.LONGER.minutes(60))
+        assertEquals(5, Timing.SHORTER.minutes(5))
+        for (t in Timing.entries) assertEquals(t, Timing.of(60, t.minutes(60)))
+        assertNull(Timing.of(60, null))
+        assertEquals(Timing.LONGER, Timing.of(30, 40))                    // exact minutes from older versions
+    }
 }

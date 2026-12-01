@@ -107,6 +107,24 @@ class PlanningTest {
         assertNull(PlanOps.minimal(c, 1))
     }
 
+    // D-94: a long task without a deadline no longer goes missing silently
+    @Test fun longTaskWithoutDeadlineIsReportedAndCanGetAShorterBlock() {
+        val c = ctx(busy = listOf(Interval(at("10:00"), at("22:00"))), tasks = listOf(task(1, est = 120), task(2, est = 30)))
+        val p = PlanOps.initial(c)                                        // 08:00–09:55 free (buffer): less than 2 h
+        assertEquals(listOf(1L), p.nofit)
+        assertEquals(listOf(2L), p.proposals.map { it.taskId })
+        val free = PlanOps.longestFree(c, p)
+        val shorter = PlanOps.placeShorter(c, p, 1)!!
+        val block = shorter.accepted.single { it.taskId == 1L }
+        assertTrue(block.durationMin in PlanOps.MIN_BLOCK_MIN..free && block.durationMin % 5 == 0L)
+        assertTrue(1L !in shorter.nofit)
+    }
+
+    @Test fun noShorterBlockWithoutFreeTime() {
+        val c = ctx(busy = listOf(Interval(at("08:00"), at("22:00"))), tasks = listOf(task(1, est = 120)))
+        assertNull(PlanOps.placeShorter(c, PlanOps.initial(c), 1))
+    }
+
     @Test fun minimalPlacesThePickedTaskAsAnAddedBlock() {
         val c = ctx(busy = listOf(Interval(at("08:00"), at("09:00"))), tasks = listOf(task(1), task(2, est = 20)))
         val p = PlanOps.minimal(c, 2)!!

@@ -166,10 +166,12 @@ object Engine {
     /**
      * §8.5 step 5: greedy, in score order, each into the earliest slot where it fits. A suggestion reserves at
      * least visualMinMin so cards never overlap (D-31); the block keeps its real length. Candidates with a
-     * deadline within nofitDeadlineDays that fit nowhere are reported as "doesn't fit today".
+     * deadline within nofitDeadlineDays that fit nowhere are reported as "doesn't fit today", and so is every task that
+     * is longer than the longest free time of the day (D-94: so a long task never just goes missing).
      */
     fun place(cands: List<Candidate>, slots: List<Interval>, day: LocalDate, c: EngineConfig, limit: Int = c.maxSuggestions): Placement {
         val free = slots.toMutableList()
+        val longest = slots.maxOfOrNull { it.minutes } ?: 0L
         val out = mutableListOf<Proposal>()
         val nofit = mutableListOf<Candidate>()
         for (cand in cands) {
@@ -185,6 +187,9 @@ object Engine {
             val next = ceil5(s.plus(Duration.ofMinutes(need + c.bufferMin)))
             if (next.isBefore(free[i].end) && Interval(next, free[i].end).minutes >= c.minSlotMin) free[i] = Interval(next, free[i].end) else free.removeAt(i)
         }
+        val placed = out.mapTo(HashSet()) { it.taskId }
+        cands.filter { it.taskId !in placed && nofit.none { n -> n.taskId == it.taskId } && maxOf(it.durationMin.toLong(), c.visualMinMin) > longest }
+            .forEach { nofit += it }
         return Placement(out, nofit)
     }
 

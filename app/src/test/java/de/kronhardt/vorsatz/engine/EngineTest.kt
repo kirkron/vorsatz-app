@@ -115,7 +115,8 @@ class EngineTest {
         val tasks = listOf(task(1, "urgent", est = 30, deadlineIn = 1), task(2, "later", est = 30, deadlineIn = 10))
         val p = Engine.suggest(day, zone, at("07:00"), listOf(ev("07:00", "23:00")), tasks, emptySet())
         assertTrue(p.proposals.isEmpty())
-        assertEquals(listOf(1L), p.doesntFit.map { it.taskId })
+        // urgent first; D-94: on a fully booked day every task is reported, not only those with a near deadline
+        assertEquals(listOf(1L, 2L), p.doesntFit.map { it.taskId })
     }
 
     @Test fun dstSpringForwardDayHasOneHourLess() {

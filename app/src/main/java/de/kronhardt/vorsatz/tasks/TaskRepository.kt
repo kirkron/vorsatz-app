@@ -156,6 +156,9 @@ class TaskRepository(private val db: VorsatzDatabase, private val clock: Clock =
         }
     }
 
+    /** D-96: actual minutes for the latest completion of a recurring task (from a later check-in answer). */
+    suspend fun setLastActual(id: Long, minutes: Int?) = dao.setLastOccurrenceActual(id, minutes)
+
     /** Delete a task and its subtasks (FR-TSK-8). */
     suspend fun delete(id: Long): UndoSnapshot = db.withTransaction {
         val t = requireNotNull(dao.get(id))

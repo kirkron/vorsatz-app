@@ -94,6 +94,22 @@ private fun steps(): List<LockSetupStep> = LockSetupStep.entries.filter {
 fun blockerSetupStart(): LockSetupStep = if (Build.VERSION.SDK_INT >= 33) LockSetupStep.RESTRICTED else LockSetupStep.ACCESSIBILITY
 
 /**
+ * D-93: the steps to show. WHY = the whole setup (first run, "set up again"); any other start comes from one settings
+ * row (or the Today hint) and shows only the steps of that one setting, then closes, so Back and Done lead back.
+ */
+private fun stepsFrom(start: LockSetupStep): List<LockSetupStep> {
+    val all = steps()
+    if (start == LockSetupStep.WHY) return all
+    val group = when (start) {
+        LockSetupStep.FB_MODE, LockSetupStep.FB_TIMES, LockSetupStep.FB_LATEST ->
+            listOf(LockSetupStep.FB_MODE, LockSetupStep.FB_TIMES, LockSetupStep.FB_LATEST)
+        LockSetupStep.RESTRICTED, LockSetupStep.ACCESSIBILITY -> listOf(LockSetupStep.RESTRICTED, LockSetupStep.ACCESSIBILITY)
+        else -> listOf(start)
+    }
+    return all.filter { it in group && all.indexOf(it) >= all.indexOf(start) }
+}
+
+/**
  * Lock setup as a tunnel (D-27): one decision or one system permission per screen, each detour to system settings
  * comes back to the same step and shows whether it worked.
  */
@@ -101,7 +117,7 @@ fun blockerSetupStart(): LockSetupStep = if (Build.VERSION.SDK_INT >= 33) LockSe
 @Composable
 fun LockSetupScreen(vm: LockViewModel, start: LockSetupStep, onClose: () -> Unit) {
     val c = LocalContext.current
-    val list = steps()
+    val list = remember(start) { stepsFrom(start) }
     var step by rememberSaveable { mutableStateOf(start) }
     val status by vm.status.collectAsStateWithLifecycle()
     val installed by vm.installed.collectAsStateWithLifecycle()
@@ -133,12 +149,13 @@ fun LockSetupScreen(vm: LockViewModel, start: LockSetupStep, onClose: () -> Unit
                     title = { Text(stringResource(R.string.setup_lock_title)) },
                     navigationIcon = { IconButton(onClick = onClose) { Icon(painterResource(R.drawable.ic_close), stringResource(R.string.close)) } },
                     actions = {
+                        if (list.size < 2) return@TopAppBar      // one screen from Settings: no progress
                         val stepCd = stringResource(R.string.step_of, i + 1, list.size)
                         Text(stringResource(R.string.tunnel_progress, i + 1, list.size), style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(end = 16.dp).semantics { contentDescription = stepCd })
                     },
                 )
-                LinearProgressIndicator(progress = { (i + 1f) / list.size }, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+                if (list.size > 1) LinearProgressIndicator(progress = { (i + 1f) / list.size }, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
             }
         },
         bottomBar = {
@@ -152,6 +169,7 @@ fun LockSetupScreen(vm: LockViewModel, start: LockSetupStep, onClose: () -> Unit
                         (step == LockSetupStep.NOTIFICATIONS && !status.notificationsAllowed)
                     Button(onClick = ::next) {
                         Text(stringResource(when {
+                            i == list.lastIndex && start != LockSetupStep.WHY -> R.string.done
                             i == list.lastIndex -> R.string.setup_finish
                             pending -> R.string.setup_later
                             else -> R.string.next

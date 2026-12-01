@@ -187,3 +187,26 @@ main > .cite { font-size: 0.875rem; line-height: 1.5; color: var(--muted); margi
   .phone { justify-self: center; width: min(280px, 80%); height: 300px; }
   .hero.with-phone::after { top: auto; bottom: -60px; right: -90px; width: 420px; height: 420px; }
 }
+
+/* D-97: the update-check dialog (the app opens the page with ?v=<version>) */
+dialog.update { max-width: min(440px, calc(100vw - 32px)); border: none; border-radius: 28px; padding: 24px; background: var(--surface); color: var(--text); }
+dialog.update::backdrop { background: rgba(0, 0, 0, .5); }
+dialog.update h2 { margin: 0 0 12px; font-size: 1.5rem; }
+dialog.update p { margin: 0; color: var(--muted); }
+dialog.update .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 24px; }
+dialog.update .btn { font: inherit; cursor: pointer; border: none; }
+dialog.update .btn.text { background: transparent; color: var(--link); }
+dialog.update .btn.filled { background: var(--violet); color: #fff; }
+
+/* D-98: "how it works" explainer pages */
+.explainer ul { padding-left: 1.25em; }
+.explainer li { margin: 6px 0; }
+.explainer table { width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: 1rem; }
+.explainer th, .explainer td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.explainer th { color: var(--muted); font-weight: 700; }
+.explainer td:last-child { white-space: nowrap; }
+.explainer table:has(th:nth-child(3)) td:last-child { white-space: normal; }
+.more-how { margin: 16px 0 0; color: var(--muted); font-size: 1rem; }
+@media (max-width: 520px) { .explainer th, .explainer td { padding: 8px 6px; font-size: 0.9375rem; } .explainer td:last-child { white-space: normal; } }
+
+code { font-size: 0.9em; overflow-wrap: anywhere; }

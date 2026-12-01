@@ -9,6 +9,27 @@ enum class TaskEffect { COMPLETE, REOPEN, CARRY_OVER, UNCARRY, BREAKDOWN }
  * Check-in rules (FR-MON-1…3), pure and unit-tested. Every answer can be changed later (FR-PLN-2), so an effect is
  * computed from the previous answer to the new one: whatever the old answer did is reverted first.
  */
+/**
+ * D-96: the second check-in question, "compared to the plan?". Stored as approximate actual minutes, so the global
+ * calibration (FR-MON-3) and recurring-task adaptation (FR-TSK-9) learn from it without exact times.
+ */
+enum class Timing(val factor: Double) {
+    SHORTER(0.75), AS_PLANNED(1.0), LONGER(1.5);
+
+    /** Approximate actual minutes for a block of [plannedMin], in 5-minute steps, at least 5. */
+    fun minutes(plannedMin: Int): Int = maxOf(5, (Math.round(plannedMin * factor / 5.0) * 5).toInt())
+
+    companion object {
+        /** Which answer [actualMin] stands for (also for exact minutes from older versions); null = not answered. */
+        fun of(plannedMin: Int, actualMin: Int?): Timing? = when {
+            actualMin == null || plannedMin <= 0 -> null
+            actualMin < plannedMin * 0.9 -> SHORTER
+            actualMin > plannedMin * 1.1 -> LONGER
+            else -> AS_PLANNED
+        }
+    }
+}
+
 object CheckInRules {
 
     /**

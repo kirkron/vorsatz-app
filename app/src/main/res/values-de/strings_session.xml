@@ -29,7 +29,6 @@
     <string name="chip_set_aside">Zurückgelegt (%1$d)</string>
     <string name="chip_calendar">Kalender</string>
     <string name="chip_minimal">Minimal</string>
-    <string name="nofit">Passt heute nicht: %1$s</string>
     <plurals name="new_blocks">
         <item quantity="one">%d neuer Block</item>
         <item quantity="other">%d neue Blöcke</item>
@@ -137,4 +136,15 @@
     <string name="a11y_now_at">%1$s: jetzt %2$s.</string>
     <string name="step_of">Schritt %1$d von %2$d</string>
     <string name="block_cd_planned">%1$s, %2$s, geplant.</string>
+    <!-- D-92: undo stack -->
+    <string name="s_brought_back">„%1$s“ ist wieder ein Vorschlag.</string>
+    <string name="s_more">Noch ein Vorschlag.</string>
+    <string name="s_moved">„%1$s“ verschoben.</string>
+    <string name="undo_cd">Rückgängig: %1$s</string>
+    <!-- D-94: doesn't fit today -->
+    <string name="nofit_label">Passt heute nicht:</string>
+    <string name="nofit_title">„%1$s“ passt heute nicht</string>
+    <string name="nofit_body">Dafür brauchst du %1$s, die längste freie Zeit heute ist aber %2$s. Teil die Aufgabe in kleinere Schritte auf oder arbeite heute in einem kürzeren Block daran.</string>
+    <string name="nofit_body_none">Heute ist keine freie Zeit mehr. In kleineren Schritten passt die Aufgabe leichter an einem anderen Tag.</string>
+    <string name="nofit_shorter">Heute %1$s</string>
 </resources>

@@ -8,7 +8,7 @@ local test calendar (D-55). Then:
      added, which shows up in the task list, and the parent lost its "needs planning" state.
 """
 import os, re, sys, time
-from ui import adb, tap, expect, find, nodes, swipe, shot, texts, type_text, SERIAL
+from ui import adb, tap, expect, expect_absent, find, nodes, swipe, shot, texts, type_text, SERIAL
 
 if not SERIAL.startswith("emulator-") and os.environ.get("E2E_ALLOW_DEVICE") != "1":
     sys.exit(f"refusing to run on {SERIAL}: this flow wipes Vorsatz data")
@@ -64,6 +64,16 @@ sh("input", "tap", str(exp["cx"]), str(exp["cy"])); time.sleep(1)
 shot("m7_01_checkin")
 tap("Done")
 time.sleep(1.5)
+# D-96: the same notification now asks "compared to the plan?"
+t = expect("“E2E_Report”: compared to the plan?", timeout=10)
+exp = [n for n in nodes() if n["desc"] == "Expand" or n["text"] == "Expand"]   # silent: starts collapsed
+if exp:
+    exp = min(exp, key=lambda n: abs(n["cy"] - t["cy"]))
+    sh("input", "tap", str(exp["cx"]), str(exp["cy"])); time.sleep(1)
+shot("m7_01b_timing")
+tap("Longer")
+time.sleep(1.5)
+expect_absent("compared to the plan?", exact=False)
 sh("cmd", "statusbar", "collapse")
 sh("am", "start", "-W", "-n", f"{PKG}/.MainActivity"); time.sleep(1.5)
 tap("Tasks")

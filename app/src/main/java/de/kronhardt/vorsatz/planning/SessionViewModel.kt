@@ -69,6 +69,8 @@ data class SessionUi(
     val plannedEventIds: Set<Long> = emptySet(),
     val tasks: Map<Long, TaskEntity> = emptyMap(),
     val plan: TodayPlan = TodayPlan(),
+    /** D-92: what the Undo button in the bottom bar would undo (latest change first); null = nothing to undo. */
+    val undoLabel: String? = null,
     /** FR-PLN-6 (a): today's instances differ from the session-start snapshot. */
     val changed: Boolean = false,
     val minimalCandidates: List<Candidate> = emptyList(),
@@ -150,6 +152,7 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         startedAt = now
         // the morning after evening pre-planning starts with the re-check (FR-PLN-10)
         val recheck = !tomorrow && vapp.trigger.isPreplanned(day)
+        undos.clear()
         _ui.value = SessionUi(loading = true, day = day, zone = zone, now = now, config = config, evening = tomorrow,
             step = if (recheck) SessionStep.RECHECK else SessionStep.TODAY)
         watching?.cancel()
@@ -256,13 +259,31 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun undoTo(before: TodayPlan, extra: suspend () -> Unit = {}): () -> Unit = { setPlan(before); viewModelScope.launch { extra() } }
 
+    // D-92: changes in the today step go onto an undo stack behind a permanent Undo button, instead of one snackbar
+    // per change (they queued up and stayed for 10 s each). Only refusals ("no room") still show a short message.
+    private val undos = ArrayDeque<Pair<String, () -> Unit>>()
+
+    private fun recordUndo(label: String, restore: () -> Unit) {
+        undos.addLast(label to restore)
+        while (undos.size > 50) undos.removeFirst()
+        _ui.value = _ui.value.copy(undoLabel = label)
+    }
+
+
+    /** Undoes the latest change of the today step. */
+    fun undo() {
+        val (_, restore) = undos.removeLastOrNull() ?: return
+        restore()
+        _ui.value = _ui.value.copy(undoLabel = undos.lastOrNull()?.first)
+    }
+
     private fun titleOf(taskId: Long) = _ui.value.tasks[taskId]?.title.orEmpty()
 
     fun accept(id: Long) {
         val before = _ui.value.plan
         val item = before.proposals.find { it.id == id } ?: return
         setPlan(PlanOps.accept(before, id) ?: return)
-        _snacks.tryEmit(SessionSnack(str(R.string.s_added, blockTitle(item)), undoTo(before)))
+        recordUndo(str(R.string.s_added, blockTitle(item)), undoTo(before))
     }
 
     fun reject(id: Long) {
@@ -271,7 +292,7 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         setPlan(PlanOps.reject(before, id) ?: return)
         viewModelScope.launch {
             val logId = changeRejected(item.taskId, +1, SuggestionAction.REJECTED)
-            _snacks.emit(SessionSnack(str(R.string.s_set_aside, titleOf(item.taskId)), undoTo(before) { changeRejected(item.taskId, -1, null); logId?.let { db.planning().deleteLog(it) } }))
+            recordUndo(str(R.string.s_set_aside, titleOf(item.taskId)), undoTo(before) { changeRejected(item.taskId, -1, null); logId?.let { db.planning().deleteLog(it) } })
         }
     }
 
@@ -279,21 +300,52 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         val s = _ui.value
         val next = PlanOps.bringBack(s.ctx(), s.plan, taskId)
         if (next == null) { _snacks.tryEmit(SessionSnack(str(R.string.s_doesnt_fit))); return }
+        val before = s.plan
         setPlan(next)
-        viewModelScope.launch { changeRejected(taskId, -1, SuggestionAction.BROUGHT_BACK) }
+        viewModelScope.launch {
+            val logId = changeRejected(taskId, -1, SuggestionAction.BROUGHT_BACK)
+            recordUndo(str(R.string.s_brought_back, titleOf(taskId)), undoTo(before) { changeRejected(taskId, +1, null); logId?.let { db.planning().deleteLog(it) } })
+        }
+    }
+
+    /** D-94: "Shorter block" for a task that doesn't fit today. */
+    fun placeShorter(taskId: Long) {
+        val s = _ui.value
+        val next = PlanOps.placeShorter(s.ctx(), s.plan, taskId)
+        if (next == null) { _snacks.tryEmit(SessionSnack(str(R.string.s_no_room))); return }
+        setPlan(next)
+        val item = next.accepted.last()
+        recordUndo(str(R.string.s_added, blockTitle(item)), undoTo(s.plan))
+    }
+
+    fun longestFree(): Long { val s = _ui.value; return PlanOps.longestFree(s.ctx(), s.plan) }
+
+    /** D-94: "Break it down" from the today step: the breakdown opens; afterwards the new steps can be suggested. */
+    fun breakDown(taskId: Long) { brokenDown = taskId; _breakdown.tryEmit(taskId) }
+    private var brokenDown: Long? = null
+
+    /** Back from a breakdown: tasks are reloaded; the broken-down task leaves "doesn't fit", its first step is suggested. */
+    fun afterBreakdown() = viewModelScope.launch {
+        val tasks = vapp.tasks.observeOpen().first().associateBy { it.id }
+        val s = _ui.value.copy(tasks = tasks)
+        val plan = s.plan.copy(nofit = s.plan.nofit.filter { it in tasks && it != brokenDown })
+        brokenDown = null
+        _ui.value = s.copy(plan = plan)
+        if (s.step == SessionStep.TODAY) PlanOps.more(_ui.value.ctx(), plan)?.let { setPlan(it) }
     }
 
     fun more() {
         val s = _ui.value
         val next = PlanOps.more(s.ctx(), s.plan)
-        if (next == null) _snacks.tryEmit(SessionSnack(str(R.string.s_nothing_else))) else setPlan(next)
+        if (next == null) _snacks.tryEmit(SessionSnack(str(R.string.s_nothing_else)))
+        else { setPlan(next); recordUndo(str(R.string.s_more), undoTo(s.plan)) }
     }
 
     fun unaccept(id: Long) {
         val s = _ui.value
         val before = s.plan
         setPlan(PlanOps.unaccept(s.ctx(), before, id) ?: return)
-        _snacks.tryEmit(SessionSnack(str(R.string.s_back_to_suggestion), undoTo(before)))
+        recordUndo(str(R.string.s_back_to_suggestion), undoTo(before))
     }
 
     /** Preview for live dragging (D-41): the plan as it would be after dropping at [want], or null (springs back). */
@@ -310,6 +362,7 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         if (next == null) { _snacks.tryEmit(SessionSnack(str(R.string.s_no_room))); return false }
         if (next == before) return true
         setPlan(next)                      // no "Moved." snackbar: the move is visible, and a toast per drag gets old fast
+        movedUndo(id, before)
         return true
     }
 
@@ -319,13 +372,22 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         val before = s.plan
         val next = PlanOps.moveAccepted(s.ctx(), before, id, want)
         if (next == null) { _snacks.tryEmit(SessionSnack(str(R.string.s_no_room))); return false }
-        if (next != before) setPlan(next)  // no "Moved." snackbar (user feedback)
+        if (next != before) { setPlan(next); movedUndo(id, before) }   // no "Moved." snackbar (user feedback)
         return true
     }
 
     fun maxDuration(id: Long): Long { val s = _ui.value; return PlanOps.maxDuration(s.ctx(), s.plan, id) }
 
-    fun resizeAccepted(id: Long, durationMin: Long) { val s = _ui.value; setPlan(PlanOps.resizeAccepted(s.ctx(), s.plan, id, durationMin)) }
+    fun resizeAccepted(id: Long, durationMin: Long) {
+        val s = _ui.value
+        setPlan(PlanOps.resizeAccepted(s.ctx(), s.plan, id, durationMin))
+        movedUndo(id, s.plan)
+    }
+
+    private fun movedUndo(id: Long, before: TodayPlan) {
+        val item = (before.accepted + before.proposals).find { it.id == id } ?: return
+        recordUndo(str(R.string.s_moved, blockTitle(item)), undoTo(before))
+    }
 
     private val shortTime = java.time.format.DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT)
     private fun range(start: Instant, minutes: Long): String {
@@ -348,7 +410,9 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
             val moved = next?.let { n -> (n.accepted + n.proposals).find { it.id == id }?.start }
             if (next != null && moved != null && moved != item.start && (direction > 0) == moved.isAfter(item.start)) {
                 setPlan(next)
-                _snacks.tryEmit(SessionSnack(str(R.string.a11y_now_at, blockTitle(item), range(moved, item.durationMin)), undoTo(s.plan)))
+                movedUndo(id, s.plan)
+                // the new time is announced (TalkBack, Switch Access); undo goes through the Undo button
+                _snacks.tryEmit(SessionSnack(str(R.string.a11y_now_at, blockTitle(item), range(moved, item.durationMin))))
                 return
             }
             want = want.plus(java.time.Duration.ofMinutes(5L * direction))
@@ -363,6 +427,7 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         val next = PlanOps.resizeAccepted(s.ctx(), s.plan, id, item.durationMin + deltaMin)
         val now = next.accepted.find { it.id == id } ?: return
         setPlan(next)
+        if (now.durationMin != item.durationMin) movedUndo(id, s.plan)
         _snacks.tryEmit(SessionSnack(
             if (now.durationMin == item.durationMin) str(R.string.s_no_room) else str(R.string.a11y_now_at, blockTitle(item), range(now.start, now.durationMin)),
         ))
@@ -526,8 +591,9 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
     // ---------------- foresight (FR-PLN-7) ----------------
 
     private fun toForesight() {
+        undos.clear()                        // the today step's changes are written now
         val s = _ui.value
-        _ui.value = s.copy(step = SessionStep.FORESIGHT, foresight = emptyList())
+        _ui.value = s.copy(step = SessionStep.FORESIGHT, foresight = emptyList(), undoLabel = null)
         viewModelScope.launch { loadForesight() }
     }
 

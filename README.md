@@ -47,6 +47,8 @@ That gap between intention and action is human, and _Vorsatz_ is built for every
 - **Easy on you.** One question per screen, suggestions instead of a blank page, a minimal mode for bad days. Big tasks get broken into small ones, and time estimates learn how long things really take you. No streaks, no guilt, emergency access whenever you need it.
 - **Private by design.** Everything stays on your phone: no account, no server, no tracking, no internet permission. Export and import your data as one file.
 
+How each part works in detail, with the actual rules and numbers: [how suggestions are chosen](https://kirkron.github.io/vorsatz-app/how-it-works/suggestions/), [how time estimates learn](https://kirkron.github.io/vorsatz-app/how-it-works/time-estimates/), [how recurring tasks adapt](https://kirkron.github.io/vorsatz-app/how-it-works/recurring-tasks/) and [how the evening reminder finds its time](https://kirkron.github.io/vorsatz-app/how-it-works/evening-reminder/).
+
 ## The science behind it.
 
 **Early days – and an invitation:** _Vorsatz_ builds on the research below, but it hasn't been studied itself yet, so whether and for whom it helps is still open. Try it for a week or two and tell me what helped and what didn't, by [email](mailto:kirill.kronhardt@tu-dortmund.de) or in the [issues](https://github.com/kirkron/vorsatz-app/issues). Every experience shapes what _Vorsatz_ becomes.
@@ -62,7 +64,11 @@ A planned block is an *implementation intention* (in German, a *Vorsatz*): decid
 3. **Google Play Protect** may offer to scan _Vorsatz_, or warn about it, because it comes from outside the Play Store and asks for accessibility access. Scanning is fine: _Vorsatz_ has no internet access and no trackers. If it says the app was blocked or is unsafe, tap "More details" → "Install anyway".
 4. Follow the setup in the app: calendar access, the apps to pause, and the accessibility service that does the pausing (it only sees which app is in front, never screen content). On Android 13 and newer, the setup first walks you through "Allow restricted settings", which Android requires for apps from outside an app store.
 
-_Vorsatz_ isn't on Google Play. Updates are published as [releases](https://github.com/kirkron/vorsatz-app/releases); a new APK installs over the old one and keeps your data.
+_Vorsatz_ isn't on Google Play. Updates are published as [releases](https://github.com/kirkron/vorsatz-app/releases); a new APK installs over the old one and keeps your data. In the app, Settings → App → "Check for updates" tells you whether a newer one is out.
+
+**Automatic updates:** with [Obtainium](https://obtainium.imranr.dev/), a free, open-source app that installs updates straight from GitHub, add `https://github.com/kirkron/vorsatz-app` and it keeps _Vorsatz_ up to date. (On the [website](https://kirkron.github.io/vorsatz-app/), the install section has a one-tap "Add to Obtainium" link.)
+
+**Keep Android open:** _Vorsatz_ reaches you by installing from outside the Play Store. Google plans to require every Android developer to register with it from 2027, also for apps outside the Play Store. [Keep Android Open](https://keepandroidopen.org/) explains what that means and how to speak up.
 
 ## Status.
 

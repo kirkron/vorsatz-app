@@ -67,7 +67,7 @@
     "citation": "https://doi.org/10.3389/frai.2026.1952265"
   }
   </script>
-  <link rel="stylesheet" href="assets/site.css?v=14">
+  <link rel="stylesheet" href="assets/site.css?v=16">
 </head>
 <body>
 <div class="wrap">
@@ -113,6 +113,7 @@
       <li><img src="screenshots/4-done.png" width="360" height="800" loading="lazy" alt="Day planned on purpose: blocks added to the calendar">
         <h3>4. Off you go.</h3><p>Your plan is in your calendar, with reminders, and your apps are back.</p></li>
     </ol>
+    <p class="more-how">In detail: <a href="how-it-works/suggestions/">how suggestions are chosen</a> · <a href="how-it-works/time-estimates/">how time estimates learn</a> · <a href="how-it-works/recurring-tasks/">how recurring tasks adapt</a> · <a href="how-it-works/evening-reminder/">how the evening reminder finds its time</a>.</p>
 
     <h2>What you get.</h2>
     <div class="cards">
@@ -204,7 +205,9 @@
         <li><strong>Google Play Protect</strong> may offer to scan <i>Vorsatz</i>, or warn about it, because it comes from outside the Play Store and asks for accessibility access. Scanning is fine: <i>Vorsatz</i> has no internet access and no trackers. If it says the app was blocked or is unsafe, tap “More details” → “Install anyway”.</li>
         <li>Follow the setup in the app: calendar access, the apps that should wait, and the accessibility service that does the pausing. It only sees which app is in front, never screen content. On Android 13 and newer, the setup first walks you through “Allow restricted settings”, which Android requires for apps from outside an app store.</li>
       </ol>
-      <p>New versions are published as <a href="https://github.com/kirkron/vorsatz-app/releases">releases</a> and install over the old one with your data kept.</p>
+      <p>New versions are published as <a href="https://github.com/kirkron/vorsatz-app/releases">releases</a> and install over the old one with your data kept. In the app, Settings → App → “Check for updates” tells you whether a newer one is out.</p>
+      <p><strong>Automatic updates:</strong> with <a href="https://obtainium.imranr.dev/">Obtainium</a>, a free, open-source app that installs updates straight from GitHub, you don’t have to check yourself. On your phone, tap <a href="obtainium://add/https://github.com/kirkron/vorsatz-app">Add <i>Vorsatz</i> to Obtainium</a>, or add <code>https://github.com/kirkron/vorsatz-app</code> in Obtainium by hand.</p>
+      <p><strong>Installing apps from outside the Play Store</strong> is how <i>Vorsatz</i> reaches you. Google plans to require every Android developer to register with it from 2027, including for apps that never go through the Play Store. <a href="https://keepandroidopen.org/" hreflang="en">Keep Android Open</a> explains what that means and how to speak up against it.</p>
     </details>
   </main>
 
@@ -216,5 +219,6 @@
     <p>Code: Apache License 2.0 · Texts, images and brand: CC BY 4.0, “<i>Vorsatz</i> by Kirill Kronhardt” · Font: Atkinson Hyperlegible Next (Braille Institute, <a href="assets/fonts/OFL.txt">SIL OFL 1.1</a>)</p>
   </footer>
 </div>
+  <script src="assets/update.js" defer></script>
 </body>
 </html>

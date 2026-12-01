@@ -117,7 +117,43 @@ class CheckIns(private val context: Context, private val db: VorsatzDatabase, pr
         return effects
     }
 
-    suspend fun setActual(blockId: Long, minutes: Int?) { dao.block(blockId)?.let { dao.updateBlock(it.copy(actualMin = minutes)) } }
+    suspend fun setActual(blockId: Long, minutes: Int?) {
+        val b = dao.block(blockId) ?: return
+        dao.updateBlock(b.copy(actualMin = minutes))
+        if (b.outcome == BlockOutcome.DONE) runCatching { tasks.setLastActual(b.taskId, minutes) }   // recurring: FR-TSK-9
+    }
+
+    /** D-96: "compared to the plan?" as approximate minutes of the block. */
+    suspend fun setTiming(blockId: Long, timing: Timing) {
+        val b = dao.block(blockId) ?: return
+        NotificationManagerCompat.from(context).cancel(notificationId(blockId))
+        setActual(blockId, timing.minutes(Duration.between(b.start, b.end).toMinutes().toInt()))
+    }
+
+    /**
+     * D-96: after Done or Partly in the notification, the same notification asks the second question
+     * [Shorter] [About right] [Longer]. Unanswered, the block counts as planned (as before).
+     */
+    suspend fun askTiming(blockId: Long) {
+        val b = dao.block(blockId) ?: return
+        if (b.kind == "PLAN" || (b.outcome != BlockOutcome.DONE && b.outcome != BlockOutcome.PARTIAL)) return
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+        fun timing(t: Timing) = PendingIntent.getBroadcast(
+            context, (b.id * 10 + 5 + t.ordinal).toInt(),
+            Intent(context, CheckInReceiver::class.java).setAction(ACTION_TIMING).putExtra(EXTRA_BLOCK, b.id).putExtra(EXTRA_TIMING, t.name),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val n = NotificationCompat.Builder(context, CHANNEL)
+            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setContentTitle(context.getString(R.string.checkin_timing_title, b.title))
+            .setSilent(true)
+            .setTimeoutAfter(Duration.ofHours(CheckInRules.EXPIRE_HOURS).toMillis())
+            .addAction(0, context.getString(R.string.timing_shorter), timing(Timing.SHORTER))
+            .addAction(0, context.getString(R.string.timing_as_planned), timing(Timing.AS_PLANNED))
+            .addAction(0, context.getString(R.string.timing_longer), timing(Timing.LONGER))
+            .build()
+        runCatching { NotificationManagerCompat.from(context).notify(notificationId(b.id), n) }
+    }
 
     private fun dueIntent(blockId: Long) = PendingIntent.getBroadcast(
         context, blockId.toInt(),
@@ -129,6 +165,8 @@ class CheckIns(private val context: Context, private val db: VorsatzDatabase, pr
         const val CHANNEL = "checkins"
         const val ACTION_DUE = "de.kronhardt.vorsatz.CHECKIN_DUE"
         const val ACTION_ANSWER = "de.kronhardt.vorsatz.CHECKIN_ANSWER"
+        const val ACTION_TIMING = "de.kronhardt.vorsatz.CHECKIN_TIMING"
+        const val EXTRA_TIMING = "timing"
         const val EXTRA_BLOCK = "block"
         const val EXTRA_OUTCOME = "outcome"
         fun notificationId(blockId: Long) = 10_000 + blockId.toInt()
@@ -147,7 +185,10 @@ class CheckInReceiver : BroadcastReceiver() {
                     CheckIns.ACTION_DUE -> app.checkIns.due(id)
                     CheckIns.ACTION_ANSWER -> intent.getStringExtra(CheckIns.EXTRA_OUTCOME)
                         ?.let { runCatching { BlockOutcome.valueOf(it) }.getOrNull() }
-                        ?.let { app.checkIns.answer(id, it) }
+                        ?.let { app.checkIns.answer(id, it); app.checkIns.askTiming(id) }
+                    CheckIns.ACTION_TIMING -> intent.getStringExtra(CheckIns.EXTRA_TIMING)
+                        ?.let { runCatching { Timing.valueOf(it) }.getOrNull() }
+                        ?.let { app.checkIns.setTiming(id, it) }
                 }
             } finally { pending.finish() }
         }
