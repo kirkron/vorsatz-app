@@ -25,10 +25,10 @@
   <meta property="og:image:type" content="image/jpeg">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Plan tomorrow tonight: a short evening routine that sticks.", "description": "Planning the next day the evening before means the morning starts with doing, not deciding. How to keep it to five minutes, find a time that fits your rhythm, and check the plan quickly in the morning.", "inLanguage": "en", "url": "https://kirkron.github.io/vorsatz-app/how-it-works/evening-reminder/", "author": {"@type": "Person", "name": "Kirill Kronhardt"}, "about": {"@type": "SoftwareApplication", "name": "Vorsatz", "operatingSystem": "Android", "applicationCategory": "ProductivityApplication", "url": "https://kirkron.github.io/vorsatz-app/"}}</script>
-  <link rel="stylesheet" href="../../assets/site.css?v=17">
+  <link rel="stylesheet" href="../../assets/site.css?v=18">
 </head>
 <body>
-<div class="wrap">
+<div class="wrap narrow">
   <header class="top with-brand">
     <a class="brandbar" href="../../"><img src="../../assets/mark.svg" alt="" width="40" height="40"><span>Vorsatz</span></a>
     <nav><a href="../../de/so-funktionierts/abenderinnerung/" hreflang="de" lang="de">Deutsch</a><a href="https://github.com/kirkron/vorsatz-app">GitHub</a></nav>
@@ -37,24 +37,33 @@
   <main class="explainer">
     <h1>Plan tomorrow tonight: a short evening routine that sticks.</h1>
     <p class="lead">Mornings are full: getting up, getting ready, and the phone already pulling at you. Planning the next day the evening before moves the deciding to a calmer moment. Then the morning starts with doing, not with weighing options.</p>
+    <section class="in-short" aria-labelledby="in-short">
+      <h2 id="in-short">In short.</h2>
+      <ul>
+        <li>Plan tomorrow in the evening, and the morning starts with doing, not deciding.</li>
+        <li>Keep it to about five minutes, at a time that fits your rhythm.</li>
+        <li>One reminder at most; in the morning, just a quick check.</li>
+      </ul>
+    </section>
 
-    <h2>Why the evening works.</h2>
+    <h2 class="with-icon"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg></span><span>Why the evening works.</span></h2>
     <p>In the evening you know what’s left over from today and what tomorrow holds, and nothing urgent is pulling at you yet. Decisions made then are waiting for you in the morning as a plan with times, the kind of if-then plan that makes starting much easier.</p>
 
-    <h2>Keeping it short and regular.</h2>
+    <h2 class="with-icon"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M22 7h-9v2h9V7zm0 8h-9v2h9v-2zM5.54 11 2 7.46l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41L5.54 11zm0 8L2 15.46l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41L5.54 19z"/></svg></span><span>Keeping it short and regular.</span></h2>
     <ol>
       <li><strong>Five minutes, not an hour.</strong> Pick a few things, give them times, done.</li>
       <li><strong>A cue at a time that suits you.</strong> A reminder only helps if it comes when you can act on it, so take the time you naturally plan anyway, not an ideal you never keep.</li>
       <li><strong>Ask once, then let go.</strong> One reminder, at most one follow-up; a reminder that nags becomes noise.</li>
       <li><strong>A quick check in the morning.</strong> Has anything changed overnight? Adjust, then start.</li>
     </ol>
-    <p class="cite">Fogg, B. J. (2009). A behavior model for persuasive design. <i>Proceedings of the 4th International Conference on Persuasive Technology</i>, Article 40. · Gollwitzer, P. M., &amp; Sheeran, P. (2006). Implementation intentions and goal achievement: A meta-analysis of effects and processes. <i>Advances in Experimental Social Psychology, 38</i>, 69–119.</p>
+    <details class="sources"><summary>Sources.</summary><p class="cite">Fogg, B. J. (2009). A behavior model for persuasive design. <i>Proceedings of the 4th International Conference on Persuasive Technology</i>, Article 40. · Gollwitzer, P. M., &amp; Sheeran, P. (2006). Implementation intentions and goal achievement: A meta-analysis of effects and processes. <i>Advances in Experimental Social Psychology, 38</i>, 69–119.</p></details>
 
 
-    <h2>How <i>Vorsatz</i> does it.</h2>
+    <h2 class="with-icon"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M17 1.01 7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg></span><span>How <i>Vorsatz</i> does it.</span></h2>
     <ul>
       <li><strong>The reminder:</strong> one notification in the evening, “Plan tomorrow now?”, with Plan tomorrow, In 30 min and Dismiss. “In 30 min” asks once more, and that’s it. If tomorrow is already planned, there’s no reminder at all.</li>
-      <li><strong>Its time:</strong> <i>Vorsatz</i> notes when you start planning tomorrow in the evening, however you start it, and reminds you at the median of your last 7 evening start times, so one late night doesn’t move it much. It always stays between 17:00 and 23:00, and comes at 20:00 until there are 3 evenings to go on.</li>
+      <li><strong>Its time:</strong> <i>Vorsatz</i> notes when you start planning tomorrow in the evening, however you start it. The reminder comes at the median of your last 7 start times, so one late night doesn’t move it much.</li>
+      <li><strong>Its limits:</strong> always between 17:00 and 23:00; at 20:00 until there are 3 evenings to go on.</li>
       <li><strong>Your control:</strong> Settings → Planning shows the current time and whether it’s learned; you can reset it there.</li>
       <li><strong>The morning after:</strong> instead of a whole planning session, a short re-check (has anything changed overnight?), then the look ahead, and you’re done.</li>
     </ul>
