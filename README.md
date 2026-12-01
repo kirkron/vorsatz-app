@@ -66,13 +66,13 @@ A planned block is an *implementation intention* (in German, a *Vorsatz*): decid
 
 _Vorsatz_ isn't on Google Play. Updates are published as [releases](https://github.com/kirkron/vorsatz-app/releases); a new APK installs over the old one and keeps your data. In the app, Settings → App → "Check for updates" tells you whether a newer one is out.
 
-**Automatic updates:** with [Obtainium](https://obtainium.imranr.dev/), a free, open-source app that installs updates straight from GitHub, add `https://github.com/kirkron/vorsatz-app` and it keeps _Vorsatz_ up to date. (On the [website](https://kirkron.github.io/vorsatz-app/), the install section has a one-tap "Add to Obtainium" link.)
+**Automatic updates:** with [Obtainium](https://obtainium.imranr.dev/), a free, open-source app that installs updates straight from GitHub, add `https://github.com/kirkron/vorsatz-app` (confirm with the small **+** at the right end of the address field) and it keeps _Vorsatz_ up to date. (On the [website](https://kirkron.github.io/vorsatz-app/), the install section has a one-tap "Add to Obtainium" link.)
 
 **Keep Android open:** _Vorsatz_ reaches you by installing from outside the Play Store. Google plans to require every Android developer to register with it from 2027, also for apps outside the Play Store. [Keep Android Open](https://keepandroidopen.org/) explains what that means and how to speak up.
 
 ## Status.
 
-Built milestone by milestone (details in [CONCEPT.md §9](CONCEPT.md#9-milestones)). **Current release: 0.12.2.**
+Built milestone by milestone (details in [CONCEPT.md §9](CONCEPT.md#9-milestones)). **Current release: 0.12.3.**
 
 | Milestone | What | State |
 |---|---|---|
@@ -84,7 +84,7 @@ Built milestone by milestone (details in [CONCEPT.md §9](CONCEPT.md#9-milestone
 | v0.9 | Feedback round: task cards, Settings with About and legal pages, editable blocks, look-ahead quiz | ✅ done |
 | v0.10 | Calendar selection, formatted legal pages, first public release | ✅ done |
 | v0.11 | Smooth dragging in the planning view (auto-scroll, items make room), export / import of all data; 0.11.1: lock setup on first start, "blocker off" hint, restricted-settings step | ✅ done |
-| v0.12 | Accessibility (large fonts, TalkBack, no-drag controls), new framing and website, alarm-app fix; 0.12.1: quick capture in onboarding and Settings, "New task" on the app icon, crash fixes for Android 10–13; 0.12.2: Undo button in planning, "doesn't fit today" for every task, check-ins ask "compared to the plan?", suggestions movable without dragging, focused settings, update check | ✅ done |
+| v0.12 | Accessibility (large fonts, TalkBack, no-drag controls), new framing and website, alarm-app fix; 0.12.1: quick capture in onboarding and Settings, "New task" on the app icon, crash fixes for Android 10–13; 0.12.2: Undo button in planning, "doesn't fit today" for every task, check-ins ask "compared to the plan?", suggestions movable without dragging, focused settings, update check; 0.12.3: "Automatic updates" shows where to tap in Obtainium | ✅ done |
 | ~~M8~~ | ~~Look-up browser~~: dropped, look-ups go through emergency access (D-79) | — |
 | M9 | Two-week self-test and revision | next |
 
