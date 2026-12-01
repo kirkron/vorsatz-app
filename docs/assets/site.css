@@ -238,3 +238,5 @@ details.sources .cite { margin: 6px 0 0; }
 main.explainer figure.shot, main.article figure.shot { margin: 16px 0; }
 
 .about-app { padding: 12px 16px; border-radius: 16px; background: var(--surface); }
+/* D-101: the Obtainium screenshot is a wide crop, not a phone screen */
+figure.shot.obtainium img { width: 360px; max-width: 100%; height: auto; border-radius: 12px; }

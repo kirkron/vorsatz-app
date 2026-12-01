@@ -4,6 +4,10 @@ All notable changes to Vorsatz. Versions follow [semantic versioning](https://se
 
 ## [Unreleased]
 
+## [0.12.3] – 2026-12-01
+
+- **Obtainium hint (D-101):** "Automatic updates" first explains, with a screenshot, that Obtainium opens with the address filled in and that the small + at the right end of the address field adds _Vorsatz_; the website and READMEs say the same.
+
 ## [0.12.2] – 2026-12-01
 
 - **Undo button in planning (D-92):** adding, setting aside, moving or resizing no longer shows a message each time; a permanent Undo button in the bottom bar steps back through the changes. Remaining messages no longer queue up.
@@ -90,7 +94,8 @@ Milestones M0–M7.
 - M6: trigger at the real alarm, fallback time, catch-up, evening pre-planning, morning re-check.
 - M7: check-ins after blocks, "Yesterday" review, breakdown of big tasks, estimate calibration.
 
-[Unreleased]: https://github.com/kirkron/vorsatz-app/compare/v0.12.2...HEAD
+[Unreleased]: https://github.com/kirkron/vorsatz-app/compare/v0.12.3...HEAD
+[0.12.3]: https://github.com/kirkron/vorsatz-app/releases/tag/v0.12.3
 [0.12.2]: https://github.com/kirkron/vorsatz-app/releases/tag/v0.12.2
 [0.12.1]: https://github.com/kirkron/vorsatz-app/releases/tag/v0.12.1
 [0.12.0]: https://github.com/kirkron/vorsatz-app/releases/tag/v0.12.0

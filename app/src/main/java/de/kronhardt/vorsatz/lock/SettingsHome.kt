@@ -328,14 +328,35 @@ private fun AppPage(vm: LockViewModel, host: SnackbarHostState, open: (SettingsP
             })
         }
         item {
-            // D-97: Obtainium installs updates straight from GitHub releases; without it, its website explains it
+            // D-97: Obtainium installs updates straight from GitHub releases; without it, its website explains it.
+            // Its add link only fills in the address, and the button to confirm is a small + in the field, easy to miss:
+            // say so first (D-101)
             val ctx = LocalContext.current
-            SettingRow(R.drawable.ic_repeat, stringResource(R.string.settings_obtainium), stringResource(R.string.settings_obtainium_sub), onClick = {
-                val add = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("obtainium://add/https://github.com/kirkron/vorsatz-app"))
-                runCatching { ctx.startActivity(add) }.onFailure {
-                    runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://obtainium.imranr.dev/"))) }
-                }
-            })
+            var hint by remember { mutableStateOf(false) }
+            SettingRow(R.drawable.ic_repeat, stringResource(R.string.settings_obtainium), stringResource(R.string.settings_obtainium_sub), onClick = { hint = true })
+            if (hint) AlertDialog(
+                onDismissRequest = { hint = false },
+                title = { Text(stringResource(R.string.obtainium_hint_title)) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Text(stringResource(R.string.obtainium_hint_text))
+                        Image(
+                            painterResource(R.drawable.obtainium_add), stringResource(R.string.obtainium_hint_image),
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)),
+                        )
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        hint = false
+                        val add = Intent(Intent.ACTION_VIEW, Uri.parse("obtainium://add/https://github.com/kirkron/vorsatz-app"))
+                        runCatching { ctx.startActivity(add) }.onFailure {
+                            runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://obtainium.imranr.dev/"))) }
+                        }
+                    }) { Text(stringResource(R.string.obtainium_hint_open)) }
+                },
+                dismissButton = { TextButton(onClick = { hint = false }) { Text(stringResource(R.string.cancel)) } },
+            )
         }
         item { SettingRow(R.drawable.ic_list, stringResource(R.string.legal_impressum), null, onClick = { open(SettingsPage.IMPRESSUM) }) }
         item { SettingRow(R.drawable.ic_lock, stringResource(R.string.legal_privacy), null, onClick = { open(SettingsPage.PRIVACY) }) }

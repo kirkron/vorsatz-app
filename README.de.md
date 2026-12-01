@@ -66,7 +66,7 @@ Ein geplanter Block ist eine *Durchführungsintention*, im Alltag ein _Vorsatz_:
 
 _Vorsatz_ ist in keinem App-Store. Neue Versionen erscheinen als [Releases](https://github.com/kirkron/vorsatz-app/releases) und werden über die alte Version installiert; deine Daten bleiben erhalten. In der App sagt dir Einstellungen → App → „Nach Updates suchen“, ob es eine neuere gibt.
 
-**Automatische Updates:** Mit [Obtainium](https://obtainium.imranr.dev/), einer kostenlosen Open-Source-App, die Updates direkt von GitHub installiert, fügst du `https://github.com/kirkron/vorsatz-app` hinzu, und _Vorsatz_ bleibt aktuell. (Auf der [Website](https://kirkron.github.io/vorsatz-app/de/) gibt es dafür im Abschnitt „Installieren“ einen Link zum Antippen.)
+**Automatische Updates:** Mit [Obtainium](https://obtainium.imranr.dev/), einer kostenlosen Open-Source-App, die Updates direkt von GitHub installiert, fügst du `https://github.com/kirkron/vorsatz-app` hinzu (bestätigen mit dem kleinen **+** rechts im Adressfeld), und _Vorsatz_ bleibt aktuell. (Auf der [Website](https://kirkron.github.io/vorsatz-app/de/) gibt es dafür im Abschnitt „Installieren“ einen Link zum Antippen.)
 
 **Android offen halten:** _Vorsatz_ kommt zu dir, indem du es von außerhalb des Play Store installierst. Google will ab 2027 verlangen, dass sich alle Android-Entwickler bei Google registrieren, auch für Apps außerhalb des Play Store. [Keep Android Open](https://keepandroidopen.org/de/) erklärt, was das bedeutet und wie du dich dagegen einsetzen kannst.
 
