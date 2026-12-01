@@ -236,3 +236,5 @@ details.sources { margin: 6px 0 0; font-size: 0.9375rem; color: var(--muted); }
 details.sources summary { cursor: pointer; width: fit-content; }
 details.sources .cite { margin: 6px 0 0; }
 main.explainer figure.shot, main.article figure.shot { margin: 16px 0; }
+
+.about-app { padding: 12px 16px; border-radius: 16px; background: var(--surface); }

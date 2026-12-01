@@ -412,10 +412,17 @@ def enhance(lang, topic, strategy, how, root):
     # the heading text gets its own span, so a flex heading keeps "How <i>Vorsatz</i> does it." on one line
     strategy = re.sub(r'<h2>(.*?)</h2>', lambda m: icon_h2(ICON[next(kinds, 'steps')]) + f'<span>{m.group(1)}</span></h2>', strategy)
     how = re.sub(r'<h2>(.*?)</h2>', lambda m: icon_h2(ICON['how']) + f'<span>{m.group(1)}</span></h2>', how, count=1)
+    # these pages are landing pages: say in one sentence what Vorsatz is before describing it (D-100)
+    home = root + ('de/' if lang == 'de' else '')
+    intro = (f'    <p class="about-app"><a href="{home}"><i>Vorsatz</i></a> is a free, open-source daily planner for Android. Every morning, it helps you turn your to-do list into a plan for the day, and until that plan exists, it pauses the apps that would pull you away.</p>\n'
+             if lang == 'en' else
+             f'    <p class="about-app"><a href="{home}"><i>Vorsatz</i></a> ist ein kostenloser Open-Source-Tagesplaner für Android. Die App hilft dir jeden Morgen, aus deiner To-do-Liste einen Plan für den Tag zu machen – und bis er steht, pausiert sie die Apps, die dich sonst wegziehen.</p>\n')
+    shot = ''
     if topic in SHOT:
         name, alt = SHOT[topic]
         img = f'{root}screenshots/{name}{"-de" if lang == "de" else ""}.png'
-        how = re.sub(r'</h2>\n', lambda m: m.group(0) + f'    <figure class="shot"><img src="{img}" width="360" height="808" loading="lazy" alt="{alt[lang]}"></figure>\n', how, count=1)
+        shot = f'    <figure class="shot"><img src="{img}" width="360" height="808" loading="lazy" alt="{alt[lang]}"></figure>\n'
+    how = re.sub(r'</h2>\n', lambda m: m.group(0) + intro + shot, how, count=1)
     return strategy, how
 
 
