@@ -2,13 +2,13 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://kirkron.github.io/vorsatz-app/</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://kirkron.github.io/vorsatz-app/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://kirkron.github.io/vorsatz-app/de/"/>
   </url>
   <url>
     <loc>https://kirkron.github.io/vorsatz-app/de/</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://kirkron.github.io/vorsatz-app/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://kirkron.github.io/vorsatz-app/de/"/>
   </url>
@@ -23,5 +23,53 @@
     <lastmod>2026-11-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://kirkron.github.io/vorsatz-app/adhd/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://kirkron.github.io/vorsatz-app/de/adhs/"/>
+  </url>
+  <url>
+    <loc>https://kirkron.github.io/vorsatz-app/how-it-works/suggestions/</loc>
+    <lastmod>2026-12-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kirkron.github.io/vorsatz-app/how-it-works/suggestions/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://kirkron.github.io/vorsatz-app/de/so-funktionierts/vorschlaege/"/>
+  </url>
+  <url>
+    <loc>https://kirkron.github.io/vorsatz-app/de/so-funktionierts/vorschlaege/</loc>
+    <lastmod>2026-12-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kirkron.github.io/vorsatz-app/how-it-works/suggestions/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://kirkron.github.io/vorsatz-app/de/so-funktionierts/vorschlaege/"/>
+  </url>
+  <url>
+    <loc>https://kirkron.github.io/vorsatz-app/how-it-works/time-estimates/</loc>
+    <lastmod>2026-12-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kirkron.github.io/vorsatz-app/how-it-works/time-estimates/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://kirkron.github.io/vorsatz-app/de/so-funktionierts/zeitschaetzungen/"/>
+  </url>
+  <url>
+    <loc>https://kirkron.github.io/vorsatz-app/de/so-funktionierts/zeitschaetzungen/</loc>
+    <lastmod>2026-12-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kirkron.github.io/vorsatz-app/how-it-works/time-estimates/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://kirkron.github.io/vorsatz-app/de/so-funktionierts/zeitschaetzungen/"/>
+  </url>
+  <url>
+    <loc>https://kirkron.github.io/vorsatz-app/how-it-works/recurring-tasks/</loc>
+    <lastmod>2026-12-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kirkron.github.io/vorsatz-app/how-it-works/recurring-tasks/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://kirkron.github.io/vorsatz-app/de/so-funktionierts/wiederkehrende-aufgaben/"/>
+  </url>
+  <url>
+    <loc>https://kirkron.github.io/vorsatz-app/de/so-funktionierts/wiederkehrende-aufgaben/</loc>
+    <lastmod>2026-12-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kirkron.github.io/vorsatz-app/how-it-works/recurring-tasks/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://kirkron.github.io/vorsatz-app/de/so-funktionierts/wiederkehrende-aufgaben/"/>
+  </url>
+  <url>
+    <loc>https://kirkron.github.io/vorsatz-app/how-it-works/evening-reminder/</loc>
+    <lastmod>2026-12-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kirkron.github.io/vorsatz-app/how-it-works/evening-reminder/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://kirkron.github.io/vorsatz-app/de/so-funktionierts/abenderinnerung/"/>
+  </url>
+  <url>
+    <loc>https://kirkron.github.io/vorsatz-app/de/so-funktionierts/abenderinnerung/</loc>
+    <lastmod>2026-12-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kirkron.github.io/vorsatz-app/how-it-works/evening-reminder/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://kirkron.github.io/vorsatz-app/de/so-funktionierts/abenderinnerung/"/>
   </url>
 </urlset>

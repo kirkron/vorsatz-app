@@ -19,7 +19,7 @@
     <string name="yesterday_open">%1$d offen</string>
     <string name="yesterday_emergency">Notfallzugang %1$d× genutzt.</string>
     <string name="yesterday_note">Du kannst jede Antwort ändern. Was nicht passiert ist, kommt zurück auf deine Liste.</string>
-    <string name="yesterday_took">Hat ungefähr gedauert (optional)</string>
+    <string name="yesterday_took">Im Vergleich zum Plan (optional)</string>
 
     <string name="breakdown_title">Aufteilen</string>
     <string name="breakdown_for">Aufteilen: %1$s</string>
@@ -51,4 +51,9 @@
     <string name="block_open_task">Aufgabe öffnen</string>
     <string name="snack_block_moved">„%1$s“ im Kalender geändert.</string>
     <string name="snack_block_removed">„%1$s“ aus dem Kalender entfernt.</string>
+    <!-- D-96: timing -->
+    <string name="checkin_timing_title">„%1$s“: im Vergleich zum Plan?</string>
+    <string name="timing_shorter">Kürzer</string>
+    <string name="timing_as_planned">Wie geplant</string>
+    <string name="timing_longer">Länger</string>
 </resources>

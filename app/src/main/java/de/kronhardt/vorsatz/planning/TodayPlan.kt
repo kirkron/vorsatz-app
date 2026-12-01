@@ -136,6 +136,27 @@ object PlanOps {
         return p.copy(proposals = p.proposals + PlanItem(p.nextId, got.taskId, got.kind, got.interval.start, got.interval.minutes, got.noEstimate), nextId = p.nextId + 1)
     }
 
+    /**
+     * D-94: a task that doesn't fit today gets a shorter block anyway: as long as the longest free time allows (5-minute
+     * steps, at least [MIN_BLOCK_MIN]), as an added block. Null if there's no such time.
+     */
+    fun placeShorter(ctx: PlanContext, p: TodayPlan, taskId: Long): TodayPlan? {
+        val w = ctx.window ?: return null
+        val c = ctx.config
+        val cand = Engine.candidates(ctx.tasks, ctx.day, ctx.scheduledTaskIds, emptySet(), c).find { it.taskId == taskId } ?: return null
+        val slot = Engine.freeSlots(occupied(ctx, p, c), w, c).maxByOrNull { it.minutes } ?: return null
+        val minutes = minOf(cand.durationMin.toLong(), slot.minutes / 5 * 5)
+        if (minutes < MIN_BLOCK_MIN) return null
+        val item = PlanItem(p.nextId, taskId, cand.kind, slot.start, minutes, cand.noEstimate)
+        return p.copy(accepted = p.accepted + item, nofit = p.nofit - taskId, nextId = p.nextId + 1)
+    }
+
+    /** Longest free time left today in minutes (for "doesn't fit": what a shorter block could get). */
+    fun longestFree(ctx: PlanContext, p: TodayPlan): Long {
+        val w = ctx.window ?: return 0
+        return Engine.freeSlots(occupied(ctx, p, ctx.config), w, ctx.config).maxOfOrNull { it.minutes } ?: 0
+    }
+
     /** Minimal mode (FR-PLN-9): the one picked task, placed in the earliest free time, as an added block. */
     fun minimal(ctx: PlanContext, taskId: Long): TodayPlan? {
         val item = placeOne(ctx, TodayPlan(), taskId, 1) ?: return null

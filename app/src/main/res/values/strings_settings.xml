@@ -94,4 +94,7 @@ If a later version changes how data is processed, this policy will be updated be
     <string name="import_not_backup">This file isn’t a Vorsatz backup.</string>
     <string name="import_newer">This backup was made with a newer Vorsatz (%1$s). Update Vorsatz first.</string>
     <string name="import_failed">Couldn’t import: %1$s</string>
+    <!-- D-97: update check via the website -->
+    <string name="settings_updates">Check for updates</string>
+    <string name="settings_updates_sub">Opens the website, which tells you whether a newer version is out</string>
 </resources>

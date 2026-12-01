@@ -197,4 +197,9 @@
     <string name="capture_share_body">In any app, tap Share and choose “Add as task”: text, links and pictures become a task.</string>
     <string name="settings_capture">Quick capture</string>
     <string name="settings_capture_sub">Tile, app icon and sharing</string>
+    <!-- D-95: any estimate -->
+    <string name="a_other_length">Other…</string>
+    <string name="q_custom_length">How long will it take?</string>
+    <string name="unit_hours">Hours</string>
+    <string name="unit_minutes">Minutes</string>
 </resources>

@@ -95,6 +95,7 @@ import de.kronhardt.vorsatz.ui.calendarTint
 import de.kronhardt.vorsatz.ui.rememberTimeFormatter
 import de.kronhardt.vorsatz.ui.textOnCalendarTint
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.time.Duration
 import java.time.Instant
 
@@ -117,11 +118,14 @@ fun SessionScreen(
     var chosen by remember { mutableStateOf<DeviceCalendar?>(null) }
 
     LaunchedEffect(vm) {
+        // D-92: one message at a time, a new one replaces the old one at once (they used to queue up)
         vm.snacks.collect { sn ->
             snackbar.currentSnackbarData?.dismiss()
-            val r = snackbar.showSnackbar(sn.text, actionLabel = sn.undo?.let { c.getString(R.string.undo) }, withDismissAction = true,
-                duration = if (sn.undo != null) SnackbarDuration.Long else SnackbarDuration.Short)
-            if (r == SnackbarResult.ActionPerformed) sn.undo?.invoke()
+            launch {
+                val r = snackbar.showSnackbar(sn.text, actionLabel = sn.undo?.let { c.getString(R.string.undo) }, withDismissAction = true,
+                    duration = SnackbarDuration.Short)
+                if (r == SnackbarResult.ActionPerformed) sn.undo?.invoke()
+            }
         }
     }
     // keep "now" (time line, dimming) current while the session is open
@@ -300,6 +304,7 @@ private fun TodayStep(s: SessionUi, vm: SessionViewModel, snackbar: SnackbarHost
     val scroll = rememberScrollState()
     val density = LocalDensity.current
     var showAside by remember { mutableStateOf(false) }
+    var nofitTap by remember { mutableStateOf<Long?>(null) }
     var eventTap by remember { mutableStateOf<EventInstance?>(null) }
     var blockTap by remember { mutableStateOf<PlanItem?>(null) }
     var armed by remember { mutableStateOf(false) }
@@ -353,10 +358,18 @@ private fun TodayStep(s: SessionUi, vm: SessionViewModel, snackbar: SnackbarHost
                 if (!s.evening) AssistChip(onClick = vm::openMinimal, label = { Text(stringResource(R.string.chip_minimal)) },
                     leadingIcon = { Icon(painterResource(R.drawable.ic_looks_one), null, Modifier.size(18.dp)) })
             }
-            if (s.plan.nofit.isNotEmpty()) Text(
-                stringResource(R.string.nofit, s.plan.nofit.mapNotNull { s.tasks[it]?.title }.joinToString(", ")),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            // D-94: every task that fits nowhere today, with its length; tap for what to do about it
+            if (s.plan.nofit.any { it in s.tasks }) {
+                Text(stringResource(R.string.nofit_label), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    s.plan.nofit.forEach { id ->
+                        val t = s.tasks[id] ?: return@forEach
+                        AssistChip(onClick = { nofitTap = id }, label = {
+                            Text(listOfNotNull(t.title, t.estimateMin?.let { TaskFormat.duration(c, it) }).joinToString(" · "), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        })
+                    }
+                }
+            }
             if (s.window == null) Text(stringResource(R.string.window_over), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Box(Modifier.weight(1f).padding(top = 8.dp)) {
@@ -365,6 +378,14 @@ private fun TodayStep(s: SessionUi, vm: SessionViewModel, snackbar: SnackbarHost
         }
         HorizontalDivider()
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            // D-92: Undo steps back through the changes of this step, latest first
+            s.undoLabel?.let { last ->
+                val cd = stringResource(R.string.undo_cd, last)
+                androidx.compose.material3.OutlinedIconButton(onClick = vm::undo, modifier = Modifier.padding(end = 8.dp)
+                    .semantics { contentDescription = cd }) {
+                    Icon(painterResource(R.drawable.ic_undo), null)
+                }
+            }
             Box(Modifier.weight(1f)) {
                 when {
                     s.plan.hasWrites -> Text(listOfNotNull(
@@ -383,6 +404,30 @@ private fun TodayStep(s: SessionUi, vm: SessionViewModel, snackbar: SnackbarHost
             }
             Button(onClick = onContinue, enabled = s.canContinue, modifier = Modifier.padding(start = 8.dp)) { Text(stringResource(R.string.continue_)) }
         }
+    }
+
+    nofitTap?.let { id ->
+        val t = s.tasks[id]
+        if (t == null) { nofitTap = null; return@let }
+        val free = remember(id, s.plan) { vm.longestFree() }
+        val canShorten = free >= PlanOps.MIN_BLOCK_MIN
+        AlertDialog(
+            onDismissRequest = { nofitTap = null },
+            title = { Text(stringResource(R.string.nofit_title, t.title)) },
+            text = {
+                Text(if (canShorten) stringResource(R.string.nofit_body, t.estimateMin?.let { TaskFormat.duration(c, it) } ?: "?", TaskFormat.duration(c, free.toInt()))
+                     else stringResource(R.string.nofit_body_none))
+            },
+            confirmButton = {
+                Column(horizontalAlignment = Alignment.End) {
+                    TextButton(onClick = { nofitTap = null; vm.breakDown(id) }) { Text(stringResource(R.string.breakdown_title)) }
+                    if (canShorten) TextButton(onClick = { nofitTap = null; vm.placeShorter(id) }) {
+                        Text(stringResource(R.string.nofit_shorter, TaskFormat.duration(c, (minOf(free, (t.estimateMin ?: 0).toLong()) / 5 * 5).toInt())))
+                    }
+                    TextButton(onClick = { nofitTap = null }) { Text(stringResource(R.string.cancel)) }
+                }
+            },
+        )
     }
 
     if (showAside) AlertDialog(
@@ -718,15 +763,20 @@ private fun YesterdayRow(b: de.kronhardt.vorsatz.data.PlannedBlockEntity, vm: Se
                     )
                 }
             }
-            // optional "took about" for Done / Partly (FR-MON-2), never required
+            // D-96: optional "compared to the plan?" for Done / Partly (FR-MON-2), never required
             if (b.kind == "FULL" && (b.outcome == de.kronhardt.vorsatz.data.BlockOutcome.DONE || b.outcome == de.kronhardt.vorsatz.data.BlockOutcome.PARTIAL)) {
-                val c = LocalContext.current
+                val planned = java.time.Duration.between(b.start, b.end).toMinutes().toInt()
+                val current = de.kronhardt.vorsatz.monitor.Timing.of(planned, b.actualMin)
                 Text(stringResource(R.string.yesterday_took), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(15, 30, 45, 60, 90, 120).forEach { m ->
+                    listOf(
+                        de.kronhardt.vorsatz.monitor.Timing.SHORTER to R.string.timing_shorter,
+                        de.kronhardt.vorsatz.monitor.Timing.AS_PLANNED to R.string.timing_as_planned,
+                        de.kronhardt.vorsatz.monitor.Timing.LONGER to R.string.timing_longer,
+                    ).forEach { (t, label) ->
                         androidx.compose.material3.FilterChip(
-                            selected = b.actualMin == m, onClick = { vm.yesterdayActual(b.id, if (b.actualMin == m) null else m) },
-                            label = { Text(TaskFormat.duration(c, m)) },
+                            selected = current == t, onClick = { vm.yesterdayActual(b.id, if (current == t) null else t.minutes(planned)) },
+                            label = { Text(stringResource(label)) },
                         )
                     }
                 }

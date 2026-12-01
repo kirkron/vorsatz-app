@@ -4,6 +4,15 @@ All notable changes to Vorsatz. Versions follow [semantic versioning](https://se
 
 ## [Unreleased]
 
+- **Undo button in planning (D-92):** adding, setting aside, moving or resizing no longer shows a message each time; a permanent Undo button in the bottom bar steps back through the changes. Remaining messages no longer queue up.
+- **Settings open only what you tap (D-93):** e.g. "Alarm source" shows just that screen with Done, and Back returns to Settings instead of into the setup.
+- **Doesn't fit today (D-94):** every task that's longer than any free time today is listed with its length; tap it to break it down or to plan a shorter block anyway.
+- **Any estimate (D-95):** "Other…" lets you type any length, not only the preset chips.
+- **Check-ins (D-96):** after Done or Partly, the notification asks "compared to the plan?" Shorter / About right / Longer; the Yesterday card asks the same. Time estimates and recurring tasks learn from it.
+- **Check for updates (D-97):** Settings → App opens the website, which tells you whether a newer version is out.
+- Website and READMEs: automatic updates with Obtainium (one-tap "Add to Obtainium" link on the website), and a link to Keep Android Open about Google's planned developer registration for apps outside the Play Store.
+- Website: "how it works" pages for suggestions, time estimates, recurring tasks and the evening reminder (D-98).
+
 ## [0.12.1] – 2026-11-29
 
 - **Quick capture (D-91):** after the first setup, one screen shows how to get a task into Vorsatz from anywhere: the Quick Settings tile (added with one tap on Android 13+), touching and holding the app icon ("New task", new), and sharing. Also under Settings → Quick capture.

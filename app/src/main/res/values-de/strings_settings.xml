@@ -87,4 +87,7 @@ Wenn eine spätere Version die Verarbeitung von Daten ändert, wird diese Erklä
     <string name="import_not_backup">Diese Datei ist keine Vorsatz-Sicherung.</string>
     <string name="import_newer">Diese Sicherung stammt von einem neueren Vorsatz (%1$s). Aktualisiere Vorsatz zuerst.</string>
     <string name="import_failed">Import fehlgeschlagen: %1$s</string>
+    <!-- D-97: update check via the website -->
+    <string name="settings_updates">Nach Updates suchen</string>
+    <string name="settings_updates_sub">Öffnet die Website, die dir sagt, ob es eine neuere Version gibt</string>
 </resources>

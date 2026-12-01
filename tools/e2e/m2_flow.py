@@ -127,8 +127,8 @@ time.sleep(1.5)
 
 step("quick settings tile opens the tunnel")
 adb("shell", "cmd", "statusbar", "add-tile", f"{PKG}/.capture.NewTaskTileService", check=False); time.sleep(1)
-adb("shell", "cmd", "statusbar", "expand-settings"); time.sleep(1.5)
-tap("New task")   # the tile in the Quick Settings panel
+# the tile's position in the panel depends on earlier runs (onboarding_flow removes and re-adds it), so click it directly
+adb("shell", "cmd", "statusbar", "click-tile", f"{PKG}/.capture.NewTaskTileService"); time.sleep(1.5)
 expect("What do you want to get done?", timeout=10)
 adb("shell", "input", "keyevent", "KEYCODE_BACK"); time.sleep(0.8)
 adb("shell", "input", "keyevent", "KEYCODE_BACK"); time.sleep(0.8)

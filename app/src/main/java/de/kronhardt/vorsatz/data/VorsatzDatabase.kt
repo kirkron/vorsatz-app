@@ -38,6 +38,10 @@ interface TaskDao {
     suspend fun occurrencesOf(taskIds: List<Long>): List<OccurrenceEntity>
 
     @Insert suspend fun insertOccurrence(o: OccurrenceEntity): Long
+
+    /** D-96: the check-in's timing arrives after Done; it belongs to the occurrence that Done just recorded. */
+    @Query("UPDATE occurrences SET actualMin = :minutes WHERE id = (SELECT id FROM occurrences WHERE taskId = :taskId ORDER BY id DESC LIMIT 1)")
+    suspend fun setLastOccurrenceActual(taskId: Long, minutes: Int?)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertOccurrences(o: List<OccurrenceEntity>)
     @Query("DELETE FROM occurrences WHERE id = :id") suspend fun deleteOccurrence(id: Long)
 

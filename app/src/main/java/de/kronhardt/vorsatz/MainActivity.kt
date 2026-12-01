@@ -185,6 +185,7 @@ private fun App(
                 breakdownVm,
                 onClose = { overlay = if (breakdownFromSession) Overlay.SESSION else Overlay.NONE },
                 onSaved = { n ->
+                    if (breakdownFromSession) sessionVm.afterBreakdown()   // D-94: the new steps can be suggested
                     overlay = if (breakdownFromSession) Overlay.SESSION else Overlay.NONE
                     todayVm.refresh(); tasksVm.refreshDay()
                 },

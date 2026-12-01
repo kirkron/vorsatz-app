@@ -21,7 +21,7 @@
     <string name="yesterday_open">%1$d open</string>
     <string name="yesterday_emergency">Emergency access used %1$d×.</string>
     <string name="yesterday_note">You can change any answer. Things that didn’t happen go back on your list.</string>
-    <string name="yesterday_took">Took about (optional)</string>
+    <string name="yesterday_took">Compared to the plan (optional)</string>
 
     <!-- Breakdown (FR-TSK-3) -->
     <string name="breakdown_title">Break it down</string>
@@ -57,4 +57,9 @@
     <string name="block_open_task">Open task</string>
     <string name="snack_block_moved">“%1$s” changed in your calendar.</string>
     <string name="snack_block_removed">“%1$s” removed from your calendar.</string>
+    <!-- D-96: timing -->
+    <string name="checkin_timing_title">“%1$s”: compared to the plan?</string>
+    <string name="timing_shorter">Shorter</string>
+    <string name="timing_as_planned">About right</string>
+    <string name="timing_longer">Longer</string>
 </resources>

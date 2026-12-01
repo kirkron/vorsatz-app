@@ -320,6 +320,13 @@ private fun AppPage(vm: LockViewModel, host: SnackbarHostState, open: (SettingsP
             }
         }
         item { SettingRow(R.drawable.ic_event, stringResource(R.string.settings_about), stringResource(R.string.settings_about_sub), onClick = { open(SettingsPage.ABOUT) }) }
+        item {
+            // D-97: no internet permission, so the website does the comparing: it gets this version and says if it's current
+            val ctx = LocalContext.current
+            SettingRow(R.drawable.ic_file_download, stringResource(R.string.settings_updates), stringResource(R.string.settings_updates_sub), onClick = {
+                runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(updateCheckUrl(ctx)))) }
+            })
+        }
         item { SettingRow(R.drawable.ic_list, stringResource(R.string.legal_impressum), null, onClick = { open(SettingsPage.IMPRESSUM) }) }
         item { SettingRow(R.drawable.ic_lock, stringResource(R.string.legal_privacy), null, onClick = { open(SettingsPage.PRIVACY) }) }
         item { SettingRow(R.drawable.ic_list, stringResource(R.string.legal_licenses), stringResource(R.string.legal_licenses_sub), onClick = { open(SettingsPage.LICENSES) }) }
@@ -555,4 +562,10 @@ private fun BackupRows(vm: LockViewModel, host: SnackbarHostState) {
             confirmButton = { TextButton(onClick = { problem = null }) { Text(stringResource(R.string.ok)) } },
         )
     }
+}
+
+/** D-97: the website in the app's language, with the installed version ("0.12.1", without a "-debug" suffix). */
+fun updateCheckUrl(c: android.content.Context): String {
+    val base = if (c.resources.configuration.locales[0].language == "de") "https://kirkron.github.io/vorsatz-app/de/" else "https://kirkron.github.io/vorsatz-app/"
+    return base + "?v=" + BuildConfig.VERSION_NAME.substringBefore('-')
 }

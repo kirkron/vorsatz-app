@@ -191,4 +191,9 @@
     <string name="capture_share_body">Tipp in einer beliebigen App auf Teilen und wähl „Als Aufgabe hinzufügen“: Text, Links und Bilder werden zur Aufgabe.</string>
     <string name="settings_capture">Schnell erfassen</string>
     <string name="settings_capture_sub">Kachel, App-Symbol und Teilen</string>
+    <!-- D-95: any estimate -->
+    <string name="a_other_length">Andere …</string>
+    <string name="q_custom_length">Wie lange dauert es?</string>
+    <string name="unit_hours">Stunden</string>
+    <string name="unit_minutes">Minuten</string>
 </resources>

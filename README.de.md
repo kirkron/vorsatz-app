@@ -47,6 +47,8 @@ Diese Lücke zwischen Vorhaben und Tun kennen wir alle. _Vorsatz_ ist für alle 
 - **Nachsichtig mit dir.** Eine Frage pro Bildschirm, Vorschläge statt einer leeren Seite, ein Minimalmodus für schwere Tage. Große Aufgaben werden klein, und Zeitschätzungen lernen, wie lange Dinge bei dir wirklich dauern. Keine Streaks, kein schlechtes Gewissen, Notfallzugang, wann immer du ihn brauchst.
 - **Privat by Design.** Alles bleibt auf deinem Telefon: kein Konto, kein Server, kein Tracking, keine Internet-Berechtigung. Deine Daten lassen sich als eine Datei exportieren und importieren.
 
+Wie die einzelnen Teile genau funktionieren, mit den echten Regeln und Zahlen: [wie Vorschläge entstehen](https://kirkron.github.io/vorsatz-app/de/so-funktionierts/vorschlaege/), [wie Zeitschätzungen lernen](https://kirkron.github.io/vorsatz-app/de/so-funktionierts/zeitschaetzungen/), [wie sich wiederkehrende Aufgaben anpassen](https://kirkron.github.io/vorsatz-app/de/so-funktionierts/wiederkehrende-aufgaben/) und [wie die Abenderinnerung ihre Uhrzeit findet](https://kirkron.github.io/vorsatz-app/de/so-funktionierts/abenderinnerung/).
+
 ## Die Wissenschaft dahinter.
 
 **Noch am Anfang – und eine Einladung:** _Vorsatz_ baut auf der Forschung unten auf, wurde selbst aber noch nicht untersucht – ob und für wen es hilft, ist noch offen. Probier es ein, zwei Wochen aus und erzähl mir, was geholfen hat und was nicht, per [E-Mail](mailto:kirill.kronhardt@tu-dortmund.de) oder in den [Issues](https://github.com/kirkron/vorsatz-app/issues). Jede Erfahrung prägt, was aus _Vorsatz_ wird.
@@ -62,7 +64,11 @@ Ein geplanter Block ist eine *Durchführungsintention*, im Alltag ein _Vorsatz_:
 3. **Google Play Protect** bietet eventuell an, _Vorsatz_ zu scannen, oder warnt davor, weil die App nicht aus dem Play Store kommt und die Bedienungshilfen nutzen will. Scannen ist kein Problem: _Vorsatz_ hat keinen Internetzugriff und keine Tracker. Meldet es, die App sei blockiert oder unsicher, tippe auf „Weitere Details“ → „Trotzdem installieren“.
 4. Folge der Einrichtung in der App: Kalenderzugriff, die Apps zum Pausieren und die Bedienungshilfe, die das Pausieren übernimmt (sie sieht nur, welche App im Vordergrund ist, nie Bildschirminhalte). Ab Android 13 führt dich die Einrichtung zuerst durch „Eingeschränkte Einstellungen zulassen“; das verlangt Android bei Apps, die nicht aus einem App-Store kommen.
 
-_Vorsatz_ ist in keinem App-Store. Neue Versionen erscheinen als [Releases](https://github.com/kirkron/vorsatz-app/releases) und werden über die alte Version installiert; deine Daten bleiben erhalten.
+_Vorsatz_ ist in keinem App-Store. Neue Versionen erscheinen als [Releases](https://github.com/kirkron/vorsatz-app/releases) und werden über die alte Version installiert; deine Daten bleiben erhalten. In der App sagt dir Einstellungen → App → „Nach Updates suchen“, ob es eine neuere gibt.
+
+**Automatische Updates:** Mit [Obtainium](https://obtainium.imranr.dev/), einer kostenlosen Open-Source-App, die Updates direkt von GitHub installiert, fügst du `https://github.com/kirkron/vorsatz-app` hinzu, und _Vorsatz_ bleibt aktuell. (Auf der [Website](https://kirkron.github.io/vorsatz-app/de/) gibt es dafür im Abschnitt „Installieren“ einen Link zum Antippen.)
+
+**Android offen halten:** _Vorsatz_ kommt zu dir, indem du es von außerhalb des Play Store installierst. Google will ab 2027 verlangen, dass sich alle Android-Entwickler bei Google registrieren, auch für Apps außerhalb des Play Store. [Keep Android Open](https://keepandroidopen.org/de/) erklärt, was das bedeutet und wie du dich dagegen einsetzen kannst.
 
 ## Mehr.
 

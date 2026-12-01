@@ -8,7 +8,7 @@ switched on with `settings put secure`, and only the lock UI itself is driven:
   3. lock again → hold for emergency access → 5 min → Chrome opens; Settings shows the emergency window.
 """
 import os, sys, time
-from ui import finish_foresight, adb, tap, expect, find, swipe, shot, texts, SERIAL
+from ui import finish_foresight, adb, tap, expect, expect_absent, find, swipe, shot, texts, SERIAL
 
 if not SERIAL.startswith("emulator-") and os.environ.get("E2E_ALLOW_DEVICE") != "1":
     sys.exit(f"refusing to run on {SERIAL}: this flow wipes Vorsatz data and changes accessibility settings")
@@ -159,6 +159,18 @@ for _ in range(3):                         # notifications (API 33+), battery, e
     tap("Later") if "Later" in t else tap("Next")
 expect("You can always get out")
 tap("Finish")
+expect("Blocked apps")
+
+step("D-93: a settings row opens only its own steps, and Back leads back to Settings")
+tap("Lock on days without an alarm")
+expect("On days without an alarm, when should the lock start?")
+expect("1 / 3")
+sh("input", "keyevent", "KEYCODE_BACK"); time.sleep(1)
+expect("Blocked apps")                                 # back on the Lock page, not in the tunnel
+tap("Alarm source")
+expect("Which app wakes you?")
+expect_absent("1 / ")                                  # a single screen: no progress
+tap("Done")
 expect("Blocked apps")
 print("\nM5 flow passed (incl. setup tunnel)")
 
