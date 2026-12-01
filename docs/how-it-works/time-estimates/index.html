@@ -25,10 +25,10 @@
   <meta property="og:image:type" content="image/jpeg">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Why everything takes longer than planned – and how to estimate time better.", "description": "The planning fallacy: why we underestimate how long tasks take, and what actually helps – comparing plans with what really happened, a personal correction factor, smaller steps and buffers.", "inLanguage": "en", "url": "https://kirkron.github.io/vorsatz-app/how-it-works/time-estimates/", "author": {"@type": "Person", "name": "Kirill Kronhardt"}, "about": {"@type": "SoftwareApplication", "name": "Vorsatz", "operatingSystem": "Android", "applicationCategory": "ProductivityApplication", "url": "https://kirkron.github.io/vorsatz-app/"}}</script>
-  <link rel="stylesheet" href="../../assets/site.css?v=17">
+  <link rel="stylesheet" href="../../assets/site.css?v=18">
 </head>
 <body>
-<div class="wrap">
+<div class="wrap narrow">
   <header class="top with-brand">
     <a class="brandbar" href="../../"><img src="../../assets/mark.svg" alt="" width="40" height="40"><span>Vorsatz</span></a>
     <nav><a href="../../de/so-funktionierts/zeitschaetzungen/" hreflang="de" lang="de">Deutsch</a><a href="https://github.com/kirkron/vorsatz-app">GitHub</a></nav>
@@ -37,23 +37,33 @@
   <main class="explainer">
     <h1>Why everything takes longer than planned – and how to estimate time better.</h1>
     <p class="lead">Thirty minutes for the email that takes an hour, an afternoon for the report that takes three. If your plans keep running over, you’re not bad at planning: underestimating time is so common that it has a name, the <em>planning fallacy</em>. The good news is that it can be corrected, with feedback rather than willpower.</p>
+    <section class="in-short" aria-labelledby="in-short">
+      <h2 id="in-short">In short.</h2>
+      <ul>
+        <li>Underestimating time is normal. It even has a name: the planning fallacy.</li>
+        <li>After each task, note whether it took less time, about as long, or longer than planned.</li>
+        <li>Plan with your personal factor (the median), not with willpower.</li>
+      </ul>
+    </section>
 
-    <h2>Why we underestimate.</h2>
+    <h2 class="with-icon"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg></span><span>Why we underestimate.</span></h2>
     <p>When we estimate, we imagine the task going smoothly and overlook interruptions, setup and the parts we forgot. We also tend to remember past tasks as shorter than they really were, so experience alone doesn’t fix it. Telling yourself to “be more realistic” rarely helps.</p>
 
-    <h2>What does help.</h2>
+    <h2 class="with-icon"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M22 7h-9v2h9V7zm0 8h-9v2h9v-2zM5.54 11 2 7.46l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41L5.54 11zm0 8L2 15.46l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41L5.54 19z"/></svg></span><span>What does help.</span></h2>
     <ol>
       <li><strong>Compare plan and reality.</strong> After a task, note roughly how it went: shorter, about right or longer than planned. A quick, honest answer is enough; no stopwatch.</li>
       <li><strong>Find your personal factor.</strong> After a handful of tasks, a pattern shows: maybe your 30 minutes tend to be 40. Use the middle value (the median), so one unusual day doesn’t throw it off.</li>
       <li><strong>Plan with it, kindly.</strong> Multiply new estimates by your factor. It isn’t a verdict, just information about how your days really go.</li>
       <li><strong>Make big tasks smaller and leave room.</strong> Small steps are easier to estimate, and a few minutes between blocks absorb what you couldn’t foresee.</li>
     </ol>
-    <p class="cite">Buehler, R., Griffin, D., &amp; Ross, M. (1994). Exploring the “planning fallacy”: Why people underestimate their task completion times. <i>Journal of Personality and Social Psychology, 67</i>(3), 366–381. · Roy, M. M., Christenfeld, N. J. S., &amp; McKenzie, C. R. M. (2005). Underestimating the duration of future events: Memory incorrectly used or memory bias? <i>Psychological Bulletin, 131</i>(5), 738–756.</p>
+    <details class="sources"><summary>Sources.</summary><p class="cite">Buehler, R., Griffin, D., &amp; Ross, M. (1994). Exploring the “planning fallacy”: Why people underestimate their task completion times. <i>Journal of Personality and Social Psychology, 67</i>(3), 366–381. · Roy, M. M., Christenfeld, N. J. S., &amp; McKenzie, C. R. M. (2005). Underestimating the duration of future events: Memory incorrectly used or memory bias? <i>Psychological Bulletin, 131</i>(5), 738–756.</p></details>
 
 
-    <h2>How <i>Vorsatz</i> does it.</h2>
+    <h2 class="with-icon"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M17 1.01 7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg></span><span>How <i>Vorsatz</i> does it.</span></h2>
     <ul>
-      <li><strong>A short check-in after each block:</strong> a silent notification asks how it went, Done, Partly or Not done. After Done or Partly, it asks once more: compared to the plan, Shorter, About right or Longer? Both are optional. Unanswered check-ins disappear after 12 hours and show up the next morning on the Yesterday screen, where answers can also be changed.</li>
+      <li><strong>A short check-in after each block:</strong> a silent notification asks how it went: Done, Partly or Not done.</li>
+      <li><strong>One more question:</strong> after Done or Partly, it asks “compared to the plan?”: Shorter, About right or Longer. Both answers are optional.</li>
+      <li><strong>Missed one?</strong> Unanswered check-ins disappear after 12 hours and show up the next morning on the Yesterday screen. You can change answers there, too.</li>
       <li><strong>What it records:</strong> “shorter” counts as about three quarters of the block, “about right” as the block, “longer” as about one and a half times the block. Without an answer, the block counts as planned.</li>
       <li><strong>When it offers a factor:</strong> after at least 10 answers (Done or Partly, for tasks with an estimate), it takes the median ratio of time taken to time estimated. If that differs from the current factor by at least 10 %, the Today screen offers it, for example “your 30 minutes tend to be 40”.</li>
       <li><strong>You decide:</strong> only if you accept do suggestions plan with it. If you decline, it asks again only after 10 more answers. You can reset it under Settings → Planning.</li>

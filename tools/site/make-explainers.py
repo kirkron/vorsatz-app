@@ -50,7 +50,9 @@ P[('en', 'suggestions')] = dict(
     <h2>How {V} does it.</h2>
     <p>Every morning, {V} does the first three steps for you and offers the result as suggestions in your calendar. Nothing is written until you add it. No black box and no AI, just these rules:</p>
     <ul>
-      <li><strong>Which tasks:</strong> open tasks from your list; recurring tasks a few days before they’re due (their lead time); tasks that need planning first, as a 30-minute block “Plan: …”. Not included: tasks that already have a block today, and tasks whose smaller steps are still open (the steps come instead).</li>
+      <li><strong>Which tasks:</strong> open tasks from your list, and recurring tasks a few days before they’re due (their lead time).</li>
+      <li><strong>Tasks that need planning first</strong> come as a 30-minute block “Plan: …”.</li>
+      <li><strong>Not included:</strong> tasks that already have a block today, and tasks whose smaller steps are still open (the steps come instead).</li>
       <li><strong>Free time:</strong> all calendars you’ve switched on, 5 minutes of room around every appointment, gaps under 15 minutes ignored, between 8:00 and 22:00.</li>
       <li><strong>Length:</strong> your estimate rounded up to 5 minutes, or 30 minutes without one, times your learned factor if you accepted one (see <a href="{{estimates}}">why everything takes longer than planned</a>).</li>
       <li><strong>Placement:</strong> by score, each into the earliest gap where it fits, four at a time; “Suggestion” adds the next one.</li>
@@ -92,7 +94,9 @@ P[('de', 'suggestions')] = dict(
     <h2>So macht es {V}.</h2>
     <p>Jeden Morgen erledigt {V} die ersten drei Schritte für dich und bietet das Ergebnis als Vorschläge in deinem Kalender an. Eingetragen wird nichts, bevor du es selbst einträgst. Keine Blackbox und keine KI, nur diese Regeln:</p>
     <ul>
-      <li><strong>Welche Aufgaben:</strong> offene Aufgaben aus deiner Liste; wiederkehrende schon ein paar Tage vor ihrer Fälligkeit (ihre Vorlaufzeit); Aufgaben, die erst geplant werden müssen, als 30-Minuten-Block „Planen: …“. Nicht dabei: Aufgaben, die heute schon einen Block haben, und Aufgaben, deren kleinere Schritte noch offen sind (dann kommen die Schritte).</li>
+      <li><strong>Welche Aufgaben:</strong> offene Aufgaben aus deiner Liste und wiederkehrende schon ein paar Tage vor ihrer Fälligkeit (ihre Vorlaufzeit).</li>
+      <li><strong>Aufgaben, die erst geplant werden müssen,</strong> kommen als 30-Minuten-Block „Planen: …“.</li>
+      <li><strong>Nicht dabei:</strong> Aufgaben, die heute schon einen Block haben, und Aufgaben, deren kleinere Schritte noch offen sind (dann kommen die Schritte).</li>
       <li><strong>Freie Zeit:</strong> alle Kalender, die du eingeschaltet hast, 5 Minuten Luft um jeden Termin, Lücken unter 15 Minuten zählen nicht, zwischen 8 und 22 Uhr.</li>
       <li><strong>Dauer:</strong> deine Schätzung, aufgerundet auf 5 Minuten, ohne Schätzung 30 Minuten – mal deinem gelernten Faktor, falls du einen angenommen hast (siehe <a href="{{estimates}}">warum alles länger dauert als geplant</a>).</li>
       <li><strong>Platzierung:</strong> nach Punkten, jede in die früheste Lücke, in die sie passt, vier auf einmal; „Vorschlag“ holt den nächsten.</li>
@@ -121,7 +125,7 @@ P[('en', 'lookahead')] = dict(
  lead='Some things only feel real once they’re here: the dentist next Tuesday, the deadline in two weeks, the birthday you still need a present for. Often called <em>time blindness</em>, it means things sneak up on you and preparation starts too late. The answer isn’t a bigger calendar, but a short, regular look at the right few days.',
  strategy='''
     <h2>Why the future is easy to miss.</h2>
-    <p>Remembering to do something later is its own kind of memory, <em>prospective memory</em>, and it depends on cues: something has to bring the future to mind at the right moment. A full weekly review is a lot to ask on a busy morning, and an app badge is easy to ignore. Time perception also differs between people; for some, for example many with ADHD, durations and distances in time are especially hard to judge.</p>
+    <p>Remembering to do something later is its own kind of memory, <em>prospective memory</em>, and it depends on cues: something has to bring the future to mind at the right moment. A full weekly review is a lot to ask on a busy morning, and an app badge is easy to ignore. Time perception also differs between people: a meta-analysis found that children and adolescents with ADHD judge durations less accurately than their peers.</p>
 
     <h2>A look-ahead that fits into the morning.</h2>
     <ol>
@@ -139,7 +143,8 @@ P[('en', 'lookahead')] = dict(
       <li><strong>Four sections:</strong> tomorrow, in 1 week, in 2 weeks and in 4 weeks, each with that day’s appointments.</li>
       <li><strong>Due by then:</strong> open tasks whose deadline falls on or before a section’s day (and after the previous one) show up there, so every task appears once, where it matters.</li>
       <li><strong>Preparation:</strong> the + next to an appointment adds a prep task (“Prepare: …”) with that day as its deadline, so it competes in your morning suggestions in time. “Task for this day” adds any other task due that day.</li>
-      <li><strong>One quick question:</strong> at the end, “When is …?” about one of the appointments, answered with Tomorrow / In 1, 2 or 4 weeks. A wrong answer simply brings a different appointment; no score, no streak. Without an appointment to ask about, scrolling to the end is enough.</li>
+      <li><strong>One quick question:</strong> at the end, “When is …?” about one of the appointments, answered with Tomorrow / In 1, 2 or 4 weeks.</li>
+      <li><strong>No score, no streak:</strong> a wrong answer simply brings a different appointment. Without an appointment to ask about, scrolling to the end is enough.</li>
     </ul>
     <p>Then you’re done, and if the apps that pull you away were paused, they’re back.</p>
 ''')
@@ -150,7 +155,7 @@ P[('de', 'lookahead')] = dict(
  lead='Manches fühlt sich erst echt an, wenn es da ist: der Zahnarzt am nächsten Dienstag, die Frist in zwei Wochen, der Geburtstag, für den noch ein Geschenk fehlt. Oft <em>Zeitblindheit</em> genannt, heißt das: Dinge überraschen dich, und die Vorbereitung beginnt zu spät. Die Antwort ist kein größerer Kalender, sondern ein kurzer, regelmäßiger Blick auf die richtigen paar Tage.',
  strategy='''
     <h2>Warum die Zukunft so leicht untergeht.</h2>
-    <p>Sich daran zu erinnern, später etwas zu tun, ist eine eigene Art von Gedächtnis – das <em>prospektive Gedächtnis</em> –, und es braucht Hinweisreize: Irgendetwas muss dir die Zukunft im richtigen Moment ins Bewusstsein holen. Ein kompletter Wochenrückblick ist an einem vollen Morgen viel verlangt, und ein App-Symbol mit Zähler ist leicht zu übersehen. Dazu kommt: Zeit wird unterschiedlich wahrgenommen; manchen, etwa vielen Menschen mit ADHS, fällt es besonders schwer, Dauern und zeitliche Abstände einzuschätzen.</p>
+    <p>Sich daran zu erinnern, später etwas zu tun, ist eine eigene Art von Gedächtnis – das <em>prospektive Gedächtnis</em> –, und es braucht Hinweisreize: Irgendetwas muss dir die Zukunft im richtigen Moment ins Bewusstsein holen. Ein kompletter Wochenrückblick ist an einem vollen Morgen viel verlangt, und ein App-Symbol mit Zähler ist leicht zu übersehen. Dazu kommt: Zeit wird unterschiedlich wahrgenommen. Eine Metaanalyse fand, dass Kinder und Jugendliche mit ADHS Zeitdauern ungenauer einschätzen als Gleichaltrige.</p>
 
     <h2>Ein Blick voraus, der in den Morgen passt.</h2>
     <ol>
@@ -168,7 +173,8 @@ P[('de', 'lookahead')] = dict(
       <li><strong>Vier Abschnitte:</strong> morgen, in 1 Woche, in 2 Wochen und in 4 Wochen, jeweils mit den Terminen dieses Tages.</li>
       <li><strong>Bis dahin fällig:</strong> Offene Aufgaben, deren Frist auf den Tag eines Abschnitts oder davor fällt (und nach dem vorigen), stehen dort – so taucht jede Aufgabe einmal auf, an der Stelle, an der sie zählt.</li>
       <li><strong>Vorbereitung:</strong> Das + neben einem Termin legt eine Vorbereitungsaufgabe an („Vorbereiten: …“) mit diesem Tag als Frist, sodass sie rechtzeitig in deinen Morgenvorschlägen mitläuft. „Aufgabe für diesen Tag“ legt jede andere Aufgabe an, die an diesem Tag fällig ist.</li>
-      <li><strong>Eine kurze Frage:</strong> Zum Schluss „Wann ist …?“ zu einem der Termine, mit den Antworten Morgen / In 1, 2 oder 4 Wochen. Eine falsche Antwort bringt einfach einen anderen Termin; keine Punkte, keine Serie. Gibt es keinen Termin zum Fragen, reicht es, bis zum Ende zu scrollen.</li>
+      <li><strong>Eine kurze Frage:</strong> Zum Schluss „Wann ist …?“ zu einem der Termine, mit den Antworten Morgen / In 1, 2 oder 4 Wochen.</li>
+      <li><strong>Keine Punkte, keine Serie:</strong> Eine falsche Antwort bringt einfach einen anderen Termin. Gibt es keinen Termin zum Fragen, reicht es, bis zum Ende zu scrollen.</li>
     </ul>
     <p>Dann bist du fertig – und falls die Apps, die dich sonst wegziehen, pausiert waren, sind sie wieder da.</p>
 ''')
@@ -195,7 +201,9 @@ P[('en', 'estimates')] = dict(
  how=f'''
     <h2>How {V} does it.</h2>
     <ul>
-      <li><strong>A short check-in after each block:</strong> a silent notification asks how it went, Done, Partly or Not done. After Done or Partly, it asks once more: compared to the plan, Shorter, About right or Longer? Both are optional. Unanswered check-ins disappear after 12 hours and show up the next morning on the Yesterday screen, where answers can also be changed.</li>
+      <li><strong>A short check-in after each block:</strong> a silent notification asks how it went: Done, Partly or Not done.</li>
+      <li><strong>One more question:</strong> after Done or Partly, it asks “compared to the plan?”: Shorter, About right or Longer. Both answers are optional.</li>
+      <li><strong>Missed one?</strong> Unanswered check-ins disappear after 12 hours and show up the next morning on the Yesterday screen. You can change answers there, too.</li>
       <li><strong>What it records:</strong> “shorter” counts as about three quarters of the block, “about right” as the block, “longer” as about one and a half times the block. Without an answer, the block counts as planned.</li>
       <li><strong>When it offers a factor:</strong> after at least 10 answers (Done or Partly, for tasks with an estimate), it takes the median ratio of time taken to time estimated. If that differs from the current factor by at least 10 %, the Today screen offers it, for example “your 30 minutes tend to be 40”.</li>
       <li><strong>You decide:</strong> only if you accept do suggestions plan with it. If you decline, it asks again only after 10 more answers. You can reset it under Settings → Planning.</li>
@@ -223,7 +231,9 @@ P[('de', 'estimates')] = dict(
  how=f'''
     <h2>So macht es {V}.</h2>
     <ul>
-      <li><strong>Eine kurze Rückfrage nach jedem Block:</strong> Eine lautlose Benachrichtigung fragt, wie es lief – Erledigt, Teilweise oder Nicht erledigt. Nach Erledigt oder Teilweise fragt sie noch einmal: Im Vergleich zum Plan – Kürzer, Wie geplant oder Länger? Beides ist freiwillig. Unbeantwortete Rückfragen verschwinden nach 12 Stunden und tauchen am nächsten Morgen auf dem Bildschirm „Gestern“ auf, wo sich Antworten auch ändern lassen.</li>
+      <li><strong>Eine kurze Rückfrage nach jedem Block:</strong> Eine lautlose Benachrichtigung fragt, wie es lief: Erledigt, Teilweise oder Nicht erledigt.</li>
+      <li><strong>Noch eine Frage:</strong> Nach Erledigt oder Teilweise fragt sie „Im Vergleich zum Plan?“: Kürzer, Wie geplant oder Länger. Beide Antworten sind freiwillig.</li>
+      <li><strong>Eine verpasst?</strong> Unbeantwortete Rückfragen verschwinden nach 12 Stunden und tauchen am nächsten Morgen auf dem Bildschirm „Gestern“ auf. Dort kannst du Antworten auch ändern.</li>
       <li><strong>Was festgehalten wird:</strong> „Kürzer“ zählt als etwa drei Viertel des Blocks, „Wie geplant“ als der Block, „Länger“ als etwa das Anderthalbfache. Ohne Antwort zählt der Block wie geplant.</li>
       <li><strong>Wann es einen Faktor anbietet:</strong> Nach mindestens 10 Antworten (Erledigt oder Teilweise, bei Aufgaben mit Schätzung) bildet es den Median aus gebrauchter zu geschätzter Zeit. Weicht er um mindestens 10 % vom aktuellen Faktor ab, bietet der Heute-Bildschirm ihn an, etwa „Deine 30 Minuten werden meist 40“.</li>
       <li><strong>Du entscheidest:</strong> Nur wenn du zustimmst, planen Vorschläge damit. Lehnst du ab, fragt es erst nach 10 weiteren Antworten wieder. Zurücksetzen kannst du ihn unter Einstellungen → Planung.</li>
@@ -332,7 +342,8 @@ P[('en', 'evening')] = dict(
     <h2>How {V} does it.</h2>
     <ul>
       <li><strong>The reminder:</strong> one notification in the evening, “Plan tomorrow now?”, with Plan tomorrow, In 30 min and Dismiss. “In 30 min” asks once more, and that’s it. If tomorrow is already planned, there’s no reminder at all.</li>
-      <li><strong>Its time:</strong> {V} notes when you start planning tomorrow in the evening, however you start it, and reminds you at the median of your last 7 evening start times, so one late night doesn’t move it much. It always stays between 17:00 and 23:00, and comes at 20:00 until there are 3 evenings to go on.</li>
+      <li><strong>Its time:</strong> {V} notes when you start planning tomorrow in the evening, however you start it. The reminder comes at the median of your last 7 start times, so one late night doesn’t move it much.</li>
+      <li><strong>Its limits:</strong> always between 17:00 and 23:00; at 20:00 until there are 3 evenings to go on.</li>
       <li><strong>Your control:</strong> Settings → Planning shows the current time and whether it’s learned; you can reset it there.</li>
       <li><strong>The morning after:</strong> instead of a whole planning session, a short re-check (has anything changed overnight?), then the look ahead, and you’re done.</li>
     </ul>
@@ -359,11 +370,54 @@ P[('de', 'evening')] = dict(
     <h2>So macht es {V}.</h2>
     <ul>
       <li><strong>Die Erinnerung:</strong> eine Benachrichtigung am Abend, „Morgen jetzt planen?“, mit Morgen planen, In 30 Min. und Schließen. „In 30 Min.“ fragt noch ein einziges Mal, mehr nicht. Ist morgen schon geplant, kommt gar keine Erinnerung.</li>
-      <li><strong>Ihre Uhrzeit:</strong> {V} merkt sich, wann du abends mit der Planung für morgen anfängst – egal wie – und erinnert dich zum Median deiner letzten 7 abendlichen Startzeiten. Ein einzelner später Abend verschiebt sie also kaum. Sie bleibt immer zwischen 17 und 23 Uhr und kommt um 20 Uhr, solange es noch keine 3 Abende gibt.</li>
+      <li><strong>Ihre Uhrzeit:</strong> {V} merkt sich, wann du abends mit der Planung für morgen anfängst – egal wie. Die Erinnerung kommt zum Median deiner letzten 7 Startzeiten; ein einzelner später Abend verschiebt sie also kaum.</li>
+      <li><strong>Ihre Grenzen:</strong> immer zwischen 17 und 23 Uhr; um 20 Uhr, solange es noch keine 3 Abende gibt.</li>
       <li><strong>Deine Kontrolle:</strong> Unter Einstellungen → Planung siehst du die aktuelle Uhrzeit und ob sie gelernt ist; dort kannst du sie auch zurücksetzen.</li>
       <li><strong>Am Morgen danach:</strong> statt einer ganzen Planung ein kurzer Abgleich (hat sich über Nacht etwas geändert?), dann der Blick voraus, und fertig.</li>
     </ul>
 ''')
+
+SUMMARY = {
+ ('en', 'suggestions'): ['A to-do list says what, not when. A time and a place make starting far more likely.', 'Plan from real free time, pick by urgency, and give each task its own block.', 'If something doesn’t fit today, break it down or plan a shorter block.'],
+ ('de', 'suggestions'): ['Eine To-do-Liste sagt, was – nicht, wann. Uhrzeit und Ort machen das Anfangen viel wahrscheinlicher.', 'Plane von echter freier Zeit aus, wähl nach Dringlichkeit und gib jeder Aufgabe einen eigenen Block.', 'Passt etwas heute nicht, teil es auf oder plan einen kürzeren Block.'],
+ ('en', 'lookahead'): ['Time blindness: the future feels unreal until it’s here, so things sneak up on you.', 'Every day, glance at tomorrow and the same weekday in 1, 2 and 4 weeks.', 'Turn appointments into prep tasks early, and recall one date instead of rereading.'],
+ ('de', 'lookahead'): ['Zeitblindheit: Die Zukunft fühlt sich erst echt an, wenn sie da ist – also überrascht sie dich.', 'Schau jeden Tag auf morgen und denselben Wochentag in 1, 2 und 4 Wochen.', 'Mach aus Terminen früh Vorbereitungsaufgaben und ruf ein Datum ab, statt es nachzulesen.'],
+ ('en', 'estimates'): ['Underestimating time is normal. It even has a name: the planning fallacy.', 'After each task, note whether it took less time, about as long, or longer than planned.', 'Plan with your personal factor (the median), not with willpower.'],
+ ('de', 'estimates'): ['Zeit zu unterschätzen ist normal. Es hat sogar einen Namen: Planungsfehlschluss.', 'Halt nach jeder Aufgabe fest, ob sie kürzer, wie geplant oder länger gedauert hat.', 'Plan mit deinem persönlichen Faktor (dem Median), nicht mit Willenskraft.'],
+ ('en', 'recurring'): ['A recurring task that’s often late needs a different plan, not more willpower.', 'Start earlier, allow realistic time, or space it out.', 'Adjust after a few rounds, not after every one.'],
+ ('de', 'recurring'): ['Eine wiederkehrende Aufgabe, die oft zu spät dran ist, braucht einen anderen Plan, nicht mehr Willenskraft.', 'Früher anfangen, realistische Zeit einplanen oder mehr Abstand lassen.', 'Nach ein paar Runden anpassen, nicht nach jeder.'],
+ ('en', 'evening'): ['Plan tomorrow in the evening, and the morning starts with doing, not deciding.', 'Keep it to about five minutes, at a time that fits your rhythm.', 'One reminder at most; in the morning, just a quick check.'],
+ ('de', 'evening'): ['Plan morgen schon am Abend, dann beginnt der Morgen mit Tun statt mit Entscheiden.', 'Halt es bei etwa fünf Minuten, zu einer Uhrzeit, die zu deinem Rhythmus passt.', 'Höchstens eine Erinnerung; am Morgen nur ein kurzer Abgleich.'],
+}
+
+# Material icons (Apache 2.0) as visual anchors in front of the section headings (D-100)
+ICON = {
+    'why': 'M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z',
+    'steps': 'M22 7h-9v2h9V7zm0 8h-9v2h9v-2zM5.54 11 2 7.46l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41L5.54 11zm0 8L2 15.46l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41L5.54 19z',
+    'how': 'M17 1.01 7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z',
+}
+SHOT = {'suggestions': ('2-planning', {'en': 'Planning: the day’s calendar with an added block and suggestions from the task list', 'de': 'Planung: der Kalender des Tages mit einem eingetragenen Block und Vorschlägen aus der Aufgabenliste'}),
+        'lookahead': ('3-look-ahead', {'en': 'Looking ahead: tomorrow, in 1 week and in 2 weeks, with a task due by then', 'de': 'Vorausschauen: morgen, in 1 Woche und in 2 Wochen, mit einer bis dahin fälligen Aufgabe'})}
+
+
+def icon_h2(svg_path):
+    return f'<h2 class="with-icon"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="{svg_path}"/></svg></span>'
+
+
+def enhance(lang, topic, strategy, how, root):
+    """Sources fold out under their section; icons in front of the headings; a screenshot where one shows it."""
+    src = 'Sources.' if lang == 'en' else 'Quellen.'
+    strategy = re.sub(r'<p class="cite">(.*?)</p>', lambda m: f'<details class="sources"><summary>{src}</summary><p class="cite">{m.group(1)}</p></details>', strategy, flags=re.S)
+    kinds = iter(['why', 'steps'])
+    # the heading text gets its own span, so a flex heading keeps "How <i>Vorsatz</i> does it." on one line
+    strategy = re.sub(r'<h2>(.*?)</h2>', lambda m: icon_h2(ICON[next(kinds, 'steps')]) + f'<span>{m.group(1)}</span></h2>', strategy)
+    how = re.sub(r'<h2>(.*?)</h2>', lambda m: icon_h2(ICON['how']) + f'<span>{m.group(1)}</span></h2>', how, count=1)
+    if topic in SHOT:
+        name, alt = SHOT[topic]
+        img = f'{root}screenshots/{name}{"-de" if lang == "de" else ""}.png'
+        how = re.sub(r'</h2>\n', lambda m: m.group(0) + f'    <figure class="shot"><img src="{img}" width="360" height="808" loading="lazy" alt="{alt[lang]}"></figure>\n', how, count=1)
+    return strategy, how
+
 
 L = {
  'en': dict(home='Home', other='Deutsch', dl='Download for Android', more='More planning strategies.',
@@ -394,6 +448,9 @@ def page(lang, topic):
     home = rel(path, '' if lang == 'en' else 'de/')
     links = {k: rel(path, SLUG[lang][k]) for k in TOPICS}
     fill = lambda s: re.sub(r'\{(\w+)\}', lambda m: links.get(m.group(1), m.group(0)), s)
+    strategy, how = enhance(lang, topic, p['strategy'], fill(p['how']), root)
+    short = 'In short.' if lang == 'en' else 'Kurz gesagt.'
+    summary = '\n'.join(f'        <li>{x}</li>' for x in SUMMARY[(lang, topic)])
     nav = '\n'.join(f'      <li><a href="{links[k]}">{NAV[lang][k]}</a></li>' for k in TOPICS if k != topic)
     title = f'{p["title"]} – Vorsatz'
     en_url, de_url = SITE + SLUG['en'][topic], SITE + SLUG['de'][topic]
@@ -431,7 +488,7 @@ def page(lang, topic):
   <link rel="stylesheet" href="{root}assets/site.css?v={CSSV}">
 </head>
 <body>
-<div class="wrap">
+<div class="wrap narrow">
   <header class="top with-brand">
     <a class="brandbar" href="{home}"><img src="{root}assets/mark.svg" alt="" width="40" height="40"><span>Vorsatz</span></a>
     <nav><a href="{rel(path, SLUG[other][topic])}" hreflang="{other}" lang="{other}">{t['other']}</a><a href="https://github.com/kirkron/vorsatz-app">GitHub</a></nav>
@@ -440,8 +497,14 @@ def page(lang, topic):
   <main class="explainer">
     <h1>{p['h1']}</h1>
     <p class="lead">{p['lead']}</p>
-{p['strategy']}
-{fill(p['how'])}
+    <section class="in-short" aria-labelledby="in-short">
+      <h2 id="in-short">{short}</h2>
+      <ul>
+{summary}
+      </ul>
+    </section>
+{strategy}
+{how}
     <p class="note">{t['note']}</p>
 
     <section class="cta-band">

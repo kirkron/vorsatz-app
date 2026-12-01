@@ -25,10 +25,10 @@
   <meta property="og:image:type" content="image/jpeg">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Plan your day from your to-do list: time blocking, step by step.", "description": "A to-do list says what, not when. How to turn it into a realistic day plan with time blocking: real free time, priorities by deadline, a time for every task, and what to do with tasks that don’t fit.", "inLanguage": "en", "url": "https://kirkron.github.io/vorsatz-app/how-it-works/suggestions/", "author": {"@type": "Person", "name": "Kirill Kronhardt"}, "about": {"@type": "SoftwareApplication", "name": "Vorsatz", "operatingSystem": "Android", "applicationCategory": "ProductivityApplication", "url": "https://kirkron.github.io/vorsatz-app/"}}</script>
-  <link rel="stylesheet" href="../../assets/site.css?v=17">
+  <link rel="stylesheet" href="../../assets/site.css?v=18">
 </head>
 <body>
-<div class="wrap">
+<div class="wrap narrow">
   <header class="top with-brand">
     <a class="brandbar" href="../../"><img src="../../assets/mark.svg" alt="" width="40" height="40"><span>Vorsatz</span></a>
     <nav><a href="../../de/so-funktionierts/vorschlaege/" hreflang="de" lang="de">Deutsch</a><a href="https://github.com/kirkron/vorsatz-app">GitHub</a></nav>
@@ -37,24 +37,35 @@
   <main class="explainer">
     <h1>Plan your day from your to-do list: time blocking, step by step.</h1>
     <p class="lead">A to-do list tells you <em>what</em>, but not <em>when</em>. That’s where good intentions get stuck: the list is long, the day is short, and deciding what to start feels like the hardest task of all. Time blocking turns the list into a plan: each task gets its own time in your calendar.</p>
+    <section class="in-short" aria-labelledby="in-short">
+      <h2 id="in-short">In short.</h2>
+      <ul>
+        <li>A to-do list says what, not when. A time and a place make starting far more likely.</li>
+        <li>Plan from real free time, pick by urgency, and give each task its own block.</li>
+        <li>If something doesn’t fit today, break it down or plan a shorter block.</li>
+      </ul>
+    </section>
 
-    <h2>Why a list alone doesn’t get things done.</h2>
+    <h2 class="with-icon"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg></span><span>Why a list alone doesn’t get things done.</span></h2>
     <p>Deciding what to do and when is a decision of its own, and often the step where everything stalls. A plan that names a time and a place (“at 9:00, at my desk, I start the report”) is an <em>implementation intention</em>: it hands the decision to the moment itself, which makes it considerably more likely to happen.</p>
 
-    <h2>Time blocking in four steps.</h2>
+    <h2 class="with-icon"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M22 7h-9v2h9V7zm0 8h-9v2h9v-2zM5.54 11 2 7.46l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41L5.54 11zm0 8L2 15.46l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41L5.54 19z"/></svg></span><span>Time blocking in four steps.</span></h2>
     <ol>
       <li><strong>Start from real free time.</strong> Look at your calendar, not your hopes: appointments, travel, and a few minutes of breathing room around each of them. Gaps of a few minutes don’t count.</li>
       <li><strong>Pick by urgency, not by mood.</strong> Deadlines first, weighted by how much work is left per remaining day; then what’s due again; then what has waited the longest.</li>
       <li><strong>Give each task a block.</strong> A start time and a length, in the first gap where it fits. Fewer, realistic blocks beat a packed day.</li>
       <li><strong>Make big things small.</strong> If a task fits nowhere today, don’t drop it silently: break it into smaller steps, or work on it in a shorter block.</li>
     </ol>
-    <p class="cite">Gollwitzer, P. M., &amp; Sheeran, P. (2006). Implementation intentions and goal achievement: A meta-analysis of effects and processes. <i>Advances in Experimental Social Psychology, 38</i>, 69–119.</p>
+    <details class="sources"><summary>Sources.</summary><p class="cite">Gollwitzer, P. M., &amp; Sheeran, P. (2006). Implementation intentions and goal achievement: A meta-analysis of effects and processes. <i>Advances in Experimental Social Psychology, 38</i>, 69–119.</p></details>
 
 
-    <h2>How <i>Vorsatz</i> does it.</h2>
+    <h2 class="with-icon"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M17 1.01 7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg></span><span>How <i>Vorsatz</i> does it.</span></h2>
+    <figure class="shot"><img src="../../screenshots/2-planning.png" width="360" height="808" loading="lazy" alt="Planning: the day’s calendar with an added block and suggestions from the task list"></figure>
     <p>Every morning, <i>Vorsatz</i> does the first three steps for you and offers the result as suggestions in your calendar. Nothing is written until you add it. No black box and no AI, just these rules:</p>
     <ul>
-      <li><strong>Which tasks:</strong> open tasks from your list; recurring tasks a few days before they’re due (their lead time); tasks that need planning first, as a 30-minute block “Plan: …”. Not included: tasks that already have a block today, and tasks whose smaller steps are still open (the steps come instead).</li>
+      <li><strong>Which tasks:</strong> open tasks from your list, and recurring tasks a few days before they’re due (their lead time).</li>
+      <li><strong>Tasks that need planning first</strong> come as a 30-minute block “Plan: …”.</li>
+      <li><strong>Not included:</strong> tasks that already have a block today, and tasks whose smaller steps are still open (the steps come instead).</li>
       <li><strong>Free time:</strong> all calendars you’ve switched on, 5 minutes of room around every appointment, gaps under 15 minutes ignored, between 8:00 and 22:00.</li>
       <li><strong>Length:</strong> your estimate rounded up to 5 minutes, or 30 minutes without one, times your learned factor if you accepted one (see <a href="../../how-it-works/time-estimates/">why everything takes longer than planned</a>).</li>
       <li><strong>Placement:</strong> by score, each into the earliest gap where it fits, four at a time; “Suggestion” adds the next one.</li>

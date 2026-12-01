@@ -221,3 +221,18 @@ main.explainer > .lead, main.article > .lead { margin: 0 0 8px; color: var(--mut
 .explainer ol { padding-left: 1.4em; }
 .explainer ol li { margin: 8px 0; }
 @media (max-width: 520px) { main.explainer > h1, main.article > h1 { margin-top: 28px; font-size: 1.875rem; } }
+
+/* D-100: readability of content pages (W3C COGA: short chunks, a summary first, help to focus; ~65–70 characters per line) */
+.wrap.narrow { max-width: calc(44rem + 32px); }
+main.explainer > .lead, main.article > .lead { color: var(--text); }
+.in-short { margin: 24px 0 8px; padding: 18px 22px; border-radius: 20px; background: var(--surface); border-left: 6px solid var(--violet); }
+.in-short h2 { margin: 0 0 8px; font-size: 1.25rem; }
+.in-short ul { margin: 0; padding-left: 1.2em; }
+.in-short li { margin: 4px 0; }
+h2.with-icon { display: flex; align-items: center; gap: 14px; }
+h2.with-icon .icon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px;
+  color: #fff; background: linear-gradient(135deg, var(--violet), var(--dusk)); }
+details.sources { margin: 6px 0 0; font-size: 0.9375rem; color: var(--muted); }
+details.sources summary { cursor: pointer; width: fit-content; }
+details.sources .cite { margin: 6px 0 0; }
+main.explainer figure.shot, main.article figure.shot { margin: 16px 0; }

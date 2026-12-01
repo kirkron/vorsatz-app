@@ -12,7 +12,8 @@ All notable changes to Vorsatz. Versions follow [semantic versioning](https://se
 - **Check for updates (D-97):** Settings → App opens the website, which tells you whether a newer version is out. "Automatic updates" next to it adds Vorsatz to Obtainium.
 - **Move suggestions without dragging (D-99):** tap a suggestion for Earlier / Later, Add and Not today, like an added block.
 - Website and READMEs: automatic updates with Obtainium (one-tap "Add to Obtainium" link on the website), and a link to Keep Android Open about Google's planned developer registration for apps outside the Play Store.
-- Website: planning-strategy pages, each with how _Vorsatz_ applies it: planning your day from your to-do list, a look-ahead against time blindness, why everything takes longer than planned, recurring tasks you keep putting off, planning tomorrow tonight (D-98, D-100). These and the ADHD page have a slim header and the download at the end.
+- Website: planning-strategy pages, each with how _Vorsatz_ applies it: planning your day from your to-do list, a look-ahead against time blindness, why everything takes longer than planned, recurring tasks you keep putting off, planning tomorrow tonight (D-98, D-100). These and the ADHD page have a slim header and the download at the end. They start with an "In short." summary, use a narrower text column, icons in front of section headings and fold-out sources.
+- Website and READMEs: all references checked against Crossref/PubMed; incomplete citations completed, and three statements narrowed to what the cited studies show.
 
 ## [0.12.1] – 2026-11-29
 
