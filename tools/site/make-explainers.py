@@ -48,7 +48,7 @@ P[('en', 'suggestions')] = dict(
 ''',
  how=f'''
     <h2>How {V} does it.</h2>
-    <p>Every morning, {V} does the first three steps for you and offers the result as suggestions in your calendar. Nothing is written until you add it. No black box and no AI, just these rules:</p>
+    <p>It takes the first three steps off your hands and shows the result as suggestions in your calendar. Nothing is written until you add it. No black box and no AI, just these rules:</p>
     <ul>
       <li><strong>Which tasks:</strong> open tasks from your list, and recurring tasks a few days before they’re due (their lead time).</li>
       <li><strong>Tasks that need planning first</strong> come as a 30-minute block “Plan: …”.</li>
@@ -92,7 +92,7 @@ P[('de', 'suggestions')] = dict(
 ''',
  how=f'''
     <h2>So macht es {V}.</h2>
-    <p>Jeden Morgen erledigt {V} die ersten drei Schritte für dich und bietet das Ergebnis als Vorschläge in deinem Kalender an. Eingetragen wird nichts, bevor du es selbst einträgst. Keine Blackbox und keine KI, nur diese Regeln:</p>
+    <p>Die ersten drei Schritte nimmt sie dir ab und zeigt das Ergebnis als Vorschläge in deinem Kalender. Eingetragen wird nichts, bevor du es selbst einträgst. Keine Blackbox und keine KI, nur diese Regeln:</p>
     <ul>
       <li><strong>Welche Aufgaben:</strong> offene Aufgaben aus deiner Liste und wiederkehrende schon ein paar Tage vor ihrer Fälligkeit (ihre Vorlaufzeit).</li>
       <li><strong>Aufgaben, die erst geplant werden müssen,</strong> kommen als 30-Minuten-Block „Planen: …“.</li>
