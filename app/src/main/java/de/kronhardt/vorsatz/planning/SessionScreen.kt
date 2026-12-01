@@ -307,6 +307,7 @@ private fun TodayStep(s: SessionUi, vm: SessionViewModel, snackbar: SnackbarHost
     var nofitTap by remember { mutableStateOf<Long?>(null) }
     var eventTap by remember { mutableStateOf<EventInstance?>(null) }
     var blockTap by remember { mutableStateOf<PlanItem?>(null) }
+    var suggestionTap by remember { mutableStateOf<PlanItem?>(null) }
     var armed by remember { mutableStateOf(false) }
 
     // the grid opens scrolled to "now" (FR-PLN-3)
@@ -373,7 +374,7 @@ private fun TodayStep(s: SessionUi, vm: SessionViewModel, snackbar: SnackbarHost
             if (s.window == null) Text(stringResource(R.string.window_over), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Box(Modifier.weight(1f).padding(top = 8.dp)) {
-            DayGrid(s, vm, scroll, ::why, onEventTap = { eventTap = it }, onBlockTap = { blockTap = it })
+            DayGrid(s, vm, scroll, ::why, onEventTap = { eventTap = it }, onBlockTap = { blockTap = it }, onSuggestionTap = { suggestionTap = it })
             StepSnackbar(snackbar)
         }
         HorizontalDivider()
@@ -462,6 +463,29 @@ private fun TodayStep(s: SessionUi, vm: SessionViewModel, snackbar: SnackbarHost
             },
             confirmButton = { TextButton(onClick = { eventTap = null }) { Text(stringResource(R.string.close)) } },
             dismissButton = { TextButton(onClick = { eventTap = null; openEvent(c, e.eventId) }) { Text(stringResource(R.string.edit_in_calendar)) } },
+        )
+    }
+
+    // D-99: a suggestion can be moved with buttons before it's added, like an added block (no dragging needed)
+    suggestionTap?.let { tapped ->
+        val p = s.plan.proposals.find { it.id == tapped.id }
+        if (p == null) { suggestionTap = null; return@let }
+        AlertDialog(
+            onDismissRequest = { suggestionTap = null },
+            title = { Text(vm.blockTitle(p)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.event_time_range, time(p.start), time(p.end)) + " · " + TaskFormat.duration(c, p.durationMin.toInt()),
+                        modifier = Modifier.a11yLive())
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        androidx.compose.material3.AssistChip(onClick = { vm.nudge(p.id, -1) }, label = { Text(stringResource(R.string.a11y_earlier)) })
+                        androidx.compose.material3.AssistChip(onClick = { vm.nudge(p.id, 1) }, label = { Text(stringResource(R.string.a11y_later)) })
+                    }
+                    Text(stringResource(R.string.suggestion_hint), style = MaterialTheme.typography.bodySmall)
+                }
+            },
+            confirmButton = { Button(onClick = { suggestionTap = null; vm.accept(p.id) }) { Text(stringResource(R.string.add)) } },
+            dismissButton = { TextButton(onClick = { suggestionTap = null; vm.reject(p.id) }) { Text(stringResource(R.string.not_today)) } },
         )
     }
 

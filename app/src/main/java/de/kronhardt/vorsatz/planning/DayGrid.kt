@@ -166,6 +166,7 @@ fun DayGrid(
     why: (PlanItem) -> String,
     onEventTap: (EventInstance) -> Unit,
     onBlockTap: (PlanItem) -> Unit,
+    onSuggestionTap: (PlanItem) -> Unit = {},
 ) {
     val grid = s.grid ?: return
     // D-90: the hour labels need more room with a large system font
@@ -464,6 +465,7 @@ fun DayGrid(
                             .width(contentW),
                         onAdd = { vm.accept(p.id) }, onReject = { vm.reject(p.id) },
                         onMove = { m -> vm.nudge(p.id, if (m < 0) -1 else 1) },
+                        onTap = { onSuggestionTap(p) },
                         // the handle drags at once; anywhere else on the card after a long press (like calendar apps)
                         handle = Modifier.pointerInput(p.id) {
                             detectDragGestures(
@@ -596,6 +598,7 @@ private fun AddedBlock(
 private fun SuggestionCard(
     p: PlanItem, title: String, why: String, time: (Instant) -> String, cardMin: Dp, shownStart: Instant, lifted: Boolean, modifier: Modifier,
     onAdd: () -> Unit, onReject: () -> Unit, onMove: (Long) -> Unit, handle: Modifier, body: Modifier,
+    onTap: () -> Unit = {},
 ) {
     val c = LocalContext.current
     val lift by animateFloatAsState(if (lifted) 1f else 0f, spring(stiffness = Spring.StiffnessMedium), label = "lift")
@@ -611,6 +614,8 @@ private fun SuggestionCard(
                 shadowElevation = 10.dp.toPx() * lift
                 this.shape = shape; clip = true
             }
+            // D-99: a tap opens the same buttons as for an added block (move without dragging, before adding)
+            .clickable(onClick = onTap)
             .then(body),
         shape = shape, color = MaterialTheme.colorScheme.surfaceContainerHigh,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),

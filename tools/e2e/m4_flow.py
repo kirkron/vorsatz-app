@@ -130,6 +130,17 @@ adb("shell", "input", "swipe", str(h["cx"]), str(h["cy"]), str(h["cx"]), str(h["
 print("after drag:", [t for t in texts() if t in ("Moved.", "No free time there, so it went back.")])
 shot("m4_04_after_drag")
 
+step("D-99: tap a suggestion: move it with buttons before adding it")
+tap("E2E_Landlord")
+expect("Move it here first if you like, then add it. Or drag the card.")
+before = [t for t in texts() if "–" in t and ("AM" in t or "PM" in t) and "·" in t]
+tap("15 minutes later"); time.sleep(1)
+after = [t for t in texts() if "–" in t and ("AM" in t or "PM" in t) and "·" in t]
+assert before != after, f"Later didn't move the suggestion: {before} -> {after}"
+shot("m4_04b_suggestion_dialog")
+adb("shell", "input", "keyevent", "KEYCODE_BACK"); time.sleep(1)
+expect("Undo: Moved “E2E_Landlord”.")                # the move can be undone from the bar
+
 step("Add the seminar suggestion -> Continue -> permission -> confirm -> write")
 tap("Add E2E_Seminar")
 expect("Undo: Added “E2E_Seminar”.")

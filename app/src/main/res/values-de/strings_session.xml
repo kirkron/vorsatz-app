@@ -147,4 +147,6 @@
     <string name="nofit_body">Dafür brauchst du %1$s, die längste freie Zeit heute ist aber %2$s. Teil die Aufgabe in kleinere Schritte auf oder arbeite heute in einem kürzeren Block daran.</string>
     <string name="nofit_body_none">Heute ist keine freie Zeit mehr. In kleineren Schritten passt die Aufgabe leichter an einem anderen Tag.</string>
     <string name="nofit_shorter">Heute %1$s</string>
+    <!-- D-99 -->
+    <string name="suggestion_hint">Verschieb ihn hier, wenn du magst, und trag ihn dann ein. Oder zieh die Karte.</string>
 </resources>

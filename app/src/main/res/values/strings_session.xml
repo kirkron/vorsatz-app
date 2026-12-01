@@ -155,4 +155,6 @@
     <string name="nofit_body">It needs %1$s, but the longest free time today is %2$s. Break it into smaller steps, or work on it in a shorter block today.</string>
     <string name="nofit_body_none">There’s no free time left today. Breaking it into smaller steps helps it fit on another day.</string>
     <string name="nofit_shorter">%1$s block today</string>
+    <!-- D-99 -->
+    <string name="suggestion_hint">Move it here first if you like, then add it. Or drag the card.</string>
 </resources>

@@ -9,9 +9,10 @@ All notable changes to Vorsatz. Versions follow [semantic versioning](https://se
 - **Doesn't fit today (D-94):** every task that's longer than any free time today is listed with its length; tap it to break it down or to plan a shorter block anyway.
 - **Any estimate (D-95):** "Other…" lets you type any length, not only the preset chips.
 - **Check-ins (D-96):** after Done or Partly, the notification asks "compared to the plan?" Shorter / About right / Longer; the Yesterday card asks the same. Time estimates and recurring tasks learn from it.
-- **Check for updates (D-97):** Settings → App opens the website, which tells you whether a newer version is out.
+- **Check for updates (D-97):** Settings → App opens the website, which tells you whether a newer version is out. "Automatic updates" next to it adds Vorsatz to Obtainium.
+- **Move suggestions without dragging (D-99):** tap a suggestion for Earlier / Later, Add and Not today, like an added block.
 - Website and READMEs: automatic updates with Obtainium (one-tap "Add to Obtainium" link on the website), and a link to Keep Android Open about Google's planned developer registration for apps outside the Play Store.
-- Website: "how it works" pages for suggestions, time estimates, recurring tasks and the evening reminder (D-98).
+- Website: planning-strategy pages, each with how _Vorsatz_ applies it: planning your day from your to-do list, a look-ahead against time blindness, why everything takes longer than planned, recurring tasks you keep putting off, planning tomorrow tonight (D-98, D-100). These and the ADHD page have a slim header and the download at the end.
 
 ## [0.12.1] – 2026-11-29
 
