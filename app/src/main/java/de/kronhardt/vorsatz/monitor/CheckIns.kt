@@ -113,6 +113,9 @@ class CheckIns(private val context: Context, private val db: VorsatzDatabase, pr
             TaskEffect.UNCARRY -> tasks.carry(b.taskId, -1)
             TaskEffect.BREAKDOWN -> {}           // the UI opens the breakdown tunnel
         }
+        // D-108: Partly marks the task as partly done (also from the notification); taking it back removes the mark
+        if (outcome == BlockOutcome.PARTIAL) tasks.markPartly(b.taskId, b.day)
+        else if (b.outcome == BlockOutcome.PARTIAL && outcome != BlockOutcome.DONE && tasks.get(b.taskId)?.partlyDoneOn == b.day) tasks.markPartly(b.taskId, null)
         dao.updateBlock(b.copy(outcome = outcome, outcomeAt = if (outcome == BlockOutcome.NONE) null else Instant.now(), actualMin = actualMin ?: b.actualMin))
         return effects
     }

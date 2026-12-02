@@ -25,8 +25,8 @@ android {
         applicationId = "de.kronhardt.vorsatz"   // D-42
         minSdk = 29                               // D-21
         targetSdk = 36
-        versionCode = 16
-        versionName = "0.12.3"
+        versionCode = 17
+        versionName = "0.12.4"
     }
 
     signingConfigs {

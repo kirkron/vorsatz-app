@@ -19,6 +19,10 @@ import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -38,24 +42,37 @@ import java.time.LocalDate
 sealed interface FinishQuestion {
     data class Timing(val blockId: Long, val title: String) : FinishQuestion
     data class Length(val taskId: Long, val title: String) : FinishQuestion
+    /** D-108: after "partly done": how much is left (chips or typed); one-off tasks can be broken down instead. */
+    data class Left(val taskId: Long, val title: String, val canBreakdown: Boolean, val current: Int?) : FinishQuestion
 }
+
+private val LEFTS = listOf(15, 30, 45, 60, 90, 120, 180, 240)
 
 private val LENGTHS = listOf(5, 10, 15, 20, 30, 45, 60, 90, 120)
 
 @Composable
-fun FinishQuestionDialog(q: FinishQuestion, onTiming: (Long, Timing) -> Unit, onLength: (Long, Int) -> Unit, onDismiss: () -> Unit) {
+fun FinishQuestionDialog(
+    q: FinishQuestion, onTiming: (Long, Timing) -> Unit, onLength: (Long, Int) -> Unit, onDismiss: () -> Unit,
+    onLeft: (Long, Int) -> Unit = { _, _ -> }, onBreakdown: (Long) -> Unit = {},
+) {
     val c = LocalContext.current
+    var typing by remember { mutableStateOf(false) }
+    if (typing && q is FinishQuestion.Left) {
+        CustomLengthDialog(initial = q.current, onDismiss = { typing = false }, title = R.string.left_custom) { m -> typing = false; onLeft(q.taskId, m) }
+        return
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(when (q) {
                 is FinishQuestion.Timing -> stringResource(R.string.checkin_timing_title, q.title)
                 is FinishQuestion.Length -> stringResource(R.string.finish_length_title, q.title)
+                is FinishQuestion.Left -> stringResource(R.string.left_title, q.title)
             })
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(if (q is FinishQuestion.Timing) R.string.finish_timing_sub else R.string.finish_length_sub),
+                Text(stringResource(when (q) { is FinishQuestion.Timing -> R.string.finish_timing_sub; is FinishQuestion.Length -> R.string.finish_length_sub; is FinishQuestion.Left -> R.string.left_sub }),
                     style = MaterialTheme.typography.bodyMedium)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     when (q) {
@@ -67,8 +84,16 @@ fun FinishQuestionDialog(q: FinishQuestion, onTiming: (Long, Timing) -> Unit, on
                         is FinishQuestion.Length -> LENGTHS.forEach { m ->
                             SuggestionChip(onClick = { onLength(q.taskId, m) }, label = { Text(TaskFormat.duration(c, m)) }, modifier = Modifier.heightIn(min = 48.dp))
                         }
+                        is FinishQuestion.Left -> {
+                            LEFTS.forEach { m ->
+                                SuggestionChip(onClick = { onLeft(q.taskId, m) }, label = { Text(TaskFormat.duration(c, m)) }, modifier = Modifier.heightIn(min = 48.dp))
+                            }
+                            // a task can turn out to be much bigger than thought: any amount can be typed
+                            SuggestionChip(onClick = { typing = true }, label = { Text(stringResource(R.string.left_other)) }, modifier = Modifier.heightIn(min = 48.dp))
+                        }
                     }
                 }
+                if (q is FinishQuestion.Left && q.canBreakdown) TextButton(onClick = { onBreakdown(q.taskId) }) { Text(stringResource(R.string.left_breakdown)) }
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.skip)) } },
@@ -80,7 +105,7 @@ fun FinishQuestionDialog(q: FinishQuestion, onTiming: (Long, Timing) -> Unit, on
 @Composable
 fun TaskActionsSheet(
     t: TaskEntity, today: LocalDate, onDismiss: () -> Unit,
-    onEdit: () -> Unit, onBreakdown: () -> Unit, onComplete: () -> Unit, onDelete: () -> Unit,
+    onEdit: () -> Unit, onBreakdown: () -> Unit, onComplete: () -> Unit, onDelete: () -> Unit, onPartly: () -> Unit = {},
 ) {
     val c = LocalContext.current
     ModalBottomSheet(onDismissRequest = onDismiss) {
@@ -93,6 +118,7 @@ fun TaskActionsSheet(
             // a recurring task comes back as a whole; breaking it down is for one-off tasks
             if (t.recurrence() == Recurrence.None) ActionRow(R.drawable.ic_account_tree, stringResource(R.string.breakdown_title)) { onDismiss(); onBreakdown() }
             ActionRow(R.drawable.ic_check, stringResource(R.string.swipe_complete)) { onDismiss(); onComplete() }
+            ActionRow(R.drawable.ic_partly, stringResource(R.string.partly_done)) { onDismiss(); onPartly() }   // D-108
             ActionRow(R.drawable.ic_delete, stringResource(R.string.delete)) { onDismiss(); onDelete() }
         }
     }

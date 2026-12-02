@@ -132,7 +132,7 @@ object Engine {
             .sortedWith(compareByDescending<Pair<TaskEntity, Double>> { it.second }.thenBy { it.first.createdAt })
             .map { (t, s) ->
                 val plan = t.needsPlanning
-                val est = t.estimateMin
+                val est = t.leftMin ?: t.estimateMin      // D-108: only what is left
                 Candidate(
                     taskId = t.id,
                     kind = if (plan) BlockKind.PLAN else BlockKind.FULL,
@@ -172,7 +172,7 @@ object Engine {
         }
         t.deadline?.let { dl ->
             val days = ChronoUnit.DAYS.between(day, dl).toDouble()
-            val work = if (t.needsPlanning) w.planningWorkMin else (t.estimateMin ?: c.defaultEstimateMin).toDouble()
+            val work = if (t.needsPlanning) w.planningWorkMin else (t.leftMin ?: t.estimateMin ?: c.defaultEstimateMin).toDouble()
             s += if (days <= 0) w.overdueDeadline else minOf(w.deadlineCap, work / maxOf(days, 0.5) / 2 + w.deadlineBase)
         }
         // the creation day in the user's zone: in UTC, a task added at 00:30 in Berlin would count as created yesterday

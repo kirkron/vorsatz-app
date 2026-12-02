@@ -11,8 +11,8 @@ authors:
   - family-names: Kronhardt
     given-names: Kirill
     affiliation: TU Dortmund University
-version: 0.12.3
-date-released: 2026-12-01
+version: 0.12.4
+date-released: 2026-12-02
 license: Apache-2.0
 repository-code: "https://github.com/kirkron/vorsatz-app"
 url: "https://kirkron.github.io/vorsatz-app/"

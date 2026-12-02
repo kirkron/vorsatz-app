@@ -57,6 +57,8 @@ sealed interface TaskEvent {
     data class Saved(val edited: Boolean) : TaskEvent
     /** D-107: done in today's planned block: the same as its check-in "Done"; Undo takes the answer back. */
     data class BlockDone(val title: String, val blockId: Long) : TaskEvent
+    /** D-108: partly done; Undo takes back the block answer ([blockId]) or restores the task as it was ([before]). */
+    data class Partly(val title: String, val blockId: Long?, val before: TaskEntity?) : TaskEvent
 }
 
 class TasksViewModel(app: Application) : AndroidViewModel(app) {
@@ -94,6 +96,29 @@ class TasksViewModel(app: Application) : AndroidViewModel(app) {
         val t = repo.get(id)
         val done = TaskEvent.Completed(repo.complete(id, unplanned = true))
         if (t != null && (t.recurrence() != Recurrence.None || t.estimateMin != null)) ask(FinishQuestion.Length(id, t.title), done) else _events.emit(done)
+    }
+
+    /**
+     * D-108: partly done from the list. With an unanswered block today it is that block's "Partly" (carried over, like
+     * the check-in); otherwise just the marker. Then: how much is left?
+     */
+    fun partly(id: Long) = viewModelScope.launch {
+        val t = repo.get(id) ?: return@launch
+        val block = app.database.planning().blocksOn(LocalDate.now())
+            .firstOrNull { it.taskId == id && it.kind == "FULL" && it.outcome == de.kronhardt.vorsatz.data.BlockOutcome.NONE }
+        val event = if (block != null) {
+            app.checkIns.answer(block.id, de.kronhardt.vorsatz.data.BlockOutcome.PARTIAL)
+            TaskEvent.Partly(t.title, block.id, t)
+        } else TaskEvent.Partly(t.title, null, repo.markPartly(id, LocalDate.now()))
+        ask(FinishQuestion.Left(id, t.title, canBreakdown = t.recurrence() == Recurrence.None && !t.needsPlanning, current = t.leftMin), event)
+    }
+
+    fun answerLeft(taskId: Long, minutes: Int) = viewModelScope.launch { closeQuestion(); repo.setLeft(taskId, minutes) }
+
+    fun undoPartly(e: TaskEvent.Partly) = viewModelScope.launch {
+        _question.value = null; afterQuestion = null
+        e.blockId?.let { app.checkIns.answer(it, de.kronhardt.vorsatz.data.BlockOutcome.NONE) }
+        e.before?.let { repo.undo(UndoSnapshot(listOf(it))) }
     }
 
     /** The "done" message with Undo waits until the question is answered or skipped, so its Undo isn't lost behind it. */

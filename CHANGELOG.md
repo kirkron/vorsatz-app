@@ -4,6 +4,9 @@ All notable changes to Vorsatz. Versions follow [semantic versioning](https://se
 
 ## [Unreleased]
 
+## [0.12.4] – 2026-12-02
+
+- **Partly done (D-108):** tap a block on Today or a task in Tasks and choose "Partly done". It asks how much is left (chips up to 4 h, or type any amount, or break the task down), and only that is planned from then on. Partly done tasks show a half-filled circle and "Partly done today" until they're done; a "Partly" answer in the check-in notification marks them too.
 - **Back while editing a task (D-102):** a question opened from the summary returns to it, and Back on the summary leaves the editor.
 - **Due tasks on a full day (D-103):** if 8:00–22:00 has no room, what's due today is suggested in the evening (or early morning) instead of not at all.
 - **Evening planning wording (D-104):** the look-ahead says "the day after tomorrow" and "1 week after tomorrow" when you plan tomorrow.

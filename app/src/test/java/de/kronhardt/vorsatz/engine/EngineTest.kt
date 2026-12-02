@@ -217,4 +217,11 @@ class EngineTest {
         assertEquals(s0 - 20.0, Engine.score(base.copy(unplannedStreak = 2), day, c)!!, 0.001)
         assertEquals(s0 - 30.0, Engine.score(base.copy(unplannedStreak = 9), day, c)!!, 0.001)
     }
+
+    // D-108: a partly done task is planned with what is left, not its whole estimate
+    @Test fun partlyDoneIsPlannedWithWhatIsLeft() {
+        val t = task(1, "report", est = 120).copy(leftMin = 30)
+        val cand = Engine.candidates(listOf(t), day, emptySet(), emptySet(), c).single()
+        assertEquals(30, cand.durationMin)
+    }
 }

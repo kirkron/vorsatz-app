@@ -371,14 +371,14 @@ private fun TextStep(q: Int, sub: Int, label: Int, value: String, singleLine: Bo
 
 /** D-95: type a length: hours and minutes, anything from 5 minutes to 12 hours. */
 @Composable
-private fun CustomLengthDialog(initial: Int?, onDismiss: () -> Unit, onDone: (Int) -> Unit) {
+internal fun CustomLengthDialog(initial: Int?, onDismiss: () -> Unit, title: Int = R.string.q_custom_length, onDone: (Int) -> Unit) {
     var hours by remember { mutableStateOf(initial?.let { (it / 60).takeIf { h -> h > 0 }?.toString() }.orEmpty()) }
     var minutes by remember { mutableStateOf(initial?.let { (it % 60).takeIf { m -> m > 0 }?.toString() }.orEmpty()) }
     val total = (hours.toIntOrNull() ?: 0) * 60 + (minutes.toIntOrNull() ?: 0)
     val ok = total in 5..12 * 60
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.q_custom_length)) },
+        title = { Text(stringResource(title)) },
         text = {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(hours, { v -> hours = v.filter(Char::isDigit).take(2) }, Modifier.weight(1f), singleLine = true,

@@ -66,4 +66,16 @@
     <string name="finish_timing_sub">Your answer helps Vorsatz plan realistic lengths.</string>
     <string name="finish_length_title">“%1$s”: how long did it take?</string>
     <string name="finish_length_sub">Done without a planned block. Roughly is fine; it helps Vorsatz plan realistic lengths.</string>
+    <!-- D-108: partly done -->
+    <string name="partly_done">Partly done</string>
+    <string name="partly_on">Partly done %1$s</string>
+    <string name="left_meta">%1$s left</string>
+    <string name="left_title">How much is left of “%1$s”?</string>
+    <string name="left_sub">Only this is planned from now on. Skip keeps the estimate.</string>
+    <string name="left_other">Other…</string>
+    <string name="left_custom">How much is left?</string>
+    <string name="left_breakdown">Much more? Break it down</string>
+    <string name="snack_partly">“%1$s” partly done.</string>
+    <string name="block_partly">Partly done</string>
+    <string name="today_partly_cd">%1$s partly done, mark as done</string>
 </resources>

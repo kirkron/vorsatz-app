@@ -129,7 +129,7 @@ class TaskRepository(private val db: VorsatzDatabase, private val clock: Clock =
         val rec = t.recurrence()
         if (rec == Recurrence.None) {
             val parent = t.parentId?.let { dao.get(it) }
-            dao.update(t.copy(status = TaskStatus.DONE, lastCompletedAt = Instant.now(clock)))
+            dao.update(t.copy(status = TaskStatus.DONE, lastCompletedAt = Instant.now(clock), partlyDoneOn = null, leftMin = null))
             val closeParent = parent != null && parent.status == TaskStatus.OPEN && dao.children(parent.id).none { it.status == TaskStatus.OPEN }
             if (closeParent) dao.update(parent!!.copy(status = TaskStatus.DONE, lastCompletedAt = Instant.now(clock)))
             CompletionOutcome.Done(t.title, parent?.title?.takeIf { closeParent }, UndoSnapshot(listOfNotNull(t, parent.takeIf { closeParent })))
@@ -141,7 +141,8 @@ class TaskRepository(private val db: VorsatzDatabase, private val clock: Clock =
             val result = Adaptation.evaluate(t.facts(), history)
             val updatedRec = result.updated.recurrence
             val next = requireNotNull(Schedule.nextDue(updatedRec, due, today))
-            var updated = t.copy(nextDueDate = next, lastCompletedAt = Instant.now(clock), unplannedStreak = if (unplanned) t.unplannedStreak + 1 else 0)
+            var updated = t.copy(nextDueDate = next, lastCompletedAt = Instant.now(clock), unplannedStreak = if (unplanned) t.unplannedStreak + 1 else 0,
+                partlyDoneOn = null, leftMin = null)
             if (result.adapted) {
                 updated = updated.copy(
                     estimateMin = result.updated.estimateMin, leadDays = result.updated.leadDays,
@@ -156,6 +157,16 @@ class TaskRepository(private val db: VorsatzDatabase, private val clock: Clock =
             CompletionOutcome.Rolled(t.title, next, result.takeIf { it.adapted }, UndoSnapshot(listOf(t), insertedOccurrenceIds = listOf(occId)))
         }
     }
+
+    /** D-108: partly done on [day] (null clears the marker and what was left). Returns the task as it was, for Undo. */
+    suspend fun markPartly(id: Long, day: LocalDate?): TaskEntity? {
+        val t = dao.get(id) ?: return null
+        dao.update(if (day == null) t.copy(partlyDoneOn = null, leftMin = null) else t.copy(partlyDoneOn = day))
+        return t
+    }
+
+    /** D-108: "How much is left?"; planned instead of the estimate until the task is done. */
+    suspend fun setLeft(id: Long, minutes: Int) { dao.get(id)?.let { dao.update(it.copy(leftMin = minutes)) } }
 
     /** D-107: "How long did it take?" after a completion without a block: recurring → the latest occurrence, one-off → the task. */
     suspend fun setUnplannedActual(id: Long, minutes: Int) = db.withTransaction {
