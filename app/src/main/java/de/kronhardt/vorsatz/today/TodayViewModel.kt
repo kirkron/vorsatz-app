@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import de.kronhardt.vorsatz.VorsatzApp
 import de.kronhardt.vorsatz.R
+import de.kronhardt.vorsatz.tasks.recurrence
 import de.kronhardt.vorsatz.data.PlanningSessionEntity
 import java.time.LocalDate
 import java.time.ZoneId
@@ -87,6 +88,28 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
             if (block.kind == "FULL") { afterQuestion = snack; _question.value = de.kronhardt.vorsatz.tasks.FinishQuestion.Timing(block.id, block.title) }
             else _events.emit(snack)
         }
+    }
+
+    /**
+     * D-108: "Partly done" from the block dialog: the check-in's "Partly" (the task is carried over and marked), then
+     * "How much is left?". Undo takes the answer back.
+     */
+    fun partly(block: de.kronhardt.vorsatz.data.PlannedBlockEntity) = viewModelScope.launch {
+        val app = getApplication<VorsatzApp>()
+        val before = block.outcome
+        val task = app.tasks.get(block.taskId)
+        app.checkIns.answer(block.id, de.kronhardt.vorsatz.data.BlockOutcome.PARTIAL)
+        reload()
+        afterQuestion = Event.Snack(app.getString(R.string.snack_partly, block.title)) {
+            viewModelScope.launch { app.checkIns.answer(block.id, before); task?.let { app.tasks.undo(de.kronhardt.vorsatz.tasks.UndoSnapshot(listOf(it))) }; reload() }
+        }
+        _question.value = de.kronhardt.vorsatz.tasks.FinishQuestion.Left(block.taskId, block.title,
+            canBreakdown = task != null && task.recurrence() == de.kronhardt.vorsatz.tasks.Recurrence.None,
+            current = task?.leftMin)
+    }
+
+    fun answerLeft(taskId: Long, minutes: Int) = viewModelScope.launch {
+        closeQuestion(); getApplication<VorsatzApp>().tasks.setLeft(taskId, minutes); reload()
     }
 
     private val _question = MutableStateFlow<de.kronhardt.vorsatz.tasks.FinishQuestion?>(null)

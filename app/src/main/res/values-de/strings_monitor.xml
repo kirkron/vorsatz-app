@@ -60,4 +60,16 @@
     <string name="finish_timing_sub">Deine Antwort hilft Vorsatz, realistische Längen zu planen.</string>
     <string name="finish_length_title">„%1$s“: Wie lange hat es gedauert?</string>
     <string name="finish_length_sub">Erledigt ohne geplanten Block. Ungefähr reicht; es hilft Vorsatz, realistische Längen zu planen.</string>
+    <!-- D-108: partly done -->
+    <string name="partly_done">Teilweise erledigt</string>
+    <string name="partly_on">%1$s teilweise erledigt</string>
+    <string name="left_meta">noch %1$s</string>
+    <string name="left_title">Wie viel ist von „%1$s“ noch übrig?</string>
+    <string name="left_sub">Ab jetzt wird nur das eingeplant. Überspringen behält die Schätzung.</string>
+    <string name="left_other">Andere…</string>
+    <string name="left_custom">Wie viel ist noch übrig?</string>
+    <string name="left_breakdown">Viel mehr? Aufteilen</string>
+    <string name="snack_partly">„%1$s“ teilweise erledigt.</string>
+    <string name="block_partly">Teilweise erledigt</string>
+    <string name="today_partly_cd">%1$s teilweise erledigt, als erledigt markieren</string>
 </resources>

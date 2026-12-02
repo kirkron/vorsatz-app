@@ -28,6 +28,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -169,8 +171,10 @@ private fun EventRow(
         if (e.unlocked) add(stringResource(R.string.event_unlocked_note))
         if (e.declined) add(stringResource(R.string.declined))
         if (planned) add(stringResource(R.string.planned_label))
+        if (block?.outcome == de.kronhardt.vorsatz.data.BlockOutcome.PARTIAL) add(stringResource(R.string.partly_done).lowercase())   // D-108
     }
     val done = block?.outcome == de.kronhardt.vorsatz.data.BlockOutcome.DONE
+    val partly = block?.outcome == de.kronhardt.vorsatz.data.BlockOutcome.PARTIAL
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
         Text(
             time(e.begin),
@@ -203,8 +207,8 @@ private fun EventRow(
             val title = block.title
             IconButton(onClick = onCheck, modifier = Modifier.padding(top = 4.dp)) {
                 Icon(
-                    painterResource(if (done) R.drawable.ic_check_circle else R.drawable.ic_circle),
-                    contentDescription = stringResource(if (done) R.string.today_undo_done_cd else R.string.complete_task, title),
+                    painterResource(when { done -> R.drawable.ic_check_circle; partly -> R.drawable.ic_partly; else -> R.drawable.ic_circle }),
+                    contentDescription = stringResource(when { done -> R.string.today_undo_done_cd; partly -> R.string.today_partly_cd; else -> R.string.complete_task }, title),
                     tint = MaterialTheme.colorScheme.primary,
                 )
             }
@@ -224,6 +228,8 @@ data class TodayActions(
     val onCalibrationDecline: (de.kronhardt.vorsatz.monitor.Calibration.Offer) -> Unit,
     val onEditBlock: (de.kronhardt.vorsatz.data.PlannedBlockEntity, Instant, Long) -> Unit,
     val onRemoveBlock: (de.kronhardt.vorsatz.data.PlannedBlockEntity) -> Unit,
+    /** D-108 */
+    val onPartly: (de.kronhardt.vorsatz.data.PlannedBlockEntity) -> Unit = {},
     /** D-105: "I can plan during this" for a calendar event. */
     val onUnlockEvent: (Long, Boolean) -> Unit = { _, _ -> },
     /** D-87 */
@@ -319,7 +325,14 @@ private fun BlockEditDialog(b: de.kronhardt.vorsatz.data.PlannedBlockEntity, zon
                             label = { Text(de.kronhardt.vorsatz.tasks.TaskFormat.duration(c, m.toInt())) })
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // D-108: a full block can be marked partly done here (the check circle stays one-tap Done)
+                if (b.kind == "FULL" && b.outcome != de.kronhardt.vorsatz.data.BlockOutcome.PARTIAL && b.outcome != de.kronhardt.vorsatz.data.BlockOutcome.DONE) {
+                    androidx.compose.material3.OutlinedButton(onClick = { onDismiss(); a.onPartly(b) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Icon(painterResource(R.drawable.ic_partly), contentDescription = null, modifier = Modifier.padding(end = 8.dp).size(18.dp))
+                        Text(stringResource(R.string.block_partly))
+                    }
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     androidx.compose.material3.TextButton(onClick = { onDismiss(); a.onOpenTask(b.taskId) }) { Text(stringResource(R.string.block_open_task)) }
                     androidx.compose.material3.TextButton(onClick = { onDismiss(); a.onRemoveBlock(b) }) { Text(stringResource(R.string.remove_from_calendar)) }
                 }

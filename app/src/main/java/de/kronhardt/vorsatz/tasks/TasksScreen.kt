@@ -74,13 +74,14 @@ fun TasksScreen(
     onComplete: (Long) -> Unit,
     onDelete: (TaskEntity) -> Unit,
     onBreakdown: (Long) -> Unit = {},
+    onPartly: (Long) -> Unit = {},
 ) {
     val scroll = rememberTabScroll()
     // D-106: tapping a task opens its actions (edit, break down, done, delete)
     var menuFor by remember { mutableStateOf<TaskEntity?>(null) }
     menuFor?.let { t ->
         TaskActionsSheet(t, today, onDismiss = { menuFor = null },
-            onEdit = { onEdit(t.id) }, onBreakdown = { onBreakdown(t.id) }, onComplete = { onComplete(t.id) }, onDelete = { onDelete(t) })
+            onEdit = { onEdit(t.id) }, onBreakdown = { onBreakdown(t.id) }, onComplete = { onComplete(t.id) }, onDelete = { onDelete(t) }, onPartly = { onPartly(t.id) })
     }
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
@@ -193,7 +194,7 @@ private fun SwipeTaskRow(t: TaskEntity, today: LocalDate, onClick: () -> Unit, o
                     Text(t.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         color = if (resting) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
                     Text(TaskFormat.whenLine(c, t, today), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    val tags = TaskFormat.tags(c, t)
+                    val tags = TaskFormat.tags(c, t, today)
                     if (tags.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         tags.forEach { (icon, text) ->
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -206,9 +207,11 @@ private fun SwipeTaskRow(t: TaskEntity, today: LocalDate, onClick: () -> Unit, o
                 }
                 // the check sits where the planning card has [Add]; a resting recurring task shows it as done
                 IconButton(onClick = onComplete) {
-                    Icon(painterResource(if (resting) R.drawable.ic_check_circle else R.drawable.ic_circle),
+                    // D-108: a partly done task shows a half-filled circle
+                    val partly = !resting && t.partlyDoneOn != null
+                    Icon(painterResource(when { resting -> R.drawable.ic_check_circle; partly -> R.drawable.ic_partly; else -> R.drawable.ic_circle }),
                         contentDescription = stringResource(if (resting) R.string.complete_again else R.string.complete_task, t.title),
-                        tint = if (resting) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                        tint = if (resting || partly) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }

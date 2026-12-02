@@ -551,7 +551,7 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
                         val block = PlannedBlockEntity(
                             taskId = t.id, sessionId = sessionId, kind = item.kind.name, calendarId = calendar.id, eventId = eventId,
                             title = title, day = s.day, start = item.start, end = item.end,
-                            estimateMin = t.estimateMin.takeIf { item.kind == de.kronhardt.vorsatz.engine.BlockKind.FULL },
+                            estimateMin = (t.leftMin ?: t.estimateMin).takeIf { item.kind == de.kronhardt.vorsatz.engine.BlockKind.FULL },
                         )
                         val id = db.planning().insertBlock(block)
                         vapp.checkIns.schedule(block.copy(id = id))          // FR-MON-1

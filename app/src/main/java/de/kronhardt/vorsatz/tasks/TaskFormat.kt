@@ -75,6 +75,7 @@ object TaskFormat {
     fun whenLine(c: Context, t: TaskEntity, today: LocalDate): String = buildList {
         add(when {
             t.needsPlanning -> c.getString(R.string.meta_plan_block)
+            t.leftMin != null -> c.getString(R.string.left_meta, duration(c, t.leftMin))     // D-108
             t.estimateMin != null -> duration(c, t.estimateMin)
             else -> c.getString(R.string.meta_no_estimate)
         })
@@ -86,12 +87,14 @@ object TaskFormat {
     }.joinToString(" · ")
 
     /** Card line 3 as tags with an optional icon (D-68): needs planning (hierarchy icon), repeat rule (repeat icon), … */
-    fun tags(c: Context, t: TaskEntity): List<Pair<Int?, String>> = buildList {
+    fun tags(c: Context, t: TaskEntity, today: LocalDate = LocalDate.now()): List<Pair<Int?, String>> = buildList {
+        // D-108: partly done, with the day ("Partly done yesterday")
+        t.partlyDoneOn?.let { add(R.drawable.ic_partly to c.getString(R.string.partly_on, relative(c, it, today).replaceFirstChar { ch -> ch.lowercase(Locale.getDefault()) }).replaceFirstChar { ch -> ch.uppercase(Locale.getDefault()) }) }
         if (t.needsPlanning) add(R.drawable.ic_account_tree to c.getString(R.string.meta_needs_planning).replaceFirstChar { it.uppercase() })
         val rec = t.recurrence()
         if (rec != Recurrence.None) add(R.drawable.ic_repeat to recurrence(c, rec))
         if (t.leadDays > 0) add(null to c.getString(R.string.meta_early, c.resources.getQuantityString(R.plurals.days, t.leadDays, t.leadDays)))
-        if (t.carriedOverCount > 0) add(null to c.getString(R.string.meta_carried))
+        if (t.carriedOverCount > 0 && t.partlyDoneOn == null) add(null to c.getString(R.string.meta_carried))   // D-108: says it already
     }
 
     /** Card line 3 (D-68): the task's types as tags (needs planning, repeat rule, carried over, early). */

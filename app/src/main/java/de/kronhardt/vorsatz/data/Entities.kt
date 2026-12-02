@@ -44,6 +44,10 @@ data class TaskEntity(
     val actualMin: Int? = null,
     /** D-107: completions in a row without a planned block (reset by a completed block); lowers the suggestion score. DB v7. */
     @androidx.room.ColumnInfo(defaultValue = "0") val unplannedStreak: Int = 0,
+    /** D-108: marked partly done on this day (Today block or Tasks); cleared when the task is completed. DB v8. */
+    val partlyDoneOn: LocalDate? = null,
+    /** D-108: "How much is left?" after partly done; planned instead of the estimate until completed. DB v8. */
+    val leftMin: Int? = null,
 )
 
 /** One completed occurrence of a recurring task (FR-TSK-9 history). */

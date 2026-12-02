@@ -115,6 +115,7 @@ interface LockDao {
 
 // v2 (D-52): attachments; v3 (M4): planned blocks, sessions, suggestion log; v4 (M5): block rules, lock events;
 // v5 (M7): planned_blocks.estimateMin; v6 (D-67): first steps moved into the notes (manual migration, same schema).
+// v7 (D-107): tasks.actualMin, unplannedStreak; v8 (D-108): tasks.partlyDoneOn, leftMin.
 // All automatic migrations (schemas/ holds every version).
 @Database(
     entities = [
@@ -122,9 +123,9 @@ interface LockDao {
         PlannedBlockEntity::class, PlanningSessionEntity::class, SuggestionLogEntity::class,
         BlockRuleEntity::class, LockEventEntity::class,
     ],
-    version = 7,
+    version = 8,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 6, to = 7)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 6, to = 7), AutoMigration(from = 7, to = 8)],
 )
 @TypeConverters(Converters::class)
 abstract class VorsatzDatabase : RoomDatabase() {
