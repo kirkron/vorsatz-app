@@ -88,27 +88,35 @@ class TasksViewModel(app: Application) : AndroidViewModel(app) {
             .firstOrNull { it.taskId == id && it.kind == "FULL" && it.outcome == de.kronhardt.vorsatz.data.BlockOutcome.NONE }
         if (block != null) {
             app.checkIns.answer(block.id, de.kronhardt.vorsatz.data.BlockOutcome.DONE)
-            _events.emit(TaskEvent.BlockDone(block.title, block.id))
-            _question.value = FinishQuestion.Timing(block.id, block.title)
+            ask(FinishQuestion.Timing(block.id, block.title), TaskEvent.BlockDone(block.title, block.id))
             return@launch
         }
         val t = repo.get(id)
-        _events.emit(TaskEvent.Completed(repo.complete(id, unplanned = true)))
-        if (t != null && (t.recurrence() != Recurrence.None || t.estimateMin != null)) _question.value = FinishQuestion.Length(id, t.title)
+        val done = TaskEvent.Completed(repo.complete(id, unplanned = true))
+        if (t != null && (t.recurrence() != Recurrence.None || t.estimateMin != null)) ask(FinishQuestion.Length(id, t.title), done) else _events.emit(done)
+    }
+
+    /** The "done" message with Undo waits until the question is answered or skipped, so its Undo isn't lost behind it. */
+    private var afterQuestion: TaskEvent? = null
+    private fun ask(q: FinishQuestion, then: TaskEvent) { afterQuestion = then; _question.value = q }
+    private fun closeQuestion() {
+        _question.value = null
+        afterQuestion?.let { _events.tryEmit(it) }
+        afterQuestion = null
     }
 
     fun undoBlock(blockId: Long) = viewModelScope.launch {
-        _question.value = null
+        _question.value = null; afterQuestion = null
         app.checkIns.answer(blockId, de.kronhardt.vorsatz.data.BlockOutcome.NONE)
     }
 
-    fun answerTiming(blockId: Long, timing: de.kronhardt.vorsatz.monitor.Timing) = viewModelScope.launch { _question.value = null; app.checkIns.setTiming(blockId, timing) }
-    fun answerLength(taskId: Long, minutes: Int) = viewModelScope.launch { _question.value = null; repo.setUnplannedActual(taskId, minutes) }
-    fun dismissQuestion() { _question.value = null }
+    fun answerTiming(blockId: Long, timing: de.kronhardt.vorsatz.monitor.Timing) = viewModelScope.launch { closeQuestion(); app.checkIns.setTiming(blockId, timing) }
+    fun answerLength(taskId: Long, minutes: Int) = viewModelScope.launch { closeQuestion(); repo.setUnplannedActual(taskId, minutes) }
+    fun dismissQuestion() = closeQuestion()
 
     fun delete(id: Long, title: String) = viewModelScope.launch { _events.emit(TaskEvent.Deleted(title, repo.delete(id))) }
 
-    fun undo(s: UndoSnapshot) = viewModelScope.launch { _question.value = null; repo.undo(s) }
+    fun undo(s: UndoSnapshot) = viewModelScope.launch { _question.value = null; afterQuestion = null; repo.undo(s) }
 
     fun announceSaved(edited: Boolean) { _events.tryEmit(TaskEvent.Saved(edited)) }
 }

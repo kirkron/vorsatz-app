@@ -73,7 +73,7 @@ expect("This week", exact=True)
 
 step("edit: summary -> change repeat to weekly schedule -> back to summary -> save")
 tap("Clean the dog bowls")
-expect("Break it down")                                 # D-106: tapping a task opens its actions
+expect("Edit task")                                     # D-106: tapping a task opens its actions
 tap("Edit task")
 expect("Check and save")
 tap("Repeats", exact=True)

@@ -78,22 +78,26 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
         val after = if (before == de.kronhardt.vorsatz.data.BlockOutcome.DONE) de.kronhardt.vorsatz.data.BlockOutcome.NONE else de.kronhardt.vorsatz.data.BlockOutcome.DONE
         val effects = app.checkIns.answer(block.id, after)
         reload()
-        // D-107: like the check-in, a done block asks how it went compared to the plan
-        if (after == de.kronhardt.vorsatz.data.BlockOutcome.DONE && block.kind == "FULL")
-            _question.value = de.kronhardt.vorsatz.tasks.FinishQuestion.Timing(block.id, block.title)
         if (de.kronhardt.vorsatz.monitor.TaskEffect.BREAKDOWN in effects) _events.emit(Event.Breakdown(block.taskId))
-        else if (after == de.kronhardt.vorsatz.data.BlockOutcome.DONE) _events.emit(Event.Snack(app.getString(R.string.snack_checked, block.title)) {
-            viewModelScope.launch { _question.value = null; app.checkIns.answer(block.id, before); reload() }
-        })
+        else if (after == de.kronhardt.vorsatz.data.BlockOutcome.DONE) {
+            val snack = Event.Snack(app.getString(R.string.snack_checked, block.title)) {
+                viewModelScope.launch { app.checkIns.answer(block.id, before); reload() }
+            }
+            // D-107: like the check-in, a done block asks how it went compared to the plan; the Undo message follows it
+            if (block.kind == "FULL") { afterQuestion = snack; _question.value = de.kronhardt.vorsatz.tasks.FinishQuestion.Timing(block.id, block.title) }
+            else _events.emit(snack)
+        }
     }
 
     private val _question = MutableStateFlow<de.kronhardt.vorsatz.tasks.FinishQuestion?>(null)
     /** D-107: the timing question after checking a block. */
     val question: StateFlow<de.kronhardt.vorsatz.tasks.FinishQuestion?> = _question
+    private var afterQuestion: Event? = null
+    private fun closeQuestion() { _question.value = null; afterQuestion?.let { _events.tryEmit(it) }; afterQuestion = null }
     fun answerTiming(blockId: Long, timing: de.kronhardt.vorsatz.monitor.Timing) = viewModelScope.launch {
-        _question.value = null; getApplication<VorsatzApp>().checkIns.setTiming(blockId, timing); reload()
+        closeQuestion(); getApplication<VorsatzApp>().checkIns.setTiming(blockId, timing); reload()
     }
-    fun dismissQuestion() { _question.value = null }
+    fun dismissQuestion() = closeQuestion()
 
     // ---------------- editing a block from Today (D-73) ----------------
 

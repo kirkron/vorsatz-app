@@ -58,22 +58,25 @@ time.sleep(80)
 sh("cmd", "statusbar", "expand-notifications"); time.sleep(1.5)
 t = expect("How did “E2E_Report” go?", timeout=30)
 # silent notifications start collapsed: expand ours to show its actions
-exp = [n for n in nodes() if n["desc"] == "Expand" or n["text"] == "Expand"]
-exp = min(exp, key=lambda n: abs(n["cy"] - t["cy"]))
-sh("input", "tap", str(exp["cx"]), str(exp["cy"])); time.sleep(1)
+for _ in range(4):                                     # it may already be expanded; the shade can also re-collapse it
+    if "Done" in texts(): break
+    exp = [n for n in nodes() if n["desc"] == "Expand" or n["text"] == "Expand"]
+    t = find("How did “E2E_Report” go?")
+    exp = min(exp, key=lambda n: abs(n["cy"] - t["cy"]))
+    sh("input", "tap", str(exp["cx"]), str(exp["cy"])); time.sleep(1.5)
 shot("m7_01_checkin")
 tap("Done")
 time.sleep(1.5)
 # D-96: the same notification now asks "compared to the plan?"
 t = expect("“E2E_Report”: compared to the plan?", timeout=10)
 exp = [n for n in nodes() if n["desc"] == "Expand" or n["text"] == "Expand"]   # silent: starts collapsed
-if exp:
+if exp and "Longer" not in texts():
     exp = min(exp, key=lambda n: abs(n["cy"] - t["cy"]))
     sh("input", "tap", str(exp["cx"]), str(exp["cy"])); time.sleep(1)
 shot("m7_01b_timing")
 tap("Longer")
 time.sleep(1.5)
-expect_absent("compared to the plan?", exact=False)
+expect_absent("compared to the plan?", exact=False, wait=3)
 sh("cmd", "statusbar", "collapse")
 sh("am", "start", "-W", "-n", f"{PKG}/.MainActivity"); time.sleep(1.5)
 tap("Tasks")
