@@ -263,6 +263,7 @@ private fun App(
                         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, android.content.ContentUris.withAppendedId(android.provider.CalendarContract.Events.CONTENT_URI, id))) }
                     },
                     onCheck = todayVm::check,
+                    onUnlockEvent = { id, on -> todayVm.setEventUnlocked(id, on) },
                     onCalibrationAccept = todayVm::acceptCalibration,
                     onCalibrationDecline = todayVm::declineCalibration,
                     onEditBlock = { b, start, min -> todayVm.editBlock(b, start, min) },

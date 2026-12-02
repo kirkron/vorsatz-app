@@ -322,8 +322,8 @@ private fun TodayStep(s: SessionUi, vm: SessionViewModel, snackbar: SnackbarHost
         return when {
             p.kind == BlockKind.PLAN -> c.getString(R.string.why_planning)
             t.recurrenceKind != RecurrenceKind.NONE && t.nextDueDate != null ->
-                if (t.nextDueDate.isAfter(s.day)) c.getString(R.string.why_due_on, TaskFormat.relative(c, t.nextDueDate, s.day)) else c.getString(R.string.why_due)
-            t.deadline != null -> c.getString(R.string.why_deadline, TaskFormat.relative(c, t.deadline, s.day))
+                if (t.nextDueDate.isAfter(s.day)) c.getString(R.string.why_due_on, TaskFormat.relative(c, t.nextDueDate, s.realToday)) else c.getString(R.string.why_due)
+            t.deadline != null -> c.getString(R.string.why_deadline, TaskFormat.relative(c, t.deadline, s.realToday))
             else -> c.getString(R.string.why_list)
         }
     }
@@ -456,10 +456,16 @@ private fun TodayStep(s: SessionUi, vm: SessionViewModel, snackbar: SnackbarHost
             onDismissRequest = { eventTap = null },
             title = { Text(e.title ?: stringResource(R.string.no_title)) },
             text = {
-                Text(listOfNotNull(
-                    if (e.allDay) stringResource(R.string.all_day) else stringResource(R.string.event_time_range, time(e.begin), time(e.end)),
-                    cal?.displayName,
-                ).joinToString(" · "))
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(listOfNotNull(
+                        if (e.allDay) stringResource(R.string.all_day) else stringResource(R.string.event_time_range, time(e.begin), time(e.end)),
+                        cal?.displayName,
+                    ).joinToString(" · "))
+                    // D-105: an event one only wants to know about can give its time to the plan
+                    val current = s.events.find { it.instanceKey == e.instanceKey } ?: e
+                    if (!current.allDay && !current.showsAsFree && !current.declined)
+                        de.kronhardt.vorsatz.today.UnlockEventRow(current.unlocked) { on -> vm.setEventUnlocked(e.eventId, on) }
+                }
             },
             confirmButton = { TextButton(onClick = { eventTap = null }) { Text(stringResource(R.string.close)) } },
             dismissButton = { TextButton(onClick = { eventTap = null; openEvent(c, e.eventId) }) { Text(stringResource(R.string.edit_in_calendar)) } },
@@ -583,7 +589,7 @@ private fun ForesightStep(s: SessionUi, vm: SessionViewModel, snackbar: Snackbar
         LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 24.dp)) {
             item {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(stringResource(R.string.foresight_q), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.a11yHeading())
+                    Text(stringResource(if (s.evening) R.string.foresight_q_evening else R.string.foresight_q), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.a11yHeading())
                     Text(stringResource(R.string.foresight_sub), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -616,7 +622,7 @@ private fun ForesightSection(s: SessionUi, d: ForesightDay, onNewTask: (TaskDraf
     val time = rememberTimeFormatter(s.zone)
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Column(Modifier.padding(top = 8.dp)) {
-            Text(offsetLabel(d.offsetDays), style = MaterialTheme.typography.titleMedium)
+            Text(offsetLabel(d.offsetDays, s.evening), style = MaterialTheme.typography.titleMedium)
             Text(TaskFormat.fullDate(d.date), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (d.events.isEmpty()) Text(stringResource(R.string.foresight_nothing), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -646,7 +652,7 @@ private fun ForesightSection(s: SessionUi, d: ForesightDay, onNewTask: (TaskDraf
                     Icon(painterResource(R.drawable.ic_flag), null, Modifier.size(18.dp))
                     Text(stringResource(R.string.due_by_then), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 6.dp))
                 }
-                d.due.forEach { t -> Text("${t.title} · ${TaskFormat.relative(c, t.deadline!!, s.day)}", style = MaterialTheme.typography.bodyMedium) }
+                d.due.forEach { t -> Text("${t.title} · ${TaskFormat.relative(c, t.deadline!!, s.realToday)}", style = MaterialTheme.typography.bodyMedium) }
             }
         }
         TextButton(onClick = { onNewTask(TaskDraft(deadline = d.date)) }) {
@@ -810,14 +816,22 @@ private fun YesterdayRow(b: de.kronhardt.vorsatz.data.PlannedBlockEntity, vm: Se
 }
 
 @Composable
-private fun offsetLabel(days: Int): String =
-    if (days == 1) stringResource(R.string.rel_tomorrow).replaceFirstChar { it.uppercase() }
-    else pluralStringResource(R.plurals.in_weeks, days / 7, days / 7)
+private fun offsetLabel(days: Int, evening: Boolean = false): String = when {
+    // D-104: planning tomorrow in the evening, "tomorrow" means tomorrow, not the day after the planned day
+    evening && days == 1 -> stringResource(R.string.rel_day_after_tomorrow).replaceFirstChar { it.uppercase() }
+    evening -> pluralStringResource(R.plurals.weeks_after_tomorrow, days / 7, days / 7)
+    days == 1 -> stringResource(R.string.rel_tomorrow).replaceFirstChar { it.uppercase() }
+    else -> pluralStringResource(R.plurals.in_weeks, days / 7, days / 7)
+}
 
 /** "tomorrow" / "in 2 weeks" inside a sentence (German nouns keep their capital: "in 2 Wochen"). */
 @Composable
-private fun inPhrase(days: Int): String =
-    if (days == 1) stringResource(R.string.rel_tomorrow) else pluralStringResource(R.plurals.in_weeks_phrase, days / 7, days / 7)
+private fun inPhrase(days: Int, evening: Boolean = false): String = when {
+    evening && days == 1 -> stringResource(R.string.rel_day_after_tomorrow)
+    evening -> pluralStringResource(R.plurals.weeks_after_tomorrow_phrase, days / 7, days / 7)
+    days == 1 -> stringResource(R.string.rel_tomorrow)
+    else -> pluralStringResource(R.plurals.in_weeks_phrase, days / 7, days / 7)
+}
 
 /** The look-ahead quiz (D-72): neutral wording; a wrong answer just brings another event. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -829,7 +843,7 @@ private fun QuizCard(s: SessionUi, q: ForesightQuiz.Question, vm: SessionViewMod
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(R.drawable.ic_check), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.quiz_right, q.title, inPhrase(q.offsetDays)), style = MaterialTheme.typography.titleSmall, modifier = Modifier.a11yLive())
+                    Text(stringResource(R.string.quiz_right, q.title, inPhrase(q.offsetDays, s.evening)), style = MaterialTheme.typography.titleSmall, modifier = Modifier.a11yLive())
                 }
             } else {
                 Text(stringResource(R.string.quiz_q, q.title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.a11yLive())
@@ -837,7 +851,7 @@ private fun QuizCard(s: SessionUi, q: ForesightQuiz.Question, vm: SessionViewMod
                     modifier = Modifier.a11yLive())
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     s.foresight.map { it.offsetDays }.forEach { off ->
-                        androidx.compose.material3.SuggestionChip(onClick = { vm.answerQuiz(off) }, label = { Text(offsetLabel(off)) })
+                        androidx.compose.material3.SuggestionChip(onClick = { vm.answerQuiz(off) }, label = { Text(offsetLabel(off, s.evening)) })
                     }
                 }
             }

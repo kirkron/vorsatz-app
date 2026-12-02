@@ -45,7 +45,9 @@ data class EventInstance(
     val showsAsFree: Boolean,
     val declined: Boolean,
     val color: Int,
+    /** D-105: the user said they can plan during this event (e.g. a lecture they only want to know about). */
+    val unlocked: Boolean = false,
 ) {
-    /** Occupies time for planning purposes (§7.3: free, declined and all-day events don't). */
-    val blocksTime: Boolean get() = !allDay && !showsAsFree && !declined
+    /** Occupies time for planning purposes (§7.3: free, declined, all-day and unlocked events don't). */
+    val blocksTime: Boolean get() = !allDay && !showsAsFree && !declined && !unlocked
 }

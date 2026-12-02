@@ -121,6 +121,12 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
         }))
     }
 
+    /** D-105: "I can plan during this" for a calendar event. */
+    fun setEventUnlocked(eventId: Long, unlocked: Boolean) = viewModelScope.launch {
+        de.kronhardt.vorsatz.calendar.CalendarSelection.setUnlocked(getApplication(), eventId, unlocked)
+        reload()
+    }
+
     fun acceptCalibration(o: de.kronhardt.vorsatz.monitor.Calibration.Offer) = viewModelScope.launch {
         val app = getApplication<VorsatzApp>()
         app.calibration.accept(o)

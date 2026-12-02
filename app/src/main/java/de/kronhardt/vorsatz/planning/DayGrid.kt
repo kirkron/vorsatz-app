@@ -523,6 +523,7 @@ private fun EventBox(e: EventInstance, planned: Boolean, time: (Instant) -> Stri
     val notes = listOfNotNull(
         stringResource(R.string.planned_label).takeIf { planned },
         stringResource(R.string.shows_as_free).takeIf { e.showsAsFree },
+        stringResource(R.string.event_unlocked_note).takeIf { e.unlocked },
         stringResource(R.string.declined).takeIf { e.declined },
     )
     Box(

@@ -93,6 +93,8 @@ data class SessionUi(
     val yesterdayEmergency: Int = 0,
     val showsYesterday: Boolean = false,
 ) {
+    /** D-104: the real today (the planned day is tomorrow in the evening): relative dates ("tomorrow") count from here. */
+    val realToday: LocalDate get() = if (evening) day.minusDays(1) else day
     /** Steps in this session: (Yesterday) → today → foresight. */
     val totalSteps: Int get() = if (showsYesterday) 3 else 2
     /** The today step may continue: something changed (here or in Calendar), or blocks are waiting to be written. */
@@ -233,6 +235,12 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         val cur = _ui.value
         val next = cur.copy(events = events, changed = cur.changed || SnapshotDiff.changed(snapshot, events), plannedEventIds = planned, scheduledTaskIds = cur.scheduledTaskIds + scheduled)
         _ui.value = if (next.step == SessionStep.TODAY) next.copy(plan = keepValid(next.ctx(), next.plan)) else next
+    }
+
+    /** D-105: "I can plan during this": the event stops blocking time (or blocks it again); the grid updates. */
+    fun setEventUnlocked(eventId: Long, unlocked: Boolean) {
+        de.kronhardt.vorsatz.calendar.CalendarSelection.setUnlocked(getApplication(), eventId, unlocked)
+        viewModelScope.launch { onCalendarChanged() }
     }
 
     /** Suggestions that now collide with an event move to their nearest free place, or are set aside. */

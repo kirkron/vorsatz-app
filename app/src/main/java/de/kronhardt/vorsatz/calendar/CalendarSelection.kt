@@ -17,6 +17,19 @@ object CalendarSelection {
         prefs(c).edit().putStringSet(KEY, now.mapTo(HashSet()) { it.toString() }).apply()
     }
 
-    /** A repository that leaves out the ignored calendars' events. */
-    fun repository(c: Context) = CalendarRepository(c.contentResolver) { ignored(c) }
+    /** A repository that leaves out the ignored calendars' events and marks the unlocked ones (D-105). */
+    fun repository(c: Context) = CalendarRepository(c.contentResolver, { ignored(c) }, { unlocked(c) })
+
+    /**
+     * D-105: events the user can plan during ("I just want to know it's happening"). By event id, so a recurring
+     * event's whole series. Off by default: an event blocks its time unless the user says otherwise.
+     */
+    const val KEY_UNLOCKED = "unlocked_events"
+
+    fun unlocked(c: Context): Set<Long> = prefs(c).getStringSet(KEY_UNLOCKED, emptySet())!!.mapNotNullTo(HashSet()) { it.toLongOrNull() }
+
+    fun setUnlocked(c: Context, eventId: Long, unlocked: Boolean) {
+        val now = unlocked(c).let { if (unlocked) it + eventId else it - eventId }
+        prefs(c).edit().putStringSet(KEY_UNLOCKED, now.mapTo(HashSet()) { it.toString() }).apply()
+    }
 }
