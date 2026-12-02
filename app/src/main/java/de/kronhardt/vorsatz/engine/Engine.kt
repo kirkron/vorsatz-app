@@ -59,7 +59,8 @@ data class Weights(
 
 enum class BlockKind { FULL, PLAN }
 
-data class Candidate(val taskId: Long, val kind: BlockKind, val durationMin: Int, val noEstimate: Boolean, val score: Double, val deadline: LocalDate?)
+/** [due] = it should happen on this day: a recurring task due (or overdue), or a deadline within nofitDeadlineDays (D-103). */
+data class Candidate(val taskId: Long, val kind: BlockKind, val durationMin: Int, val noEstimate: Boolean, val score: Double, val deadline: LocalDate?, val due: Boolean = false)
 
 data class Proposal(val taskId: Long, val kind: BlockKind, val interval: Interval, val noEstimate: Boolean)
 
@@ -136,8 +137,25 @@ object Engine {
                     noEstimate = !plan && est == null,
                     score = s,
                     deadline = t.deadline,
+                    due = isDue(t, day, c),
                 )
             }.toList()
+    }
+
+    /** D-103: the task should happen on [day]: recurring and due (or overdue), or a deadline within nofitDeadlineDays. */
+    fun isDue(t: TaskEntity, day: LocalDate, c: EngineConfig): Boolean =
+        (t.recurrence() != Recurrence.None && t.nextDueDate != null && !t.nextDueDate.isAfter(day)) ||
+            (t.deadline != null && ChronoUnit.DAYS.between(day, t.deadline) <= c.nofitDeadlineDays)
+
+    /**
+     * D-103: free time of the day outside the day window (the evening after it first, then the early morning), for
+     * due tasks that find no room inside it. [daySlots] = free slots of the whole rest of the day.
+     */
+    fun outside(daySlots: List<Interval>, window: Interval?, c: EngineConfig): List<Interval> {
+        if (window == null) return daySlots
+        val after = daySlots.filter { it.end.isAfter(window.end) }.map { Interval(maxOf(it.start, window.end), it.end) }.filter { it.minutes >= c.minSlotMin }
+        val before = daySlots.filter { it.start.isBefore(window.start) }.map { Interval(it.start, minOf(it.end, window.start)) }.filter { it.minutes >= c.minSlotMin }
+        return after + before.reversed()
     }
 
     /** §8.5 step 4. Returns null if the task is not a candidate on [day] (recurring, not yet due). */
@@ -168,9 +186,13 @@ object Engine {
      * least visualMinMin so cards never overlap (D-31); the block keeps its real length. Candidates with a
      * deadline within nofitDeadlineDays that fit nowhere are reported as "doesn't fit today", and so is every task that
      * is longer than the longest free time of the day (D-94: so a long task never just goes missing).
+     * D-103: a due candidate that finds no room in [slots] (the day window) goes into [overflow] (the rest of the day,
+     * see [outside]) before it counts as "doesn't fit": a full day must not hide what's due (a late shower).
      */
-    fun place(cands: List<Candidate>, slots: List<Interval>, day: LocalDate, c: EngineConfig, limit: Int = c.maxSuggestions): Placement {
+    fun place(cands: List<Candidate>, slots: List<Interval>, day: LocalDate, c: EngineConfig, limit: Int = c.maxSuggestions,
+              overflow: List<Interval> = emptyList()): Placement {
         val free = slots.toMutableList()
+        val extra = overflow.toMutableList()
         val longest = slots.maxOfOrNull { it.minutes } ?: 0L
         val out = mutableListOf<Proposal>()
         val nofit = mutableListOf<Candidate>()
@@ -178,14 +200,16 @@ object Engine {
             if (out.size >= limit) break
             val need = maxOf(cand.durationMin.toLong(), c.visualMinMin)
             val i = free.indexOfFirst { it.minutes >= need }
-            if (i < 0) {
-                if (cand.deadline != null && ChronoUnit.DAYS.between(day, cand.deadline) <= c.nofitDeadlineDays) nofit += cand
+            val pool = if (i >= 0) free else extra
+            val j = if (i >= 0) i else if (cand.due) extra.indexOfFirst { it.minutes >= need } else -1
+            if (j < 0) {
+                if (cand.due) nofit += cand
                 continue
             }
-            val s = free[i].start
+            val s = pool[j].start
             out += Proposal(cand.taskId, cand.kind, Interval(s, s.plus(Duration.ofMinutes(cand.durationMin.toLong()))), cand.noEstimate)
             val next = ceil5(s.plus(Duration.ofMinutes(need + c.bufferMin)))
-            if (next.isBefore(free[i].end) && Interval(next, free[i].end).minutes >= c.minSlotMin) free[i] = Interval(next, free[i].end) else free.removeAt(i)
+            if (next.isBefore(pool[j].end) && Interval(next, pool[j].end).minutes >= c.minSlotMin) pool[j] = Interval(next, pool[j].end) else pool.removeAt(j)
         }
         val placed = out.mapTo(HashSet()) { it.taskId }
         cands.filter { it.taskId !in placed && nofit.none { n -> n.taskId == it.taskId } && maxOf(it.durationMin.toLong(), c.visualMinMin) > longest }

@@ -237,7 +237,7 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Suggestions that now collide with an event move to their nearest free place, or are set aside. */
     private fun keepValid(ctx: PlanContext, p: TodayPlan): TodayPlan {
-        val w = ctx.window ?: return p
+        val w = ctx.dragWindow ?: return p   // D-103: a suggestion may sit outside the day window
         val c = ctx.config
         var plan = p.copy(proposals = p.proposals.filter { it.taskId !in ctx.scheduledTaskIds })
         for (item in plan.proposals) {

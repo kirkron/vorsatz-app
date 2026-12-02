@@ -185,4 +185,28 @@ class EngineTest {
         assertEquals(0.0, Engine.score(justNow, day, cfg)!!, 1e-9)
         assertEquals(0.5, Engine.score(yesterday, day, cfg)!!, 1e-9)
     }
+
+    // D-103: a full day window doesn't hide what's due: it goes into the rest of the day (evening first)
+    @Test fun dueTaskOnAFullDayGoesAfterTheWindow() {
+        val tasks = listOf(task(1, "shower", est = 20, recurringDueIn = 0), task(2, "someday", est = 20))
+        val busy = Engine.busy(listOf(ev("07:00", "22:00")), Interval(at("07:00"), at(day.plusDays(1), "00:00")))
+        val w = Engine.window(day, zone, at("07:00"), c)!!
+        val whole = Interval(at("07:00"), at(day.plusDays(1), "00:00"))
+        val over = Engine.outside(Engine.freeSlots(busy, whole, c), w, c)
+        val p = Engine.place(Engine.candidates(tasks, day, emptySet(), emptySet(), c), Engine.freeSlots(busy, w, c), day, c, overflow = over)
+        assertEquals(listOf(1L), p.proposals.map { it.taskId })
+        assertEquals("22:05", hm(p.proposals.single().interval.start))
+    }
+
+    @Test fun overflowPutsTheEveningBeforeTheEarlyMorning() {
+        val w = Interval(at("08:00"), at("22:00"))
+        val over = Engine.outside(listOf(Interval(at("06:00"), at("09:00")), Interval(at("21:00"), at("23:00"))), w, c)
+        assertEquals(listOf("22:00", "06:00"), over.map { hm(it.start) })
+    }
+
+    @Test fun recurringDueCountsAsDue() {
+        assertTrue(Engine.isDue(task(1, "x", recurringDueIn = 0), day, c))
+        assertTrue(!Engine.isDue(task(2, "y", recurringDueIn = 2), day, c))
+        assertTrue(Engine.isDue(task(3, "z", deadlineIn = 2), day, c))
+    }
 }
