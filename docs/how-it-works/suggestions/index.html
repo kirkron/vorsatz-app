@@ -67,9 +67,9 @@
       <li><strong>Which tasks:</strong> open tasks from your list, and recurring tasks a few days before they’re due (their lead time).</li>
       <li><strong>Tasks that need planning first</strong> come as a 30-minute block “Plan: …”.</li>
       <li><strong>Not included:</strong> tasks that already have a block today, and tasks whose smaller steps are still open (the steps come instead).</li>
-      <li><strong>Free time:</strong> all calendars you’ve switched on, 5 minutes of room around every appointment, gaps under 15 minutes ignored, between 8:00 and 22:00.</li>
+      <li><strong>Free time:</strong> all calendars you’ve switched on, 5 minutes of room around every appointment, gaps under 15 minutes ignored, between 8:00 and 22:00. Appointments you only want to know about can give their time to the plan: tap one and switch on “I can plan during this”.</li>
       <li><strong>Length:</strong> your estimate rounded up to 5 minutes, or 30 minutes without one, times your learned factor if you accepted one (see <a href="../../how-it-works/time-estimates/">why everything takes longer than planned</a>).</li>
-      <li><strong>Placement:</strong> by score, each into the earliest gap where it fits, four at a time; “Suggestion” adds the next one.</li>
+      <li><strong>Placement:</strong> by score, each into the earliest gap where it fits, four at a time; “Suggestion” adds the next one. If 8:00 to 22:00 is full, what’s due today goes into the rest of the day instead (the evening first), so it doesn’t disappear.</li>
     </ul>
     <p>The score adds up like this:</p>
     <table>
@@ -81,10 +81,11 @@
         <tr><td>Recurring task within its lead time</td><td>+20</td></tr>
         <tr><td>Age: tasks that have waited longer</td><td>+0.5 per day, at most 30 days</td></tr>
         <tr><td>Each time you set it aside with “Not today”</td><td>−15</td></tr>
+        <tr><td>Each time in a row you did it without a block (a habit that happens anyway)</td><td>−10, at most −30</td></tr>
       </tbody>
     </table>
     <p>For the deadline points, a task that still needs planning counts as about two hours of work. You decide what happens: add a suggestion, move it (drag it, or tap it for Earlier / Later), or set it aside for today.</p>
-    <p><strong>Doesn’t fit today:</strong> a task longer than any free time left today is listed under “Doesn’t fit today”, with its length, so it never just goes missing. Tap it to break it into steps or to plan a shorter block anyway.</p>
+    <p><strong>Doesn’t fit today:</strong> a task longer than any free time left today, or a due task that finds no time at all, is listed under “Doesn’t fit today”, with its length, so it never just goes missing. Tap it to break it into steps or to plan a shorter block anyway.</p>
 
     <p class="note">Something unclear, or does <i>Vorsatz</i> behave differently from what’s described here? Tell me by <a href="mailto:kirill.kronhardt@tu-dortmund.de">email</a> or on <a href="https://github.com/kirkron/vorsatz-app/issues">GitHub</a>.</p>
 

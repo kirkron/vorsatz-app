@@ -205,7 +205,7 @@ class Calibration(context: Context, private val db: VorsatzDatabase) {
     suspend fun offer(): Offer? {
         val samples = db.planning().answeredWithEstimate().map {
             CheckInRules.Sample(it.estimateMin!!, it.actualMin ?: Duration.between(it.start, it.end).toMinutes().toInt())
-        }
+        } + db.tasks().doneWithActual().map { CheckInRules.Sample(it.estimateMin!!, it.actualMin!!) }   // D-107
         val r = CheckInRules.ratio(samples)
         val declined = prefs.getInt(K_DECLINED, -1).takeIf { it >= 0 }
         return if (CheckInRules.shouldOffer(r, applied, samples.size, declined)) Offer(r!!, samples.size) else null

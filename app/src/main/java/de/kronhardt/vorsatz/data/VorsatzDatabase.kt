@@ -45,6 +45,10 @@ interface TaskDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertOccurrences(o: List<OccurrenceEntity>)
     @Query("DELETE FROM occurrences WHERE id = :id") suspend fun deleteOccurrence(id: Long)
 
+    /** D-107: one-off tasks done without a block, with an estimate and a "took about" answer (calibration samples). */
+    @Query("SELECT * FROM tasks WHERE status = 'DONE' AND estimateMin IS NOT NULL AND actualMin IS NOT NULL")
+    suspend fun doneWithActual(): List<TaskEntity>
+
     @Query("SELECT * FROM attachments WHERE taskId = :taskId ORDER BY id")
     suspend fun attachments(taskId: Long): List<AttachmentEntity>
 
@@ -118,9 +122,9 @@ interface LockDao {
         PlannedBlockEntity::class, PlanningSessionEntity::class, SuggestionLogEntity::class,
         BlockRuleEntity::class, LockEventEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 6, to = 7)],
 )
 @TypeConverters(Converters::class)
 abstract class VorsatzDatabase : RoomDatabase() {

@@ -209,4 +209,12 @@ class EngineTest {
         assertTrue(!Engine.isDue(task(2, "y", recurringDueIn = 2), day, c))
         assertTrue(Engine.isDue(task(3, "z", deadlineIn = 2), day, c))
     }
+
+    // D-107: a habit done again and again without a block yields to other tasks, up to a cap
+    @Test fun unplannedCompletionsLowerTheScore() {
+        val base = task(1, "shower", est = 20, recurringDueIn = 0)
+        val s0 = Engine.score(base, day, c)!!
+        assertEquals(s0 - 20.0, Engine.score(base.copy(unplannedStreak = 2), day, c)!!, 0.001)
+        assertEquals(s0 - 30.0, Engine.score(base.copy(unplannedStreak = 9), day, c)!!, 0.001)
+    }
 }

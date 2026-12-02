@@ -62,4 +62,8 @@
     <string name="timing_shorter">Shorter</string>
     <string name="timing_as_planned">About right</string>
     <string name="timing_longer">Longer</string>
+    <!-- D-107: finishing a task asks one skippable question -->
+    <string name="finish_timing_sub">Your answer helps Vorsatz plan realistic lengths.</string>
+    <string name="finish_length_title">“%1$s”: how long did it take?</string>
+    <string name="finish_length_sub">Done without a planned block. Roughly is fine; it helps Vorsatz plan realistic lengths.</string>
 </resources>

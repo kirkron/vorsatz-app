@@ -163,6 +163,15 @@ private fun App(
         onPauseOrDispose { }
     }
     TaskSnackbars(tasksVm, snackbar)
+    // D-107: after finishing a task, one skippable question the estimates learn from
+    val taskQuestion by tasksVm.question.collectAsStateWithLifecycle()
+    taskQuestion?.let { q ->
+        de.kronhardt.vorsatz.tasks.FinishQuestionDialog(q, onTiming = tasksVm::answerTiming, onLength = tasksVm::answerLength, onDismiss = tasksVm::dismissQuestion)
+    }
+    val todayQuestion by todayVm.question.collectAsStateWithLifecycle()
+    todayQuestion?.let { q ->
+        de.kronhardt.vorsatz.tasks.FinishQuestionDialog(q, onTiming = todayVm::answerTiming, onLength = { _, _ -> }, onDismiss = todayVm::dismissQuestion)
+    }
     // Today: completion snackbars with Undo, and breakdown requests (M7)
     val todaySnackbar = remember { SnackbarHostState() }
     LaunchedEffect(todayVm) {
@@ -300,6 +309,7 @@ private fun App(
                         onEdit = { id -> editorSession++; editorFromSession = false; editorVm.open("edit-$editorSession", editId = id); overlay = Overlay.EDITOR },
                         onComplete = tasksVm::complete,
                         onDelete = { t -> tasksVm.delete(t.id, t.title) },
+                        onBreakdown = { id -> openBreakdown(id, fromSession = false) },
                     )
                 }
             }
@@ -356,6 +366,12 @@ private fun TaskSnackbars(vm: TasksViewModel, snackbar: SnackbarHostState) {
             val undoLabel = c.getString(R.string.undo)
             val (message, undo) = when (e) {
                 is TaskEvent.Saved -> c.getString(if (e.edited) R.string.snack_updated else R.string.snack_saved) to null
+                is TaskEvent.BlockDone -> {
+                    snackbar.currentSnackbarData?.dismiss()
+                    val r = snackbar.showSnackbar(c.getString(R.string.snack_checked, e.title), actionLabel = undoLabel, duration = SnackbarDuration.Long)
+                    if (r == SnackbarResult.ActionPerformed) vm.undoBlock(e.blockId)
+                    return@collect
+                }
                 is TaskEvent.Deleted -> c.getString(R.string.snack_deleted, e.title) to e.undo
                 is TaskEvent.Completed -> when (val o = e.outcome) {
                     is CompletionOutcome.Done -> (o.lastPartOf?.let { c.getString(R.string.snack_completed_last_part, it) } ?: c.getString(R.string.snack_completed, o.title)) to o.undo

@@ -122,7 +122,8 @@ class TaskRepository(private val db: VorsatzDatabase, private val clock: Clock =
     }
 
     /** Complete a task (FR-TSK-8). Recurring: record the occurrence, roll the due date, adapt (FR-TSK-9). */
-    suspend fun complete(id: Long, actualMin: Int? = null): CompletionOutcome = db.withTransaction {
+    /** [unplanned] = done without a block (D-107): counts towards [TaskEntity.unplannedStreak]; a block resets it. */
+    suspend fun complete(id: Long, actualMin: Int? = null, unplanned: Boolean = false): CompletionOutcome = db.withTransaction {
         val today = LocalDate.now(clock)
         val t = requireNotNull(dao.get(id))
         val rec = t.recurrence()
@@ -140,7 +141,7 @@ class TaskRepository(private val db: VorsatzDatabase, private val clock: Clock =
             val result = Adaptation.evaluate(t.facts(), history)
             val updatedRec = result.updated.recurrence
             val next = requireNotNull(Schedule.nextDue(updatedRec, due, today))
-            var updated = t.copy(nextDueDate = next, lastCompletedAt = Instant.now(clock))
+            var updated = t.copy(nextDueDate = next, lastCompletedAt = Instant.now(clock), unplannedStreak = if (unplanned) t.unplannedStreak + 1 else 0)
             if (result.adapted) {
                 updated = updated.copy(
                     estimateMin = result.updated.estimateMin, leadDays = result.updated.leadDays,
@@ -154,6 +155,12 @@ class TaskRepository(private val db: VorsatzDatabase, private val clock: Clock =
             dao.update(updated)
             CompletionOutcome.Rolled(t.title, next, result.takeIf { it.adapted }, UndoSnapshot(listOf(t), insertedOccurrenceIds = listOf(occId)))
         }
+    }
+
+    /** D-107: "How long did it take?" after a completion without a block: recurring → the latest occurrence, one-off → the task. */
+    suspend fun setUnplannedActual(id: Long, minutes: Int) = db.withTransaction {
+        val t = dao.get(id) ?: return@withTransaction
+        if (t.recurrence() != Recurrence.None) dao.setLastOccurrenceActual(id, minutes) else dao.update(t.copy(actualMin = minutes))
     }
 
     /** D-96: actual minutes for the latest completion of a recurring task (from a later check-in answer). */

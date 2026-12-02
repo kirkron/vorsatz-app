@@ -89,6 +89,8 @@ tap("E2E_Report is done. Tap to take it back.")
 expect("Complete E2E_Report")
 tap("Tasks"); expect("E2E_Report"); tap("Today", exact=True)
 tap("Complete E2E_Report")
+expect("compared to the plan?", exact=False)            # D-107: like the check-in
+tap("Skip")
 expect("“E2E_Report” done.")
 
 step("3. Yesterday card → Done on the planning block → breakdown → one part")

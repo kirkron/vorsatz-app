@@ -55,6 +55,9 @@ data class Weights(
     val agePerDay: Double = 0.5,
     val ageCapDays: Long = 30,
     val perRejection: Double = 15.0,
+    /** D-107: per completion in a row without a block (up to [unplannedCap]): habits done anyway yield to other tasks. */
+    val perUnplanned: Double = 10.0,
+    val unplannedCap: Int = 3,
 )
 
 enum class BlockKind { FULL, PLAN }
@@ -176,6 +179,7 @@ object Engine {
         val ageDays = ChronoUnit.DAYS.between(t.createdAt.atZone(c.zone).toLocalDate(), day).coerceIn(0, w.ageCapDays)
         s += ageDays * w.agePerDay
         s -= t.rejectedCount * w.perRejection
+        s -= minOf(t.unplannedStreak, w.unplannedCap) * w.perUnplanned
         return s
     }
 
