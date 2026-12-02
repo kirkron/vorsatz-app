@@ -4,6 +4,13 @@ All notable changes to Vorsatz. Versions follow [semantic versioning](https://se
 
 ## [Unreleased]
 
+- **Back while editing a task (D-102):** a question opened from the summary returns to it, and Back on the summary leaves the editor.
+- **Due tasks on a full day (D-103):** if 8:00–22:00 has no room, what's due today is suggested in the evening (or early morning) instead of not at all.
+- **Evening planning wording (D-104):** the look-ahead says "the day after tomorrow" and "1 week after tomorrow" when you plan tomorrow.
+- **Events you only want to know about (D-105):** tap a calendar event and switch on "I can plan during this"; its time then counts as free.
+- **Task actions (D-106):** tapping a task opens Edit, Break it down, Done and Delete.
+- **Finishing asks one question (D-107):** a checked block asks "compared to the plan?", a task done without a block "How long did it take?". Habits you keep doing without a block are suggested less.
+
 ## [0.12.3] – 2026-12-01
 
 - **Obtainium hint (D-101):** "Automatic updates" first explains, with a screenshot, that Obtainium opens with the address filled in and that the small + at the right end of the address field adds _Vorsatz_; the website and READMEs say the same.

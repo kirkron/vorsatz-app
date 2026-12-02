@@ -56,4 +56,8 @@
     <string name="timing_shorter">Kürzer</string>
     <string name="timing_as_planned">Wie geplant</string>
     <string name="timing_longer">Länger</string>
+    <!-- D-107: beim Erledigen eine Frage, überspringbar -->
+    <string name="finish_timing_sub">Deine Antwort hilft Vorsatz, realistische Längen zu planen.</string>
+    <string name="finish_length_title">„%1$s“: Wie lange hat es gedauert?</string>
+    <string name="finish_length_sub">Erledigt ohne geplanten Block. Ungefähr reicht; es hilft Vorsatz, realistische Längen zu planen.</string>
 </resources>

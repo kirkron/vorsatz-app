@@ -180,6 +180,8 @@ class Backup(private val app: VorsatzApp) {
         settings.getStringSet("ignored_calendars", null)?.let { ids ->
             e.putStringSet("ignored_calendars", ids.mapNotNull { it.toLongOrNull()?.let(map::get)?.toString() }.toSet())
         }
+        // D-105: unlocked events are named by event id, which only holds on the same phone
+        if (map.any { (old, new) -> old != new }) e.remove(de.kronhardt.vorsatz.calendar.CalendarSelection.KEY_UNLOCKED)
         e.commit()
     }
 

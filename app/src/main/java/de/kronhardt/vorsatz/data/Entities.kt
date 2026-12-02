@@ -40,6 +40,10 @@ data class TaskEntity(
     val nextDueDate: LocalDate? = null,
     val carriedOverCount: Int = 0,
     val rejectedCount: Int = 0,
+    /** D-107: "How long did it take?" when a one-off task with an estimate was done without a block (calibration). DB v7. */
+    val actualMin: Int? = null,
+    /** D-107: completions in a row without a planned block (reset by a completed block); lowers the suggestion score. DB v7. */
+    @androidx.room.ColumnInfo(defaultValue = "0") val unplannedStreak: Int = 0,
 )
 
 /** One completed occurrence of a recurring task (FR-TSK-9 history). */

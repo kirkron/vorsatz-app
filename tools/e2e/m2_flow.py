@@ -57,12 +57,15 @@ shot("05_list_due")
 
 step("complete + Undo restores 'due today'")
 tap("Complete Clean the dog bowls")
+expect("how long did it take?", exact=False)            # D-107: done without a block asks the length (skippable)
+tap("Skip")
 expect("“Clean the dog bowls” done. Next: in 3 days.")
 tap("Undo")
 expect("15 min · due today")
 
 step("complete it -> next due in 3 days (M2 exit criterion)")
 tap("Complete Clean the dog bowls")
+tap("15 min")                                           # D-107: the length goes to the latest occurrence
 expect("“Clean the dog bowls” done. Next: in 3 days.")
 shot("06_completed")
 expect("Done · next in 3 days")                        # resting recurring task (D-68)
@@ -70,6 +73,8 @@ expect("This week", exact=True)
 
 step("edit: summary -> change repeat to weekly schedule -> back to summary -> save")
 tap("Clean the dog bowls")
+expect("Edit task")                                     # D-106: tapping a task opens its actions
+tap("Edit task")
 expect("Check and save")
 tap("Repeats", exact=True)
 expect("Does it repeat?")

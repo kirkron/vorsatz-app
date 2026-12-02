@@ -53,9 +53,9 @@ P[('en', 'suggestions')] = dict(
       <li><strong>Which tasks:</strong> open tasks from your list, and recurring tasks a few days before they’re due (their lead time).</li>
       <li><strong>Tasks that need planning first</strong> come as a 30-minute block “Plan: …”.</li>
       <li><strong>Not included:</strong> tasks that already have a block today, and tasks whose smaller steps are still open (the steps come instead).</li>
-      <li><strong>Free time:</strong> all calendars you’ve switched on, 5 minutes of room around every appointment, gaps under 15 minutes ignored, between 8:00 and 22:00.</li>
+      <li><strong>Free time:</strong> all calendars you’ve switched on, 5 minutes of room around every appointment, gaps under 15 minutes ignored, between 8:00 and 22:00. Appointments you only want to know about can give their time to the plan: tap one and switch on “I can plan during this”.</li>
       <li><strong>Length:</strong> your estimate rounded up to 5 minutes, or 30 minutes without one, times your learned factor if you accepted one (see <a href="{{estimates}}">why everything takes longer than planned</a>).</li>
-      <li><strong>Placement:</strong> by score, each into the earliest gap where it fits, four at a time; “Suggestion” adds the next one.</li>
+      <li><strong>Placement:</strong> by score, each into the earliest gap where it fits, four at a time; “Suggestion” adds the next one. If 8:00 to 22:00 is full, what’s due today goes into the rest of the day instead (the evening first), so it doesn’t disappear.</li>
     </ul>
     <p>The score adds up like this:</p>
     <table>
@@ -67,10 +67,11 @@ P[('en', 'suggestions')] = dict(
         <tr><td>Recurring task within its lead time</td><td>+20</td></tr>
         <tr><td>Age: tasks that have waited longer</td><td>+0.5 per day, at most 30 days</td></tr>
         <tr><td>Each time you set it aside with “Not today”</td><td>−15</td></tr>
+        <tr><td>Each time in a row you did it without a block (a habit that happens anyway)</td><td>−10, at most −30</td></tr>
       </tbody>
     </table>
     <p>For the deadline points, a task that still needs planning counts as about two hours of work. You decide what happens: add a suggestion, move it (drag it, or tap it for Earlier / Later), or set it aside for today.</p>
-    <p><strong>Doesn’t fit today:</strong> a task longer than any free time left today is listed under “Doesn’t fit today”, with its length, so it never just goes missing. Tap it to break it into steps or to plan a shorter block anyway.</p>
+    <p><strong>Doesn’t fit today:</strong> a task longer than any free time left today, or a due task that finds no time at all, is listed under “Doesn’t fit today”, with its length, so it never just goes missing. Tap it to break it into steps or to plan a shorter block anyway.</p>
 ''')
 P[('de', 'suggestions')] = dict(
  title='Time-Blocking: den Tag aus der To-do-Liste planen',
@@ -97,9 +98,9 @@ P[('de', 'suggestions')] = dict(
       <li><strong>Welche Aufgaben:</strong> offene Aufgaben aus deiner Liste und wiederkehrende schon ein paar Tage vor ihrer Fälligkeit (ihre Vorlaufzeit).</li>
       <li><strong>Aufgaben, die erst geplant werden müssen,</strong> kommen als 30-Minuten-Block „Planen: …“.</li>
       <li><strong>Nicht dabei:</strong> Aufgaben, die heute schon einen Block haben, und Aufgaben, deren kleinere Schritte noch offen sind (dann kommen die Schritte).</li>
-      <li><strong>Freie Zeit:</strong> alle Kalender, die du eingeschaltet hast, 5 Minuten Luft um jeden Termin, Lücken unter 15 Minuten zählen nicht, zwischen 8 und 22 Uhr.</li>
+      <li><strong>Freie Zeit:</strong> alle Kalender, die du eingeschaltet hast, 5 Minuten Luft um jeden Termin, Lücken unter 15 Minuten zählen nicht, zwischen 8 und 22 Uhr. Termine, von denen du nur wissen willst, können ihre Zeit freigeben: antippen und „Ich kann währenddessen planen“ einschalten.</li>
       <li><strong>Dauer:</strong> deine Schätzung, aufgerundet auf 5 Minuten, ohne Schätzung 30 Minuten – mal deinem gelernten Faktor, falls du einen angenommen hast (siehe <a href="{{estimates}}">warum alles länger dauert als geplant</a>).</li>
-      <li><strong>Platzierung:</strong> nach Punkten, jede in die früheste Lücke, in die sie passt, vier auf einmal; „Vorschlag“ holt den nächsten.</li>
+      <li><strong>Platzierung:</strong> nach Punkten, jede in die früheste Lücke, in die sie passt, vier auf einmal; „Vorschlag“ holt den nächsten. Ist 8 bis 22 Uhr voll, kommt, was heute fällig ist, in den Rest des Tages (zuerst den Abend) – so verschwindet es nicht.</li>
     </ul>
     <p>Die Punkte setzen sich so zusammen:</p>
     <table>
@@ -111,10 +112,11 @@ P[('de', 'suggestions')] = dict(
         <tr><td>Wiederkehrende Aufgabe in ihrer Vorlaufzeit</td><td>+20</td></tr>
         <tr><td>Alter: Aufgaben, die schon länger warten</td><td>+0,5 pro Tag, höchstens 30 Tage</td></tr>
         <tr><td>Jedes Mal „Nicht heute“</td><td>−15</td></tr>
+        <tr><td>Jedes Mal in Folge ohne Block erledigt (eine Gewohnheit, die sowieso passiert)</td><td>−10, höchstens −30</td></tr>
       </tbody>
     </table>
     <p>Für die Fristpunkte zählt eine Aufgabe, die noch geplant werden muss, als etwa zwei Stunden Arbeit. Was passiert, entscheidest du: Vorschlag eintragen, verschieben (ziehen oder antippen für Früher / Später) oder für heute zurücklegen.</p>
-    <p><strong>Passt heute nicht:</strong> Eine Aufgabe, die länger ist als jede freie Zeit, die heute noch bleibt, steht mit ihrer Dauer unter „Passt heute nicht“ – so geht nichts einfach verloren. Tipp darauf, um sie in Schritte zu teilen oder trotzdem einen kürzeren Block einzuplanen.</p>
+    <p><strong>Passt heute nicht:</strong> Eine Aufgabe, die länger ist als jede freie Zeit, die heute noch bleibt, oder eine fällige, die gar keine Zeit mehr findet, steht mit ihrer Dauer unter „Passt heute nicht“ – so geht nichts einfach verloren. Tipp darauf, um sie in Schritte zu teilen oder trotzdem einen kürzeren Block einzuplanen.</p>
 ''')
 
 # ------------------------------------------------------------------ look-ahead
@@ -203,9 +205,10 @@ P[('en', 'estimates')] = dict(
     <ul>
       <li><strong>A short check-in after each block:</strong> a silent notification asks how it went: Done, Partly or Not done.</li>
       <li><strong>One more question:</strong> after Done or Partly, it asks “compared to the plan?”: Shorter, About right or Longer. Both answers are optional.</li>
+      <li><strong>Done another way?</strong> Ticking off a block on the Today screen asks the same question. A task you finish from the list without a block asks “How long did it take?” instead. Skip is always there.</li>
       <li><strong>Missed one?</strong> Unanswered check-ins disappear after 12 hours and show up the next morning on the Yesterday screen. You can change answers there, too.</li>
       <li><strong>What it records:</strong> “shorter” counts as about three quarters of the block, “about right” as the block, “longer” as about one and a half times the block. Without an answer, the block counts as planned.</li>
-      <li><strong>When it offers a factor:</strong> after at least 10 answers (Done or Partly, for tasks with an estimate), it takes the median ratio of time taken to time estimated. If that differs from the current factor by at least 10 %, the Today screen offers it, for example “your 30 minutes tend to be 40”.</li>
+      <li><strong>When it offers a factor:</strong> after at least 10 answers (Done or Partly, for tasks with an estimate; tasks done without a block count too), it takes the median ratio of time taken to time estimated. If that differs from the current factor by at least 10 %, the Today screen offers it, for example “your 30 minutes tend to be 40”.</li>
       <li><strong>You decide:</strong> only if you accept do suggestions plan with it. If you decline, it asks again only after 10 more answers. You can reset it under Settings → Planning.</li>
     </ul>
     <p>It never changes your estimates behind your back, and none of this leaves your phone. For tasks that come back regularly, the same answers also adjust that one task (see <a href="{{recurring}}">recurring tasks you keep putting off</a>).</p>
@@ -233,9 +236,10 @@ P[('de', 'estimates')] = dict(
     <ul>
       <li><strong>Eine kurze Rückfrage nach jedem Block:</strong> Eine lautlose Benachrichtigung fragt, wie es lief: Erledigt, Teilweise oder Nicht erledigt.</li>
       <li><strong>Noch eine Frage:</strong> Nach Erledigt oder Teilweise fragt sie „Im Vergleich zum Plan?“: Kürzer, Wie geplant oder Länger. Beide Antworten sind freiwillig.</li>
+      <li><strong>Anders erledigt?</strong> Hakst du einen Block auf dem Heute-Bildschirm ab, kommt dieselbe Frage. Erledigst du eine Aufgabe ohne Block aus der Liste, fragt es stattdessen „Wie lange hat es gedauert?“. Überspringen geht immer.</li>
       <li><strong>Eine verpasst?</strong> Unbeantwortete Rückfragen verschwinden nach 12 Stunden und tauchen am nächsten Morgen auf dem Bildschirm „Gestern“ auf. Dort kannst du Antworten auch ändern.</li>
       <li><strong>Was festgehalten wird:</strong> „Kürzer“ zählt als etwa drei Viertel des Blocks, „Wie geplant“ als der Block, „Länger“ als etwa das Anderthalbfache. Ohne Antwort zählt der Block wie geplant.</li>
-      <li><strong>Wann es einen Faktor anbietet:</strong> Nach mindestens 10 Antworten (Erledigt oder Teilweise, bei Aufgaben mit Schätzung) bildet es den Median aus gebrauchter zu geschätzter Zeit. Weicht er um mindestens 10 % vom aktuellen Faktor ab, bietet der Heute-Bildschirm ihn an, etwa „Deine 30 Minuten werden meist 40“.</li>
+      <li><strong>Wann es einen Faktor anbietet:</strong> Nach mindestens 10 Antworten (Erledigt oder Teilweise, bei Aufgaben mit Schätzung; ohne Block erledigte zählen mit) bildet es den Median aus gebrauchter zu geschätzter Zeit. Weicht er um mindestens 10 % vom aktuellen Faktor ab, bietet der Heute-Bildschirm ihn an, etwa „Deine 30 Minuten werden meist 40“.</li>
       <li><strong>Du entscheidest:</strong> Nur wenn du zustimmst, planen Vorschläge damit. Lehnst du ab, fragt es erst nach 10 weiteren Antworten wieder. Zurücksetzen kannst du ihn unter Einstellungen → Planung.</li>
     </ul>
     <p>Es ändert deine Schätzungen nie hinter deinem Rücken, und nichts davon verlässt dein Handy. Bei Aufgaben, die regelmäßig wiederkommen, passen dieselben Antworten auch genau diese Aufgabe an (siehe <a href="{{recurring}}">wiederkehrende Aufgaben, die liegen bleiben</a>).</p>

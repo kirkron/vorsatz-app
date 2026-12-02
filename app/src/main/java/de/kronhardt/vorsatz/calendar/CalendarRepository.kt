@@ -20,7 +20,12 @@ import java.time.Instant
  * Reads every calendar synced to the device through CalendarContract (D-1): Google, Exchange (e.g.
  * com.google.android.gm.exchange), local. No network, no OAuth. Requires READ_CALENDAR.
  */
-class CalendarRepository(private val resolver: ContentResolver, private val ignored: () -> Set<Long> = { emptySet() }) {
+class CalendarRepository(
+    private val resolver: ContentResolver,
+    private val ignored: () -> Set<Long> = { emptySet() },
+    /** D-105: events the user can plan during. */
+    private val unlocked: () -> Set<Long> = { emptySet() },
+) {
 
     /** Emits once immediately and again whenever anything in the calendar provider changes (sync, edits). */
     fun changes(): Flow<Unit> = callbackFlow {
@@ -87,6 +92,7 @@ class CalendarRepository(private val resolver: ContentResolver, private val igno
             }
         }
         val skip = ignored()
-        if (skip.isEmpty()) out else out.filter { it.calendarId !in skip }
+        val free = unlocked()
+        out.filter { it.calendarId !in skip }.map { if (it.eventId in free) it.copy(unlocked = true) else it }
     }
 }

@@ -73,8 +73,17 @@ object TunnelLogic {
         else -> null
     }
 
-    /** Back: previous step, or null = leave the tunnel (FR-UI-8: swipe right always works). */
+    /**
+     * Back: previous step, or null = leave the tunnel (FR-UI-8: swipe right always works). D-102: a step opened from
+     * the summary returns to the summary (a schedule without its rule goes back to the repeat question first), and an
+     * edited task's summary is where it started, so Back leaves instead of walking into the questions.
+     */
     fun back(s: TunnelState): TunnelState? {
+        if (s.editId != null && s.step == Step.SUMMARY) return null
+        if (s.toSummary && s.step != Step.SUMMARY) {
+            val ruleMissing = s.step == Step.FIXED && s.draft.fixedRule == null
+            return s.copy(step = if (ruleMissing) Step.REPEAT else Step.SUMMARY)
+        }
         val list = steps(s.draft)
         val i = list.indexOf(s.step)
         return if (i <= 0) null else s.copy(step = list[i - 1])

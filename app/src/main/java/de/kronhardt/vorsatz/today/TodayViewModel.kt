@@ -79,10 +79,25 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
         val effects = app.checkIns.answer(block.id, after)
         reload()
         if (de.kronhardt.vorsatz.monitor.TaskEffect.BREAKDOWN in effects) _events.emit(Event.Breakdown(block.taskId))
-        else if (after == de.kronhardt.vorsatz.data.BlockOutcome.DONE) _events.emit(Event.Snack(app.getString(R.string.snack_checked, block.title)) {
-            viewModelScope.launch { app.checkIns.answer(block.id, before); reload() }
-        })
+        else if (after == de.kronhardt.vorsatz.data.BlockOutcome.DONE) {
+            val snack = Event.Snack(app.getString(R.string.snack_checked, block.title)) {
+                viewModelScope.launch { app.checkIns.answer(block.id, before); reload() }
+            }
+            // D-107: like the check-in, a done block asks how it went compared to the plan; the Undo message follows it
+            if (block.kind == "FULL") { afterQuestion = snack; _question.value = de.kronhardt.vorsatz.tasks.FinishQuestion.Timing(block.id, block.title) }
+            else _events.emit(snack)
+        }
     }
+
+    private val _question = MutableStateFlow<de.kronhardt.vorsatz.tasks.FinishQuestion?>(null)
+    /** D-107: the timing question after checking a block. */
+    val question: StateFlow<de.kronhardt.vorsatz.tasks.FinishQuestion?> = _question
+    private var afterQuestion: Event? = null
+    private fun closeQuestion() { _question.value = null; afterQuestion?.let { _events.tryEmit(it) }; afterQuestion = null }
+    fun answerTiming(blockId: Long, timing: de.kronhardt.vorsatz.monitor.Timing) = viewModelScope.launch {
+        closeQuestion(); getApplication<VorsatzApp>().checkIns.setTiming(blockId, timing); reload()
+    }
+    fun dismissQuestion() = closeQuestion()
 
     // ---------------- editing a block from Today (D-73) ----------------
 
@@ -119,6 +134,12 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
                 planning.updateBlock(back); app.checkIns.schedule(back); reload()
             }
         }))
+    }
+
+    /** D-105: "I can plan during this" for a calendar event. */
+    fun setEventUnlocked(eventId: Long, unlocked: Boolean) = viewModelScope.launch {
+        de.kronhardt.vorsatz.calendar.CalendarSelection.setUnlocked(getApplication(), eventId, unlocked)
+        reload()
     }
 
     fun acceptCalibration(o: de.kronhardt.vorsatz.monitor.Calibration.Offer) = viewModelScope.launch {

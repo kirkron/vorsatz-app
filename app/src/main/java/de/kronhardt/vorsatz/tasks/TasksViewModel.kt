@@ -55,6 +55,8 @@ sealed interface TaskEvent {
     data class Completed(val outcome: CompletionOutcome) : TaskEvent
     data class Deleted(val title: String, val undo: UndoSnapshot) : TaskEvent
     data class Saved(val edited: Boolean) : TaskEvent
+    /** D-107: done in today's planned block: the same as its check-in "Done"; Undo takes the answer back. */
+    data class BlockDone(val title: String, val blockId: Long) : TaskEvent
 }
 
 class TasksViewModel(app: Application) : AndroidViewModel(app) {
@@ -70,11 +72,51 @@ class TasksViewModel(app: Application) : AndroidViewModel(app) {
     fun refreshDay() { today.value = LocalDate.now() }
     fun today(): LocalDate = today.value
 
-    fun complete(id: Long) = viewModelScope.launch { _events.emit(TaskEvent.Completed(repo.complete(id))) }
+    private val app get() = getApplication<de.kronhardt.vorsatz.VorsatzApp>()
+
+    /** D-107: the question after finishing (timing for a planned block, length otherwise); null = none open. */
+    private val _question = MutableStateFlow<FinishQuestion?>(null)
+    val question: StateFlow<FinishQuestion?> = _question
+
+    /**
+     * Done from the list (FR-TSK-8). D-107: a task with an unanswered block today counts as that block done (check-in
+     * "Done"); otherwise it was done without a block, which the planning learns from (unplanned streak), and the length
+     * is asked if something can learn from it (a recurring task, or an estimate for calibration).
+     */
+    fun complete(id: Long) = viewModelScope.launch {
+        val block = app.database.planning().blocksOn(LocalDate.now())
+            .firstOrNull { it.taskId == id && it.kind == "FULL" && it.outcome == de.kronhardt.vorsatz.data.BlockOutcome.NONE }
+        if (block != null) {
+            app.checkIns.answer(block.id, de.kronhardt.vorsatz.data.BlockOutcome.DONE)
+            ask(FinishQuestion.Timing(block.id, block.title), TaskEvent.BlockDone(block.title, block.id))
+            return@launch
+        }
+        val t = repo.get(id)
+        val done = TaskEvent.Completed(repo.complete(id, unplanned = true))
+        if (t != null && (t.recurrence() != Recurrence.None || t.estimateMin != null)) ask(FinishQuestion.Length(id, t.title), done) else _events.emit(done)
+    }
+
+    /** The "done" message with Undo waits until the question is answered or skipped, so its Undo isn't lost behind it. */
+    private var afterQuestion: TaskEvent? = null
+    private fun ask(q: FinishQuestion, then: TaskEvent) { afterQuestion = then; _question.value = q }
+    private fun closeQuestion() {
+        _question.value = null
+        afterQuestion?.let { _events.tryEmit(it) }
+        afterQuestion = null
+    }
+
+    fun undoBlock(blockId: Long) = viewModelScope.launch {
+        _question.value = null; afterQuestion = null
+        app.checkIns.answer(blockId, de.kronhardt.vorsatz.data.BlockOutcome.NONE)
+    }
+
+    fun answerTiming(blockId: Long, timing: de.kronhardt.vorsatz.monitor.Timing) = viewModelScope.launch { closeQuestion(); app.checkIns.setTiming(blockId, timing) }
+    fun answerLength(taskId: Long, minutes: Int) = viewModelScope.launch { closeQuestion(); repo.setUnplannedActual(taskId, minutes) }
+    fun dismissQuestion() = closeQuestion()
 
     fun delete(id: Long, title: String) = viewModelScope.launch { _events.emit(TaskEvent.Deleted(title, repo.delete(id))) }
 
-    fun undo(s: UndoSnapshot) = viewModelScope.launch { repo.undo(s) }
+    fun undo(s: UndoSnapshot) = viewModelScope.launch { _question.value = null; afterQuestion = null; repo.undo(s) }
 
     fun announceSaved(edited: Boolean) { _events.tryEmit(TaskEvent.Saved(edited)) }
 }

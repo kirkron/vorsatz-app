@@ -37,6 +37,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -72,8 +73,15 @@ fun TasksScreen(
     onEdit: (Long) -> Unit,
     onComplete: (Long) -> Unit,
     onDelete: (TaskEntity) -> Unit,
+    onBreakdown: (Long) -> Unit = {},
 ) {
     val scroll = rememberTabScroll()
+    // D-106: tapping a task opens its actions (edit, break down, done, delete)
+    var menuFor by remember { mutableStateOf<TaskEntity?>(null) }
+    menuFor?.let { t ->
+        TaskActionsSheet(t, today, onDismiss = { menuFor = null },
+            onEdit = { onEdit(t.id) }, onBreakdown = { onBreakdown(t.id) }, onComplete = { onComplete(t.id) }, onDelete = { onDelete(t) })
+    }
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
         topBar = { TabTopBar(stringResource(R.string.tasks_title), scroll) },
@@ -109,7 +117,7 @@ fun TasksScreen(
                         modifier = Modifier.padding(top = 12.dp, bottom = 0.dp).a11yHeading())
                 }
                 items(sec.tasks, key = { it.id }) { t ->
-                    SwipeTaskRow(t, today, onClick = { onEdit(t.id) }, onComplete = { onComplete(t.id) }, onDelete = { onDelete(t) })
+                    SwipeTaskRow(t, today, onClick = { menuFor = t }, onComplete = { onComplete(t.id) }, onDelete = { onDelete(t) })
                 }
             }
         }

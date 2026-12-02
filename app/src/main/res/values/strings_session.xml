@@ -59,6 +59,10 @@
     <string name="planned_label">planned</string>
     <string name="now_label">Now</string>
     <string name="edit_in_calendar">Edit in Calendar</string>
+    <!-- D-105 -->
+    <string name="event_unlock">I can plan during this</string>
+    <string name="event_unlock_sub">For events you only want to know about. Vorsatz then treats the time as free, also when the event repeats.</string>
+    <string name="event_unlocked_note">you can plan here</string>
     <string name="set_aside_title">Set aside today</string>
     <string name="set_aside_note">They stay on your task list either way.</string>
     <string name="bring_back">Bring back</string>
@@ -97,6 +101,17 @@
     <!-- Foresight (FR-PLN-7) -->
     <string name="step_foresight">Looking ahead</string>
     <string name="foresight_q">Tomorrow, and the same day further out</string>
+    <!-- D-104: planning tomorrow in the evening: counted from the real today -->
+    <string name="foresight_q_evening">The day after tomorrow, and tomorrow’s weekday further out</string>
+    <string name="rel_day_after_tomorrow">the day after tomorrow</string>
+    <plurals name="weeks_after_tomorrow">
+        <item quantity="one">%d week after tomorrow</item>
+        <item quantity="other">%d weeks after tomorrow</item>
+    </plurals>
+    <plurals name="weeks_after_tomorrow_phrase">
+        <item quantity="one">%d week after tomorrow</item>
+        <item quantity="other">%d weeks after tomorrow</item>
+    </plurals>
     <string name="foresight_sub">Anything to prepare? Use the + next to an event to add a prep task.</string>
     <plurals name="in_weeks">
         <item quantity="one">In %d week</item>

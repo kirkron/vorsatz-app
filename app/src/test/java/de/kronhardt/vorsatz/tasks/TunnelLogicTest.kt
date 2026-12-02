@@ -87,4 +87,27 @@ class TunnelLogicTest {
 
     @Test fun cannotSaveWithoutTitle() =
         assertFalse(TunnelLogic.canSave(TunnelState(draft = TaskDraft(needsPlanning = true), step = Step.SUMMARY)))
+
+    // D-102: Back while editing returns to the summary, and from the summary leaves the editor
+    @Test fun backFromEditSummaryLeaves() =
+        assertNull(TunnelLogic.back(TunnelLogic.forEdit(7, TaskDraft(title = "x", needsPlanning = true, repeat = RepeatKind.NONE))))
+
+    @Test fun backFromAStepOpenedInTheSummaryReturnsToIt() {
+        val summary = TunnelLogic.forEdit(7, TaskDraft(title = "x", needsPlanning = false, estimateMin = 30, repeat = RepeatKind.NONE))
+        assertEquals(Step.SUMMARY, TunnelLogic.back(TunnelLogic.jumpTo(summary, Step.DEADLINE))!!.step)
+        assertEquals(Step.SUMMARY, TunnelLogic.back(TunnelLogic.jumpTo(summary, Step.NOTES))!!.step)
+    }
+
+    @Test fun backFromAScheduleWithoutRuleGoesToRepeat() {
+        val summary = TunnelLogic.forEdit(7, TaskDraft(title = "x", needsPlanning = true, repeat = RepeatKind.NONE))
+        val atFixed = TunnelLogic.answer(TunnelLogic.jumpTo(summary, Step.REPEAT), summary.draft.copy(repeat = RepeatKind.FIXED))
+        assertEquals(Step.FIXED, atFixed.step)
+        assertEquals(Step.REPEAT, TunnelLogic.back(atFixed)!!.step)
+    }
+
+    @Test fun backFromANewTasksSummaryStillGoesToTheLastQuestion() {
+        val s = walk({ it.copy(title = "x") }, { it.copy(needsPlanning = true) }, { it.copy(deadline = null) }, { it.copy(repeat = RepeatKind.NONE) }, { it })
+        assertEquals(Step.SUMMARY, s.step)
+        assertEquals(Step.NOTES, TunnelLogic.back(s)!!.step)
+    }
 }

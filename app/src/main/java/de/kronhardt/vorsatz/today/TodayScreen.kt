@@ -16,6 +16,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.Image
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -101,6 +102,8 @@ fun TodayScreen(state: TodayState, a: TodayActions, snackbar: androidx.compose.m
 private fun Agenda(state: TodayState, dateText: String, a: TodayActions) {
     var editing by remember { mutableStateOf<de.kronhardt.vorsatz.data.PlannedBlockEntity?>(null) }
     editing?.let { b -> BlockEditDialog(b, state.zone, a, onDismiss = { editing = null }) }
+    var eventTap by remember { mutableStateOf<String?>(null) }
+    eventTap?.let { key -> state.events.find { it.instanceKey == key }?.let { e -> EventDialog(e, state, a, onDismiss = { eventTap = null }) } }
     val allDay = state.events.filter { it.allDay }
     val timed = state.events.filterNot { it.allDay }
     val time = rememberTimeFormatter(state.zone)
@@ -145,7 +148,7 @@ private fun Agenda(state: TodayState, dateText: String, a: TodayActions) {
         items(timed, key = { it.instanceKey }) { e ->
             val block = state.blocks[e.eventId]
             EventRow(e, time, planned = e.eventId in state.plannedEventIds, block = block,
-                onTap = { if (block != null) editing = block else a.onOpenEvent(e.eventId) },
+                onTap = { if (block != null) editing = block else eventTap = e.instanceKey },
                 onCheck = { block?.let(a.onCheck) })
         }
     }
@@ -163,6 +166,7 @@ private fun EventRow(
     val range = stringResource(R.string.event_time_range, time(e.begin), time(e.end))
     val notes = buildList {
         if (e.showsAsFree) add(stringResource(R.string.shows_as_free))
+        if (e.unlocked) add(stringResource(R.string.event_unlocked_note))
         if (e.declined) add(stringResource(R.string.declined))
         if (planned) add(stringResource(R.string.planned_label))
     }
@@ -220,10 +224,50 @@ data class TodayActions(
     val onCalibrationDecline: (de.kronhardt.vorsatz.monitor.Calibration.Offer) -> Unit,
     val onEditBlock: (de.kronhardt.vorsatz.data.PlannedBlockEntity, Instant, Long) -> Unit,
     val onRemoveBlock: (de.kronhardt.vorsatz.data.PlannedBlockEntity) -> Unit,
+    /** D-105: "I can plan during this" for a calendar event. */
+    val onUnlockEvent: (Long, Boolean) -> Unit = { _, _ -> },
     /** D-87 */
     val onSetUpLock: () -> Unit = {},
     val onDismissLockHint: () -> Unit = {},
 )
+
+/** Tapping a calendar event on Today: when and where, "I can plan during this" (D-105), and open it in the calendar. */
+@Composable
+private fun EventDialog(e: EventInstance, state: TodayState, a: TodayActions, onDismiss: () -> Unit) {
+    val time = rememberTimeFormatter(state.zone)
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(e.title ?: stringResource(R.string.no_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(listOfNotNull(stringResource(R.string.event_time_range, time(e.begin), time(e.end)), state.calendarOf(e)?.displayName).joinToString(" · "))
+                if (!e.allDay && !e.showsAsFree && !e.declined) UnlockEventRow(e.unlocked) { on -> a.onUnlockEvent(e.eventId, on) }
+            }
+        },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = { onDismiss(); a.onOpenEvent(e.eventId) }) { Text(stringResource(R.string.edit_in_calendar)) } },
+    )
+}
+
+/**
+ * D-105: a switch "I can plan during this" for a calendar event: off by default (an event blocks its time), on for
+ * events one only wants to know about. Applies to the event, so to every time a recurring event repeats.
+ */
+@Composable
+fun UnlockEventRow(unlocked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+            .toggleable(value = unlocked, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onChange)
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(stringResource(R.string.event_unlock), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(R.string.event_unlock_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        androidx.compose.material3.Switch(checked = unlocked, onCheckedChange = null)
+    }
+}
 
 /** D-87: the lock isn't set up, or the blocker isn't running. Neutral, with "Not now"; Settings → Lock has the same. */
 @Composable

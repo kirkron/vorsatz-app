@@ -56,6 +56,10 @@
     <string name="planned_label">geplant</string>
     <string name="now_label">Jetzt</string>
     <string name="edit_in_calendar">Im Kalender bearbeiten</string>
+    <!-- D-105 -->
+    <string name="event_unlock">Ich kann währenddessen planen</string>
+    <string name="event_unlock_sub">Für Termine, von denen du nur wissen willst. Vorsatz behandelt die Zeit dann als frei, auch wenn der Termin sich wiederholt.</string>
+    <string name="event_unlocked_note">hier kannst du planen</string>
     <string name="set_aside_title">Heute zurückgelegt</string>
     <string name="set_aside_note">Sie bleiben so oder so auf deiner Aufgabenliste.</string>
     <string name="bring_back">Zurückholen</string>
@@ -90,6 +94,17 @@
 
     <string name="step_foresight">Vorausschauen</string>
     <string name="foresight_q">Morgen, und der gleiche Tag weiter voraus</string>
+    <!-- D-104: abends für morgen planen: gezählt ab dem echten heute -->
+    <string name="foresight_q_evening">Übermorgen, und der Wochentag von morgen weiter voraus</string>
+    <string name="rel_day_after_tomorrow">übermorgen</string>
+    <plurals name="weeks_after_tomorrow">
+        <item quantity="one">%d Woche nach morgen</item>
+        <item quantity="other">%d Wochen nach morgen</item>
+    </plurals>
+    <plurals name="weeks_after_tomorrow_phrase">
+        <item quantity="one">%d Woche nach morgen</item>
+        <item quantity="other">%d Wochen nach morgen</item>
+    </plurals>
     <string name="foresight_sub">Gibt es etwas vorzubereiten? Mit dem + neben einem Termin fügst du eine Vorbereitungsaufgabe hinzu.</string>
     <plurals name="in_weeks">
         <item quantity="one">In %d Woche</item>

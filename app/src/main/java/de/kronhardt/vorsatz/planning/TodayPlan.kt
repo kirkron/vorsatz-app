@@ -78,10 +78,13 @@ object PlanOps {
      */
     fun initial(ctx: PlanContext, committed: List<PlanItem> = emptyList()): TodayPlan {
         var id = (committed.maxOfOrNull { it.id } ?: 0L) + 1
-        val w = ctx.window ?: return TodayPlan(accepted = committed, nextId = id)
         val c = ctx.config
-        val r = Engine.place(Engine.candidates(ctx.tasks, ctx.day, ctx.scheduledTaskIds, emptySet(), c),
-            Engine.freeSlots(ctx.busy + committed.map { it.interval }, w, c), ctx.day, c)
+        val taken = ctx.busy + committed.map { it.interval }
+        val cands = Engine.candidates(ctx.tasks, ctx.day, ctx.scheduledTaskIds, emptySet(), c)
+        val w = ctx.window
+        // D-103: after the day window, only what's due today is still suggested, in the rest of the day
+        val r = if (w != null) Engine.place(cands, Engine.freeSlots(taken, w, c), ctx.day, c, overflow = overflow(ctx, taken))
+                else Engine.place(cands.filter { it.due }, emptyList(), ctx.day, c, overflow = overflow(ctx, taken)).copy(doesntFit = emptyList())
         return TodayPlan(
             proposals = r.proposals.map { PlanItem(id++, it.taskId, it.kind, it.interval.start, it.interval.minutes, it.noEstimate) },
             accepted = committed,
@@ -232,12 +235,20 @@ object PlanOps {
     fun tooFull(ctx: PlanContext, p: TodayPlan): Boolean = (freeMinutes(ctx, p) ?: Long.MAX_VALUE) < TOO_FULL_MIN
 
     private fun placeOne(ctx: PlanContext, p: TodayPlan, taskId: Long, newId: Long): PlanItem? {
-        val w = ctx.window ?: return null
         val c = ctx.config
         val cand = Engine.candidates(ctx.tasks, ctx.day, ctx.scheduledTaskIds, emptySet(), c).find { it.taskId == taskId } ?: return null
-        val r = Engine.place(listOf(cand), Engine.freeSlots(occupied(ctx, p, c), w, c), ctx.day, c, limit = 1)
+        val taken = occupied(ctx, p, c)
+        val slots = ctx.window?.let { Engine.freeSlots(taken, it, c) }.orEmpty()
+        if (ctx.window == null && !cand.due) return null
+        val r = Engine.place(listOf(cand), slots, ctx.day, c, limit = 1, overflow = overflow(ctx, taken))
         val got = r.proposals.firstOrNull() ?: return null
         return PlanItem(newId, got.taskId, got.kind, got.interval.start, got.interval.minutes, got.noEstimate)
+    }
+
+    /** D-103: free time outside the day window (rest of the day), for due tasks that find no room inside it. */
+    private fun overflow(ctx: PlanContext, taken: List<Interval>): List<Interval> {
+        val pw = ctx.planWindow ?: return emptyList()
+        return Engine.outside(Engine.freeSlots(taken, pw, ctx.config), ctx.window, ctx.config)
     }
 
     /** Busy events + added blocks (real length) + suggestion cards (on-screen footprint). */
