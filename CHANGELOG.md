@@ -4,6 +4,8 @@ All notable changes to Vorsatz. Versions follow [semantic versioning](https://se
 
 ## [Unreleased]
 
+- Website: a page on keeping resolutions (EN/DE: “Gute Vorsätze umsetzen”): why good intentions fail, five research-based things that help, and how _Vorsatz_ gives a resolution a time and a place (D-109). The German home page names “gute Vorsätze” in its title and first lines.
+
 ## [0.12.4] – 2026-12-02
 
 - **Partly done (D-108):** tap a block on Today or a task in Tasks and choose "Partly done". It asks how much is left (chips up to 4 h, or type any amount, or break the task down), and only that is planned from then on. Partly done tasks show a half-filled circle and "Partly done today" until they're done; a "Partly" answer in the check-in notification marks them too.
@@ -104,7 +106,8 @@ Milestones M0–M7.
 - M6: trigger at the real alarm, fallback time, catch-up, evening pre-planning, morning re-check.
 - M7: check-ins after blocks, "Yesterday" review, breakdown of big tasks, estimate calibration.
 
-[Unreleased]: https://github.com/kirkron/vorsatz-app/compare/v0.12.3...HEAD
+[Unreleased]: https://github.com/kirkron/vorsatz-app/compare/v0.12.4...HEAD
+[0.12.4]: https://github.com/kirkron/vorsatz-app/releases/tag/v0.12.4
 [0.12.3]: https://github.com/kirkron/vorsatz-app/releases/tag/v0.12.3
 [0.12.2]: https://github.com/kirkron/vorsatz-app/releases/tag/v0.12.2
 [0.12.1]: https://github.com/kirkron/vorsatz-app/releases/tag/v0.12.1

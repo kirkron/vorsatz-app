@@ -84,4 +84,16 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://kirkron.github.io/vorsatz-app/how-it-works/look-ahead/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://kirkron.github.io/vorsatz-app/de/so-funktionierts/vorausschauen/"/>
   </url>
+  <url>
+    <loc>https://kirkron.github.io/vorsatz-app/how-it-works/keeping-resolutions/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kirkron.github.io/vorsatz-app/how-it-works/keeping-resolutions/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://kirkron.github.io/vorsatz-app/de/so-funktionierts/gute-vorsaetze/"/>
+  </url>
+  <url>
+    <loc>https://kirkron.github.io/vorsatz-app/de/so-funktionierts/gute-vorsaetze/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kirkron.github.io/vorsatz-app/how-it-works/keeping-resolutions/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://kirkron.github.io/vorsatz-app/de/so-funktionierts/gute-vorsaetze/"/>
+  </url>
 </urlset>
