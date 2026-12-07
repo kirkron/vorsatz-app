@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://kirkron.github.io/vorsatz-app/sitemap.xml
+Sitemap: https://kirkron.github.io/vorsatz-app/sitemap.txt
