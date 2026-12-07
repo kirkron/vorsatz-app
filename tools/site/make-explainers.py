@@ -9,20 +9,22 @@ SITE = 'https://kirkron.github.io/vorsatz-app/'
 CSSV = re.search(r'site\.css\?v=(\d+)', open('docs/index.html', encoding='utf-8').read()).group(1)
 V = '<i>Vorsatz</i>'
 
-TOPICS = ['suggestions', 'lookahead', 'estimates', 'recurring', 'evening']
+TOPICS = ['suggestions', 'lookahead', 'estimates', 'recurring', 'evening', 'resolutions']
 SLUG = {
     'en': {'suggestions': 'how-it-works/suggestions/', 'lookahead': 'how-it-works/look-ahead/', 'estimates': 'how-it-works/time-estimates/',
-           'recurring': 'how-it-works/recurring-tasks/', 'evening': 'how-it-works/evening-reminder/'},
+           'recurring': 'how-it-works/recurring-tasks/', 'evening': 'how-it-works/evening-reminder/',
+           'resolutions': 'how-it-works/keeping-resolutions/'},
     'de': {'suggestions': 'de/so-funktionierts/vorschlaege/', 'lookahead': 'de/so-funktionierts/vorausschauen/', 'estimates': 'de/so-funktionierts/zeitschaetzungen/',
-           'recurring': 'de/so-funktionierts/wiederkehrende-aufgaben/', 'evening': 'de/so-funktionierts/abenderinnerung/'},
+           'recurring': 'de/so-funktionierts/wiederkehrende-aufgaben/', 'evening': 'de/so-funktionierts/abenderinnerung/',
+           'resolutions': 'de/so-funktionierts/gute-vorsaetze/'},
 }
 NAV = {
     'en': {'suggestions': 'Plan your day from your to-do list', 'lookahead': 'See what’s coming: a look-ahead against time blindness',
            'estimates': 'Why everything takes longer than planned', 'recurring': 'Recurring tasks you keep putting off',
-           'evening': 'Plan tomorrow tonight'},
+           'evening': 'Plan tomorrow tonight', 'resolutions': 'Keeping your resolutions: why good intentions fail, and what helps'},
     'de': {'suggestions': 'Den Tag aus der To-do-Liste planen', 'lookahead': 'Sehen, was kommt: Vorausschauen gegen Zeitblindheit',
            'estimates': 'Warum alles länger dauert als geplant', 'recurring': 'Wiederkehrende Aufgaben, die liegen bleiben',
-           'evening': 'Morgen schon heute Abend planen'},
+           'evening': 'Morgen schon heute Abend planen', 'resolutions': 'Gute Vorsätze umsetzen: warum sie scheitern und was hilft'},
 }
 
 P = {}
@@ -383,6 +385,77 @@ P[('de', 'evening')] = dict(
     </ul>
 ''')
 
+# ------------------------------------------------------------------ resolutions (D-109)
+RES_CITE_1 = '<p class="cite">Norcross, J. C., Mrykalo, M. S., &amp; Blagys, M. D. (2002). Auld lang syne: Success predictors, change processes, and self-reported outcomes of New Year’s resolvers and nonresolvers. <i>Journal of Clinical Psychology, 58</i>(4), 397–405. <a href="https://doi.org/10.1002/jclp.1151">doi:10.1002/jclp.1151</a> · Sheeran, P. (2002). Intention–behavior relations: A conceptual and empirical review. <i>European Review of Social Psychology, 12</i>(1), 1–36. <a href="https://doi.org/10.1080/14792772143000003">doi:10.1080/14792772143000003</a> · Sheeran, P., &amp; Webb, T. L. (2016). The intention–behavior gap. <i>Social and Personality Psychology Compass, 10</i>(9), 503–518.</p>'
+RES_CITE_2 = '<p class="cite">Oscarsson, M., Carlbring, P., Andersson, G., &amp; Rozental, A. (2020). A large-scale experiment on New Year’s resolutions: Approach-oriented goals are more successful than avoidance-oriented goals. <i>PLOS ONE, 15</i>(12), e0234097. <a href="https://doi.org/10.1371/journal.pone.0234097">doi:10.1371/journal.pone.0234097</a> · Gollwitzer, P. M., &amp; Sheeran, P. (2006). Implementation intentions and goal achievement: A meta-analysis of effects and processes. <i>Advances in Experimental Social Psychology, 38</i>, 69–119. · Lally, P., van Jaarsveld, C. H. M., Potts, H. W. W., &amp; Wardle, J. (2010). How are habits formed: Modelling habit formation in the real world. <i>European Journal of Social Psychology, 40</i>(6), 998–1009. <a href="https://doi.org/10.1002/ejsp.674">doi:10.1002/ejsp.674</a> · Dai, H., Milkman, K. L., &amp; Riis, J. (2014). The fresh start effect: Temporal landmarks motivate aspirational behavior. <i>Management Science, 60</i>(10), 2563–2582. <a href="https://doi.org/10.1287/mnsc.2014.1901">doi:10.1287/mnsc.2014.1901</a></p>'
+
+P[('en', 'resolutions')] = dict(
+ title='Keeping New Year’s resolutions: why good intentions fail, and what helps',
+ h1='Keeping your resolutions: why good intentions fail, and what helps.',
+ desc='New Year’s resolutions and other good intentions often fade, rarely for lack of willpower. What research says about the gap between intending and doing, five things that help, and how Vorsatz gives a resolution a time and a place.',
+ lead='Exercise more, finally sort the paperwork, read in the evening instead of scrolling: on January 1st it all feels within reach. A few weeks later, everyday life has filled the space again. That isn’t a flaw in your character. Good intentions usually fail at the same point: between deciding and doing.',
+ strategy=f"""
+    <h2>Why good intentions fade.</h2>
+    <p>Making a resolution does help. In one study, 46&nbsp;% of New Year’s resolvers were still on track after six months, compared with 4&nbsp;% of people who wanted the same change but didn’t resolve to make it. Still, intending is only half the way: across many studies, roughly half of the people who intend to do something don’t follow through. Psychology calls this the <em>intention–behaviour gap</em>.</p>
+    <p>The reasons are ordinary. The goal has no time, so the right moment passes. Something else is more appealing right then. The goal is too big to start today. And one missed day feels like the whole plan has failed.</p>
+    {RES_CITE_1}
+
+    <h2>Five things that help.</h2>
+    <ol>
+      <li><strong>Turn the goal into an action.</strong> “Get fit” isn’t something you can do on a Tuesday; “a 20-minute run” is. Phrase it as something to do, not something to stop: in an experiment with over 1,000 resolvers, goals to start something (“eat more vegetables”) succeeded more often than goals to avoid something (“no more sweets”), 59&nbsp;% against 47&nbsp;% after one year.</li>
+      <li><strong>Give it a time and a place.</strong> “On Monday at 7:00, I put on my running shoes by the front door.” Plans like this, called <em>implementation intentions</em>, had a medium-to-large effect on reaching goals across almost a hundred studies.</li>
+      <li><strong>Start small, and break big goals down.</strong> A first step you can take today beats a plan for the whole year.</li>
+      <li><strong>Expect misses, and carry on.</strong> In a study on forming new habits, it took a median of 66 days until a behaviour felt automatic (between 18 and 254), and missing a single day didn’t set people back. A broken streak isn’t a broken plan.</li>
+      <li><strong>You don’t need January.</strong> Fresh starts work on any landmark: a Monday, the first of the month, a birthday. If it didn’t work out, begin again at the next one.</li>
+    </ol>
+    {RES_CITE_2}
+""",
+ how=f'''
+    <h2>How {V} does it.</h2>
+    <p>{V} isn’t a habit tracker: no streaks, no charts. It works on the step where resolutions usually stall, and every morning gives them a time and a place in your day. Whether it helps you is an open question: {V} itself hasn’t been studied yet.</p>
+    <ul>
+      <li><strong>A resolution becomes a task.</strong> Add it as a recurring task: on a fixed schedule (daily, on weekdays, every Monday …) or a few days after you last did it.</li>
+      <li><strong>Every morning, a time.</strong> While you plan your day, it’s suggested in a free gap between your appointments; you add it, move it or set it aside for today (see <a href="{{suggestions}}">planning your day from your to-do list</a>). Each planned block is a <i>Vorsatz</i>: an implementation intention, in your calendar.</li>
+      <li><strong>The phone waits.</strong> Until the day is planned, the apps you chose pause. Emergency access is always there.</li>
+      <li><strong>Big goals get small.</strong> “Learn Spanish” can start as a task that needs planning: first a 30-minute block to think it through, then it’s broken down into steps you can plan.</li>
+      <li><strong>Misses are information.</strong> After each block, a short check-in asks Done, Partly or Not done; what’s not done goes back to the list. If a recurring task keeps slipping, {V} suggests an earlier start, more time or more space, with the reason and an Undo (see <a href="{{recurring}}">recurring tasks you keep putting off</a>).</li>
+      <li><strong>When it becomes a habit</strong> and you keep doing it without a block, it’s suggested less often, so the plan makes room for what still needs it.</li>
+    </ul>
+''')
+P[('de', 'resolutions')] = dict(
+ title='Gute Vorsätze umsetzen: Warum Neujahrsvorsätze scheitern und was hilft',
+ h1='Gute Vorsätze umsetzen: Warum sie scheitern und was hilft.',
+ desc='Neujahrsvorsätze und andere gute Vorsätze verlaufen oft im Sand – selten aus Mangel an Willenskraft. Was die Forschung über die Lücke zwischen Vorhaben und Tun sagt, fünf Dinge, die helfen, und wie Vorsatz deinem Vorsatz Uhrzeit und Ort gibt.',
+ lead='Mehr Sport, endlich den Papierkram sortieren, abends lesen statt scrollen: Am 1. Januar scheint das alles greifbar. Ein paar Wochen später hat der Alltag den Platz wieder gefüllt. Das ist keine Charakterschwäche. Gute Vorsätze scheitern meist an derselben Stelle – zwischen Entscheiden und Tun.',
+ strategy=f"""
+    <h2>Warum gute Vorsätze verpuffen.</h2>
+    <p>Sich etwas vorzunehmen, hilft durchaus: In einer Studie waren nach sechs Monaten noch 46&nbsp;% derer dabei, die sich zum Jahreswechsel etwas vorgenommen hatten – aber nur 4&nbsp;% derer, die dieselbe Veränderung wollten, ohne sie sich fest vorzunehmen. Trotzdem ist der Vorsatz erst der halbe Weg: Über viele Studien hinweg setzt ungefähr die Hälfte der Menschen, die etwas vorhaben, es nicht um. Die Psychologie spricht von der <em>Intentions-Verhaltens-Lücke</em>.</p>
+    <p>Die Gründe sind alltäglich: Das Ziel hat keine Uhrzeit, also verstreicht der richtige Moment. Gerade ist etwas anderes verlockender. Das Ziel ist zu groß, um heute damit anzufangen. Und ein ausgelassener Tag fühlt sich an, als wäre der ganze Plan gescheitert.</p>
+    {RES_CITE_1}
+
+    <h2>Fünf Dinge, die helfen.</h2>
+    <ol>
+      <li><strong>Mach aus dem Ziel eine Handlung.</strong> „Fitter werden“ kann man an einem Dienstag nicht tun, „20 Minuten laufen“ schon. Formulier es als etwas, das du tust, nicht als etwas, das du lässt: In einem Experiment mit über 1.000 Teilnehmenden waren Annäherungsziele („mehr Gemüse essen“) nach einem Jahr häufiger erfolgreich als Vermeidungsziele („keine Süßigkeiten mehr“), 59&nbsp;% gegenüber 47&nbsp;%.</li>
+      <li><strong>Gib ihm Uhrzeit und Ort.</strong> „Montag um 7 Uhr ziehe ich an der Haustür die Laufschuhe an.“ Solche Pläne, <em>Durchführungsintentionen</em> genannt, hatten über fast hundert Studien hinweg einen mittleren bis großen Effekt darauf, Ziele zu erreichen.</li>
+      <li><strong>Fang klein an und zerleg große Ziele.</strong> Ein erster Schritt, den du heute gehen kannst, schlägt einen Plan fürs ganze Jahr.</li>
+      <li><strong>Rechne mit Aussetzern – und mach weiter.</strong> In einer Studie zur Gewohnheitsbildung dauerte es im Median 66 Tage, bis sich ein Verhalten automatisch anfühlte (zwischen 18 und 254), und ein einzelner ausgelassener Tag warf niemanden zurück. Eine gerissene Serie ist kein gescheiterter Plan.</li>
+      <li><strong>Du brauchst keinen Januar.</strong> Ein Neuanfang funktioniert an jedem Einschnitt: an einem Montag, am Monatsersten, am Geburtstag. Hat es nicht geklappt, fang beim nächsten wieder an.</li>
+    </ol>
+    {RES_CITE_2}
+""",
+ how=f'''
+    <h2>Wie {V} das macht.</h2>
+    <p>{V} ist kein Gewohnheitstracker: keine Serien, keine Diagramme. Es setzt an dem Schritt an, an dem Vorsätze meist hängen bleiben, und gibt ihnen jeden Morgen eine Uhrzeit und einen Ort in deinem Tag. Ob dir das hilft, ist offen – {V} selbst wurde noch nicht untersucht.</p>
+    <ul>
+      <li><strong>Aus dem Vorsatz wird eine Aufgabe.</strong> Leg ihn als wiederkehrende Aufgabe an: nach festem Rhythmus (täglich, werktags, jeden Montag …) oder ein paar Tage, nachdem du sie zuletzt erledigt hast.</li>
+      <li><strong>Jeden Morgen eine Uhrzeit.</strong> Beim Planen deines Tages wird sie in einer freien Lücke zwischen deinen Terminen vorgeschlagen; du trägst sie ein, verschiebst sie oder legst sie für heute beiseite (siehe <a href="{{suggestions}}">den Tag aus der To-do-Liste planen</a>). Jeder geplante Block ist ein <i>Vorsatz</i>: eine Durchführungsintention, in deinem Kalender.</li>
+      <li><strong>Das Handy wartet.</strong> Bis der Tag geplant ist, pausieren die Apps, die du gewählt hast. Der Notfallzugang ist immer da.</li>
+      <li><strong>Große Ziele werden klein.</strong> „Spanisch lernen“ kann als Aufgabe beginnen, die erst geplant werden muss: zuerst ein 30-Minuten-Block zum Durchdenken, dann wird sie in Schritte zerlegt, die sich einplanen lassen.</li>
+      <li><strong>Aussetzer sind Information.</strong> Nach jedem Block fragt eine kurze Rückfrage: Erledigt, Teilweise oder Nicht erledigt; was nicht erledigt ist, kommt zurück in die Liste. Rutscht eine wiederkehrende Aufgabe immer wieder nach hinten, schlägt {V} einen früheren Start, mehr Zeit oder mehr Abstand vor – mit Begründung und Rückgängig (siehe <a href="{{recurring}}">wiederkehrende Aufgaben, die liegen bleiben</a>).</li>
+      <li><strong>Wird es zur Gewohnheit</strong> und du erledigst es ohne Block, wird es seltener vorgeschlagen – so bleibt im Plan Platz für das, was ihn noch braucht.</li>
+    </ul>
+''')
+
 SUMMARY = {
  ('en', 'suggestions'): ['A to-do list says what, not when. A time and a place make starting far more likely.', 'Plan from real free time, pick by urgency, and give each task its own block.', 'If something doesn’t fit today, break it down or plan a shorter block.'],
  ('de', 'suggestions'): ['Eine To-do-Liste sagt, was – nicht, wann. Uhrzeit und Ort machen das Anfangen viel wahrscheinlicher.', 'Plane von echter freier Zeit aus, wähl nach Dringlichkeit und gib jeder Aufgabe einen eigenen Block.', 'Passt etwas heute nicht, teil es auf oder plan einen kürzeren Block.'],
@@ -393,6 +466,8 @@ SUMMARY = {
  ('en', 'recurring'): ['A recurring task that’s often late needs a different plan, not more willpower.', 'Start earlier, allow realistic time, or space it out.', 'Adjust after a few rounds, not after every one.'],
  ('de', 'recurring'): ['Eine wiederkehrende Aufgabe, die oft zu spät dran ist, braucht einen anderen Plan, nicht mehr Willenskraft.', 'Früher anfangen, realistische Zeit einplanen oder mehr Abstand lassen.', 'Nach ein paar Runden anpassen, nicht nach jeder.'],
  ('en', 'evening'): ['Plan tomorrow in the evening, and the morning starts with doing, not deciding.', 'Keep it to about five minutes, at a time that fits your rhythm.', 'One reminder at most; in the morning, just a quick check.'],
+ ('en', 'resolutions'): ['Resolutions rarely fail for lack of willpower, but between deciding and doing.', 'Turn the goal into a small action with a time and a place, phrased as something to do.', 'Expect misses and carry on: any Monday is a fresh start.'],
+ ('de', 'resolutions'): ['Vorsätze scheitern selten an Willenskraft, sondern zwischen Entscheiden und Tun.', 'Mach aus dem Ziel eine kleine Handlung mit Uhrzeit und Ort – als etwas, das du tust.', 'Rechne mit Aussetzern und mach weiter: Jeder Montag ist ein Neuanfang.'],
  ('de', 'evening'): ['Plan morgen schon am Abend, dann beginnt der Morgen mit Tun statt mit Entscheiden.', 'Halt es bei etwa fünf Minuten, zu einer Uhrzeit, die zu deinem Rhythmus passt.', 'Höchstens eine Erinnerung; am Morgen nur ein kurzer Abgleich.'],
 }
 
