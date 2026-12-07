@@ -20,7 +20,7 @@ The tagline stays: **Plan on purpose.** / **Plane vorsätzlich.**, directly unde
 
 ## Naming the struggle
 
-The home page stays universal; the searches that name a condition land on the dedicated pages (`/adhd/`, `/de/adhs/`: "Planning with ADHD, autism or executive dysfunction"), which talk about the reader's situation, not about a tool "for ADHD". Use the words people search for: daily planner / Tagesplaner, morning routine / Morgenroutine, task paralysis / nicht ins Tun kommen, Aufschieben, Prokrastination ("Aufgabenlähmung" is not used in German), time blindness / Zeitblindheit, free, no subscription / ohne Abo.
+The home page stays universal; the searches that name a condition land on the dedicated pages (`/adhd/`, `/de/adhs/`: "Planning with ADHD, autism or executive dysfunction"), which talk about the reader's situation, not about a tool "for ADHD". Use the words people search for: daily planner / Tagesplaner, morning routine / Morgenroutine, task paralysis / nicht ins Tun kommen, Aufschieben, Prokrastination ("Aufgabenlähmung" is not used in German), time blindness / Zeitblindheit, free, no subscription / ohne Abo, (gute) Vorsätze (German searches "Vorsätze App"; plural, so the brand name alone doesn't cover it).
 
 
 Start with everyday moments people recognise (the morning that disappears into the phone, the task that never starts, the plan that only exists in your head, next week arriving out of nowhere). Then use the words people search for and talk in: *intention–action gap, executive dysfunction, task initiation / getting started / task paralysis, time blindness, ADHD, autism*.
