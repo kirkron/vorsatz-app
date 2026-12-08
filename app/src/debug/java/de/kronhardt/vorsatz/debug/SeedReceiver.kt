@@ -53,6 +53,39 @@ class SeedReceiver : BroadcastReceiver() {
             }
             return
         }
+        // D-114: demo tasks, plus six earlier planned days (2–7 days ago) with 4 blocks each, 1 done: a slow pace
+        if (preset == "pace") {
+            val pending = goAsync()
+            app.appScope.launch {
+                try {
+                    val zone = java.time.ZoneId.systemDefault()
+                    val ids = listOf(
+                        TaskDraft(title = "Write seminar feedback", needsPlanning = false, estimateMin = 60, repeat = RepeatKind.NONE),
+                        TaskDraft(title = "Reply to landlord", needsPlanning = false, estimateMin = 15, repeat = RepeatKind.NONE),
+                        TaskDraft(title = "Order printer ink", needsPlanning = false, estimateMin = 5, repeat = RepeatKind.NONE),
+                        TaskDraft(title = "Sort receipts", needsPlanning = false, estimateMin = 30, repeat = RepeatKind.NONE),
+                        TaskDraft(title = "Call the bank", needsPlanning = false, estimateMin = 15, repeat = RepeatKind.NONE),
+                        TaskDraft(title = "Clean the bike", needsPlanning = false, estimateMin = 30, repeat = RepeatKind.NONE),
+                    ).map { app.tasks.save(it, editId = null) }
+                    val db = app.database.planning()
+                    for (ago in 2L..7L) {
+                        val d = today.minusDays(ago)
+                        db.insertSession(de.kronhardt.vorsatz.data.PlanningSessionEntity(forDate = d, startedAt = d.atTime(8, 0).atZone(zone).toInstant(),
+                            mode = de.kronhardt.vorsatz.data.SessionMode.NORMAL, freeMin = 840))
+                        repeat(4) { i ->
+                            val s = d.atTime(9 + 2 * i, 0).atZone(zone).toInstant()
+                            db.insertBlock(de.kronhardt.vorsatz.data.PlannedBlockEntity(taskId = ids[i], sessionId = null, kind = "FULL", calendarId = 0,
+                                eventId = -(ago * 10 + i), title = "old", day = d, start = s, end = s.plusSeconds(1800), scheduled = true,
+                                outcome = if (i == 0) de.kronhardt.vorsatz.data.BlockOutcome.DONE else de.kronhardt.vorsatz.data.BlockOutcome.NOT_DONE))
+                        }
+                    }
+                    pending.resultData = "pace seeded"
+                } catch (t: Throwable) {
+                    pending.resultData = "failed: $t"
+                } finally { pending.finish() }
+            }
+            return
+        }
         // M6: fallback time (HH:mm, same every day, any clock app) and/or "today was planned last night"
         if (intent.hasExtra("fallback") || intent.getBooleanExtra("preplanned_today", false)) {
             if (app.lock.setupDate == null) app.lock.setupDate = today

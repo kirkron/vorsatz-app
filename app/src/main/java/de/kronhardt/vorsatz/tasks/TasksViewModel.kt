@@ -56,10 +56,14 @@ sealed interface TaskEvent {
     data class Deleted(val title: String, val undo: UndoSnapshot) : TaskEvent
     data class Saved(val edited: Boolean) : TaskEvent
     /** D-107: done in today's planned block: the same as its check-in "Done"; Undo takes the answer back. */
-    data class BlockDone(val title: String, val blockId: Long) : TaskEvent
+    data class BlockDone(val title: String, val blockId: Long, val before: de.kronhardt.vorsatz.data.BlockOutcome = de.kronhardt.vorsatz.data.BlockOutcome.NONE, val task: TaskEntity? = null) : TaskEvent
     /** D-108: partly done; Undo takes back the block answer ([blockId]) or restores the task as it was ([before]). */
     data class Partly(val title: String, val blockId: Long?, val before: TaskEntity?) : TaskEvent
 }
+
+/** D-112: a block today that the list's Done / Partly answers: not answered yet, or answered Partly. */
+private fun de.kronhardt.vorsatz.data.BlockOutcome.open() =
+    this == de.kronhardt.vorsatz.data.BlockOutcome.NONE || this == de.kronhardt.vorsatz.data.BlockOutcome.PARTIAL
 
 class TasksViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = (app as VorsatzApp).tasks
@@ -87,10 +91,11 @@ class TasksViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun complete(id: Long) = viewModelScope.launch {
         val block = app.database.planning().blocksOn(LocalDate.now())
-            .firstOrNull { it.taskId == id && it.kind == "FULL" && it.outcome == de.kronhardt.vorsatz.data.BlockOutcome.NONE }
+            .firstOrNull { it.taskId == id && it.kind == "FULL" && it.outcome.open() }
         if (block != null) {
+            val before = repo.get(id)
             app.checkIns.answer(block.id, de.kronhardt.vorsatz.data.BlockOutcome.DONE)
-            ask(FinishQuestion.Timing(block.id, block.title), TaskEvent.BlockDone(block.title, block.id))
+            ask(FinishQuestion.Timing(block.id, block.title), TaskEvent.BlockDone(block.title, block.id, block.outcome, before))
             return@launch
         }
         val t = repo.get(id)
@@ -105,7 +110,7 @@ class TasksViewModel(app: Application) : AndroidViewModel(app) {
     fun partly(id: Long) = viewModelScope.launch {
         val t = repo.get(id) ?: return@launch
         val block = app.database.planning().blocksOn(LocalDate.now())
-            .firstOrNull { it.taskId == id && it.kind == "FULL" && it.outcome == de.kronhardt.vorsatz.data.BlockOutcome.NONE }
+            .firstOrNull { it.taskId == id && it.kind == "FULL" && it.outcome.open() }
         val event = if (block != null) {
             app.checkIns.answer(block.id, de.kronhardt.vorsatz.data.BlockOutcome.PARTIAL)
             TaskEvent.Partly(t.title, block.id, t)
@@ -130,9 +135,11 @@ class TasksViewModel(app: Application) : AndroidViewModel(app) {
         afterQuestion = null
     }
 
-    fun undoBlock(blockId: Long) = viewModelScope.launch {
+    /** Undo of a Done from the list: the block's earlier answer (D-112: possibly Partly) and the task as it was. */
+    fun undoBlock(e: TaskEvent.BlockDone) = viewModelScope.launch {
         _question.value = null; afterQuestion = null
-        app.checkIns.answer(blockId, de.kronhardt.vorsatz.data.BlockOutcome.NONE)
+        app.checkIns.answer(e.blockId, e.before)
+        e.task?.let { repo.undo(UndoSnapshot(listOf(it))) }
     }
 
     fun answerTiming(blockId: Long, timing: de.kronhardt.vorsatz.monitor.Timing) = viewModelScope.launch { closeQuestion(); app.checkIns.setTiming(blockId, timing) }

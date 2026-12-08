@@ -72,4 +72,8 @@
     <string name="snack_partly">„%1$s“ teilweise erledigt.</string>
     <string name="block_partly">Teilweise erledigt</string>
     <string name="today_partly_cd">%1$s teilweise erledigt, als erledigt markieren</string>
+    <!-- D-112: the same answers everywhere -->
+    <string name="left_as_much_again">Noch mal so viel</string>
+    <string name="block_answer">Wie lief es?</string>
+    <string name="snack_not_done">„%1$s“: nicht erledigt. Die Aufgabe ist wieder in deiner Liste.</string>
 </resources>

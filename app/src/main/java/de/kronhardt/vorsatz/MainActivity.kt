@@ -64,7 +64,7 @@ import de.kronhardt.vorsatz.today.TodayViewModel
 import de.kronhardt.vorsatz.ui.theme.VorsatzTheme
 
 /** "Plan now" from the block overlay (FR-LCK-2): start a session, then offer to continue to [returnPkg] (FR-PLN-12). */
-data class PlanRequest(val returnPkg: String?, val tomorrow: Boolean = false, val breakdownBlock: Long? = null, val at: Long = System.nanoTime())
+data class PlanRequest(val returnPkg: String?, val tomorrow: Boolean = false, val breakdownBlock: Long? = null, val leftBlock: Long? = null, val at: Long = System.nanoTime())
 
 class MainActivity : ComponentActivity() {
     private val planRequest = mutableStateOf<PlanRequest?>(null)
@@ -94,6 +94,11 @@ class MainActivity : ComponentActivity() {
             i.removeExtra(EXTRA_BREAKDOWN_BLOCK)
             return
         }
+        i?.getLongExtra(EXTRA_LEFT_BLOCK, -1)?.takeIf { it > 0 }?.let { b ->
+            planRequest.value = PlanRequest(null, leftBlock = b)
+            i.removeExtra(EXTRA_LEFT_BLOCK)
+            return
+        }
         if (i?.getBooleanExtra(EXTRA_PLAN, false) == true) {
             planRequest.value = PlanRequest(i.getStringExtra(EXTRA_RETURN_PKG), tomorrow = i.getBooleanExtra(EXTRA_TOMORROW, false))
             i.removeExtra(EXTRA_PLAN)       // not again after a configuration change
@@ -107,6 +112,8 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_TOMORROW = "de.kronhardt.vorsatz.TOMORROW"
         /** From a check-in notification: "Done" on a planning block (FR-TSK-3). */
         const val EXTRA_BREAKDOWN_BLOCK = "de.kronhardt.vorsatz.BREAKDOWN_BLOCK"
+        /** D-112: "Other…" in the check-in's "How much is left?" notification. */
+        const val EXTRA_LEFT_BLOCK = "de.kronhardt.vorsatz.LEFT_BLOCK"
     }
 }
 
@@ -146,6 +153,14 @@ private fun App(
     LaunchedEffect(planRequest) {
         val r = planRequest ?: return@LaunchedEffect
         consumePlanRequest()
+        r.leftBlock?.let { b ->
+            (context.applicationContext as VorsatzApp).let { app ->
+                androidx.core.app.NotificationManagerCompat.from(app).cancel(de.kronhardt.vorsatz.monitor.CheckIns.notificationId(b))
+            }
+            tab = Tab.TODAY
+            todayVm.askLeft(b)
+            return@LaunchedEffect
+        }
         r.breakdownBlock?.let { b ->
             val app = context.applicationContext as VorsatzApp
             app.checkIns.answer(b, de.kronhardt.vorsatz.data.BlockOutcome.DONE)
@@ -279,7 +294,7 @@ private fun App(
                     onCalibrationDecline = todayVm::declineCalibration,
                     onEditBlock = { b, start, min -> todayVm.editBlock(b, start, min) },
                     onRemoveBlock = { b -> todayVm.removeBlock(b) },
-                    onPartly = todayVm::partly,
+                    onAnswer = todayVm::answer,
                     onSetUpLock = { setupStart = LockSetupStep.WHY; overlay = Overlay.LOCK_SETUP },
                     onDismissLockHint = todayVm::dismissLockHint,
                 ), onFirstRun = {
@@ -373,7 +388,7 @@ private fun TaskSnackbars(vm: TasksViewModel, snackbar: SnackbarHostState) {
                 is TaskEvent.BlockDone -> {
                     snackbar.currentSnackbarData?.dismiss()
                     val r = snackbar.showSnackbar(c.getString(R.string.snack_checked, e.title), actionLabel = undoLabel, duration = SnackbarDuration.Long)
-                    if (r == SnackbarResult.ActionPerformed) vm.undoBlock(e.blockId)
+                    if (r == SnackbarResult.ActionPerformed) vm.undoBlock(e)
                     return@collect
                 }
                 is TaskEvent.Partly -> {

@@ -81,6 +81,8 @@ data class SessionUi(
     val quizSolved: Boolean = false,
     val quizMissed: Boolean = false,
     val written: Int = 0,
+    /** D-114: the learned number of suggestions for this session (stated on screen); null = the default. */
+    val pace: de.kronhardt.vorsatz.engine.Pace.Result? = null,
     val result: TodayResult? = null,
     val writeTargets: List<DeviceCalendar> = emptyList(),
     val error: String? = null,
@@ -195,7 +197,17 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
                 PlanItem(i + 1L, b.taskId, de.kronhardt.vorsatz.engine.BlockKind.valueOf(b.kind), b.start, dur, false,
                     PlanItem.Committed(b.id, b.eventId, b.title, b.start, dur))
             }
-            val withCommitted = s.copy(plan = TodayPlan(accepted = committed))
+            var withCommitted = s.copy(plan = TodayPlan(accepted = committed))
+            // D-114: free time of the day window, recorded per session; the learned pace sets how many suggestions start
+            val freeMin = window?.let { w -> Engine.freeSlots(withCommitted.ctx().busy, w, config).sumOf { it.minutes }.toInt() } ?: 0
+            sessionId?.let { id -> db.planning().session(id)?.let { db.planning().updateSession(it.copy(freeMin = freeMin)) } }
+            val pace = runCatching { vapp.pacing.learn(day, freeMin) }.getOrNull()
+            if (pace != null) {
+                val already = committed.size
+                val usedMin = committed.sumOf { it.durationMin }
+                withCommitted = withCommitted.copy(pace = pace, config = config.copy(
+                    maxSuggestions = maxOf(1, pace.count - already), suggestBudgetMin = maxOf(30L, pace.budgetMin - usedMin)))
+            }
             _ui.value = withCommitted.copy(
                 plan = PlanOps.initial(withCommitted.ctx(), committed), yesterday = yesterday, yesterdayEmergency = emergency, showsYesterday = yesterday.isNotEmpty(),
                 step = if (yesterday.isNotEmpty()) SessionStep.YESTERDAY else s.step,
@@ -304,9 +316,9 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun bringBack(taskId: Long) {
+    fun bringBack(taskId: Long, view: Interval? = null) {
         val s = _ui.value
-        val next = PlanOps.bringBack(s.ctx(), s.plan, taskId)
+        val next = PlanOps.bringBack(s.ctx(), s.plan, taskId, view)
         if (next == null) { _snacks.tryEmit(SessionSnack(str(R.string.s_doesnt_fit))); return }
         val before = s.plan
         setPlan(next)
@@ -342,9 +354,9 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         if (s.step == SessionStep.TODAY) PlanOps.more(_ui.value.ctx(), plan)?.let { setPlan(it) }
     }
 
-    fun more() {
+    fun more(view: Interval? = null) {
         val s = _ui.value
-        val next = PlanOps.more(s.ctx(), s.plan)
+        val next = PlanOps.more(s.ctx(), s.plan, view)
         if (next == null) _snacks.tryEmit(SessionSnack(str(R.string.s_nothing_else)))
         else { setPlan(next); recordUndo(str(R.string.s_more), undoTo(s.plan)) }
     }
@@ -583,6 +595,12 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Optional "took about … min" for Done/Partly (FR-MON-2, feeds calibration and FR-TSK-9). */
     fun yesterdayActual(blockId: Long, minutes: Int?) = viewModelScope.launch { vapp.checkIns.setActual(blockId, minutes); reloadYesterday() }
+
+    /** D-112: "How much is left?" for a block answered Partly on the Yesterday card. */
+    fun yesterdayLeft(taskId: Long, minutes: Int) = viewModelScope.launch {
+        vapp.tasks.setLeft(taskId, minutes)
+        vapp.tasks.get(taskId)?.let { t -> _ui.value = _ui.value.copy(tasks = _ui.value.tasks + (taskId to t)) }
+    }
 
     private suspend fun reloadYesterday() {
         val u = _ui.value

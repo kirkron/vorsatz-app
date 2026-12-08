@@ -30,7 +30,10 @@ data class EngineConfig(
     val dayEnd: LocalTime = LocalTime.of(22, 0),
     val bufferMin: Long = 5,
     val minSlotMin: Long = 15,
-    val maxSuggestions: Int = 4,
+    /** D-114: suggestions a session starts with ([Pace.DEFAULT], or learned). */
+    val maxSuggestions: Int = Pace.DEFAULT,
+    /** D-114: the learned minutes the first suggestions may take together; null = no limit. */
+    val suggestBudgetMin: Long? = null,
     /** Minutes a suggestion card occupies on screen (64 dp at the grid scale, D-31); placement reserves at least this. */
     val visualMinMin: Long = 40,
     val planBlockMin: Int = 30,
@@ -194,14 +197,17 @@ object Engine {
      * see [outside]) before it counts as "doesn't fit": a full day must not hide what's due (a late shower).
      */
     fun place(cands: List<Candidate>, slots: List<Interval>, day: LocalDate, c: EngineConfig, limit: Int = c.maxSuggestions,
-              overflow: List<Interval> = emptyList()): Placement {
+              overflow: List<Interval> = emptyList(), budgetMin: Long? = null): Placement {
         val free = slots.toMutableList()
         val extra = overflow.toMutableList()
         val longest = slots.maxOfOrNull { it.minutes } ?: 0L
         val out = mutableListOf<Proposal>()
         val nofit = mutableListOf<Candidate>()
+        var used = 0L
         for (cand in cands) {
             if (out.size >= limit) break
+            // D-114: past the learned minutes, only shorter tasks still come in (the first one always does)
+            if (budgetMin != null && out.isNotEmpty() && used + cand.durationMin > budgetMin) continue
             val need = maxOf(cand.durationMin.toLong(), c.visualMinMin)
             val i = free.indexOfFirst { it.minutes >= need }
             val pool = if (i >= 0) free else extra
@@ -212,6 +218,7 @@ object Engine {
             }
             val s = pool[j].start
             out += Proposal(cand.taskId, cand.kind, Interval(s, s.plus(Duration.ofMinutes(cand.durationMin.toLong()))), cand.noEstimate)
+            used += cand.durationMin
             val next = ceil5(s.plus(Duration.ofMinutes(need + c.bufferMin)))
             if (next.isBefore(pool[j].end) && Interval(next, pool[j].end).minutes >= c.minSlotMin) pool[j] = Interval(next, pool[j].end) else pool.removeAt(j)
         }

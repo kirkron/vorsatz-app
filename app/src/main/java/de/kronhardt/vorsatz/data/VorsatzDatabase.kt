@@ -27,7 +27,11 @@ interface TaskDao {
     suspend fun children(parentId: Long): List<TaskEntity>
 
     @Insert suspend fun insert(task: TaskEntity): Long
-    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertAll(tasks: List<TaskEntity>)
+    /**
+     * Undo restores tasks (D-30). An update in place, never REPLACE: REPLACE deletes the row first, and the foreign-key
+     * cascade would take the task's blocks, occurrences (recurring history) and attachments with it (D-113).
+     */
+    @androidx.room.Upsert suspend fun upsertAll(tasks: List<TaskEntity>)
     @Update suspend fun update(task: TaskEntity)
     @Delete suspend fun delete(tasks: List<TaskEntity>)
 
@@ -66,6 +70,9 @@ interface PlanningDao {
     @Insert suspend fun insertSession(s: PlanningSessionEntity): Long
     @Update suspend fun updateSession(s: PlanningSessionEntity)
     @Query("SELECT * FROM planning_sessions WHERE id = :id") suspend fun session(id: Long): PlanningSessionEntity?
+    /** D-114: the most free time a session saw for each day in [from, to). */
+    @Query("SELECT forDate, MAX(freeMin) AS freeMin FROM planning_sessions WHERE forDate >= :from AND forDate < :to AND freeMin IS NOT NULL GROUP BY forDate")
+    suspend fun freeMinutes(from: LocalDate, to: LocalDate): List<DayFree>
 
     /** Durations of the last completed sessions, newest first (FR-PLN-8). */
     @Query("SELECT durationSec FROM planning_sessions WHERE completedAt IS NOT NULL AND durationSec IS NOT NULL ORDER BY completedAt DESC LIMIT :n")
@@ -89,7 +96,7 @@ interface PlanningDao {
     @Query("SELECT * FROM planned_blocks WHERE scheduled = 1 AND outcome = 'NONE' AND `end` >= :since")
     suspend fun unanswered(since: java.time.Instant): List<PlannedBlockEntity>
     /** Calibration samples (FR-MON-3): answered Done/Partly blocks of tasks with an estimate. */
-    @Query("SELECT * FROM planned_blocks WHERE outcome IN ('DONE','PARTIAL') AND estimateMin IS NOT NULL")
+    @Query("SELECT * FROM planned_blocks WHERE outcome = 'DONE' AND estimateMin IS NOT NULL")
     suspend fun answeredWithEstimate(): List<PlannedBlockEntity>
 
     @Insert suspend fun log(e: SuggestionLogEntity): Long
@@ -123,9 +130,9 @@ interface LockDao {
         PlannedBlockEntity::class, PlanningSessionEntity::class, SuggestionLogEntity::class,
         BlockRuleEntity::class, LockEventEntity::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 6, to = 7), AutoMigration(from = 7, to = 8)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 6, to = 7), AutoMigration(from = 7, to = 8), AutoMigration(from = 8, to = 9)],
 )
 @TypeConverters(Converters::class)
 abstract class VorsatzDatabase : RoomDatabase() {

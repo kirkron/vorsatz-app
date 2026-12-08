@@ -155,6 +155,10 @@ class LockViewModel(app: Application) : AndroidViewModel(app) {
         set(v) { prefs.edit().putBoolean("dev_mode", v).apply() }
 
     fun calibrationApplied(): Double = vapp.calibration.applied
+    /** D-114 */
+    var paceLearning: Boolean
+        get() = vapp.pacing.enabled
+        set(v) { vapp.pacing.enabled = v }
     fun resetCalibration() { vapp.calibration.reset(); _snacks.tryEmit(LockSnack(str(R.string.snack_calibration_reset))) }
 
     /** Debug builds only (D-55): engage a lock as on a day without an alarm, to try the blocker before M6. */
