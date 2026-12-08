@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- D-115: der Statistik-Bildschirm „Womit Vorsatz plant“ -->
+<resources>
+    <string name="insights_title">Womit Vorsatz plant</string>
+    <string name="insights_sub">Die Zahlen hinter Vorschlägen, Schätzungen und Erinnerungen</string>
+
+    <string name="gate_title">Bevor du reinschaust</string>
+    <string name="gate_1">Diese Seite zeigt die Zahlen, mit denen Vorsatz plant: wie viele Aufgaben es vorschlägt, wie es Zeitschätzungen und wiederkehrende Aufgaben anpasst und wann es dich abends erinnert. Sie ist dafür da, dass du siehst, wie die App arbeitet. Sie ist keine Bilanz, und hier gibt es nichts, was du halten musst.</string>
+    <string name="gate_2">Unerledigte Aufgaben sagen nichts über deinen Wert. Ein Plan ist eine Vermutung über einen Tag, der noch nicht stattgefunden hat. Bleibt eine Aufgabe liegen, hilft das beim nächsten Plan – ein Urteil über dich ist es nicht.</string>
+    <string name="gate_3">Wenn dich solche Zahlen runterziehen, schließ die Seite einfach. Vorsatz funktioniert ohne sie genauso.</string>
+    <string name="gate_ok">Verstanden: Unerledigte Aufgaben sagen nichts über meinen Wert</string>
+    <string name="gate_why">Warum diese Seite vorher fragt</string>
+    <string name="gate_why_1">Messen kann einer Sache die Freude nehmen. In Experimenten gingen Menschen, die ihre Schritte oder gelesenen Seiten zählten, zwar mehr zu Fuß und lasen mehr – hatten aber weniger Freude daran und machten danach weniger davon (Etkin, 2016).</string>
+    <string name="gate_why_2">Hängt der Selbstwert davon ab, was man schafft, trifft jeder Rückschlag härter, und das ständige Streben danach kostet Wohlbefinden (Crocker &amp; Wolfe, 2001; Crocker &amp; Park, 2004).</string>
+    <string name="gate_why_3">Freundlichkeit mit sich selbst hilft mehr als Strenge. Studierende, die sich verziehen hatten, vor einer Prüfung aufgeschoben zu haben, schoben vor der nächsten weniger auf (Wohl, Pychyl &amp; Bennett, 2010). Selbstmitgefühl nach einem Misserfolg spornte Menschen an, sich zu verbessern (Breines &amp; Chen, 2012), und fehlendes Selbstmitgefühl erklärt zum Teil, warum Aufschieben mit Stress einhergeht (Sirois, 2014; zum Selbstmitgefühl: Neff, 2003).</string>
+    <string name="gate_why_4">Den eigenen Fortschritt im Blick zu behalten, kann beim Erreichen von Zielen helfen (Harkin u.&#160;a., 2016). Diese Seite setzt aber keine Ziele. Sie zeigt nur, was die App aus deinen Antworten macht.</string>
+
+    <string name="gate_sources_title">Quellen</string>
+    <string name="gate_sources">Breines, J. G., &amp; Chen, S. (2012). Self-compassion increases self-improvement motivation. Personality and Social Psychology Bulletin, 38(9), 1133–1143.
+Buehler, R., Griffin, D., &amp; Ross, M. (1994). Exploring the “planning fallacy”. Journal of Personality and Social Psychology, 67(3), 366–381.
+Crocker, J., &amp; Park, L. E. (2004). The costly pursuit of self-esteem. Psychological Bulletin, 130(3), 392–414.
+Crocker, J., &amp; Wolfe, C. T. (2001). Contingencies of self-worth. Psychological Review, 108(3), 593–623.
+Etkin, J. (2016). The hidden cost of personal quantification. Journal of Consumer Research, 42(6), 967–984.
+Harkin, B., Webb, T. L., Chang, B. P. I., et al. (2016). Does monitoring goal progress promote goal attainment? Psychological Bulletin, 142(2), 198–229.
+Neff, K. (2003). Self-compassion. Self and Identity, 2(2), 85–101.
+Sirois, F. M. (2014). Procrastination and stress: Exploring the role of self-compassion. Self and Identity, 13(2), 128–145.
+Wohl, M. J. A., Pychyl, T. A., &amp; Bennett, S. H. (2010). I forgive myself, now I can study. Personality and Individual Differences, 48(7), 803–808.</string>
+    <string name="ins_pace_title">Wie viele Aufgaben vorgeschlagen werden</string>
+    <string name="ins_tasks">Aufgaben</string>
+    <string name="ins_minutes">Minuten</string>
+    <string name="ins_axis_free">freie Stunden</string>
+    <string name="ins_axis_done">erledigt</string>
+    <string name="ins_axis_done_min">Min. erledigt</string>
+    <string name="ins_today">heute</string>
+    <string name="ins_pace_note">Jeder Punkt ist ein geplanter Tag. Blöcke ohne Antwort zählen wie die beantworteten desselben Tages.</string>
+    <string name="ins_pace_rate">Der mittlere Wert: etwa %1$s Aufgaben pro freier Stunde.</string>
+    <string name="ins_pace_today">Heute sind %1$s frei, also beginnt die Planung mit bis zu %2$d Vorschlägen.</string>
+    <string name="ins_pace_example">Ein Tag mit 8 freien Stunden würde mit bis zu %1$d Vorschlägen beginnen.</string>
+    <string name="ins_share_today">Der mittlere Wert: Erledigte Aufgaben füllten etwa %1$d&#160;%% der freien Zeit. Mit einem Viertel obendrauf sind das heute etwa %2$s.</string>
+    <string name="ins_share_example">Der mittlere Wert: Erledigte Aufgaben füllten etwa %1$d&#160;%% der freien Zeit. Mit einem Viertel obendrauf sind das an einem Tag mit 8 freien Stunden etwa %2$s.</string>
+    <string name="ins_pace_few">Noch nicht genug geplante Tage mit Antworten (nötig sind 5). Bis dahin beginnt die Planung mit 4 Vorschlägen.</string>
+    <string name="ins_pace_off">Das Lernen ist in den Einstellungen aus, die Planung beginnt also immer mit 4.</string>
+
+    <string name="ins_est_title">Wie Zeitschätzungen angepasst werden</string>
+    <string name="ins_est_axis">gebrauchte Zeit ÷ Schätzung</string>
+    <string name="ins_est_note">Menschen unterschätzen meist, wie lange etwas dauert – der sogenannte Planungsfehlschluss (Buehler, Griffin &amp; Ross, 1994). Jeder Balken zählt als erledigt markierte Aufgaben mit Schätzung.</string>
+    <string name="ins_est_median">Der mittlere Wert liegt bei %1$s×.</string>
+    <string name="ins_est_applied">Deine Schätzungen werden mit %1$s multipliziert (das hast du auf dem Heute-Bildschirm angenommen).</string>
+    <string name="ins_est_none">Deine Schätzungen werden so verwendet, wie du sie eingibst.</string>
+    <string name="ins_est_few">Ab 10 Antworten bietet Vorsatz einen Faktor an (bisher: %1$d).</string>
+
+    <string name="ins_rec_title">Wiederkehrende Aufgaben</string>
+    <string name="ins_rec_legend">Die letzten 4 Male: ○ pünktlich · ● verspätet · ◆ dauerte länger</string>
+    <string name="ins_rec_unchanged">So, wie du sie angelegt hast</string>
+    <string name="ins_rec_estimate">%1$s statt %2$s</string>
+    <string name="ins_rec_interval">alle %1$d Tage statt alle %2$d</string>
+    <plurals name="ins_rec_lead">
+        <item quantity="one">erscheint %d Tag vor der Fälligkeit</item>
+        <item quantity="other">erscheint %d Tage vor der Fälligkeit</item>
+    </plurals>
+    <string name="ins_rec_note">Ab dem dritten Mal passt Vorsatz eine wiederkehrende Aufgabe an: mehr Zeit, wenn sie 2 der letzten 3 Male länger gedauert hat; früher einplanen, wenn sie 3 der letzten 4 Male zu spät war; und wieder später, wenn sie 4-mal pünktlich war. Zeit und Abstand werden nie automatisch verkürzt.</string>
+    <string name="ins_rec_none">Noch keine wiederkehrenden Aufgaben.</string>
+
+    <string name="ins_eve_title">Abenderinnerung</string>
+    <string name="ins_eve_learned">Die Erinnerung kommt um %1$s: der mittlere Wert deiner letzten %2$d Abendplanungen.</string>
+    <string name="ins_eve_default">Nach 3 Abendplanungen richtet sich die Erinnerung danach, wann du meistens anfängst. Bis dahin kommt sie um %1$s.</string>
+    <string name="ins_eve_marker">Erinnerung</string>
+
+    <string name="ins_low_title">Weiter hinten in den Vorschlägen</string>
+    <string name="ins_low_note">Jedes „Nicht heute“ rückt eine Aufgabe etwas nach hinten, ebenso das Erledigen ohne geplanten Block (bis zu 3-mal in Folge).</string>
+    <string name="ins_low_not_today">„Nicht heute“ %1$d×</string>
+    <string name="ins_low_without">%1$d× in Folge ohne Block erledigt</string>
+    <string name="ins_low_none">Gerade keine.</string>
+</resources>

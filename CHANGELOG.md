@@ -4,6 +4,7 @@ All notable changes to Vorsatz. Versions follow [semantic versioning](https://se
 
 ## [Unreleased]
 
+- Settings → Planning → “What Vorsatz plans with”: the numbers behind the suggestion count, time estimates, recurring tasks, the evening reminder and the ranking, one chart per rule. Each visit starts with a short explainer: it's there to show how the app works, not to keep score, and unfinished tasks say nothing about your worth (with the research behind that) (D-115).
 - Planning learns how many tasks to suggest: after five planned days with answers, the first suggestions follow what you got done per hour of free time (plus one, 2 to 7) and in minutes, so a busy day gets fewer. The planning screen says so; Settings turns it off (D-114).
 - Checking off works the same from the notification, Today and Tasks (D-112): Done asks “compared to the plan?”, Partly asks how much is left (the notification offers 15 min, “As much again” or “Other…”), and Not done is now available on Today too, shown neutrally, with Undo. Estimate calibration counts only Done.
 - “Suggestion” puts the new card where you’re looking, or scrolls to it (D-110). Planning tomorrow no longer opens at midnight (D-111).

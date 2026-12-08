@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- D-115: the statistics screen "What Vorsatz plans with" -->
+<resources>
+    <string name="insights_title">What Vorsatz plans with</string>
+    <string name="insights_sub">The numbers behind suggestions, estimates and reminders</string>
+
+    <string name="gate_title">Before you look</string>
+    <string name="gate_1">This page shows the numbers Vorsatz plans with: how many tasks it suggests, how it adjusts time estimates and recurring tasks, and when it reminds you in the evening. It’s here so you can see how the app works. It isn’t a scorecard, and there’s nothing here to keep up.</string>
+    <string name="gate_2">Unfinished tasks say nothing about your worth. A plan is a guess about a day that hasn’t happened yet. When a task doesn’t get done, that helps the next plan. It’s not a verdict on you.</string>
+    <string name="gate_3">If numbers like these make you feel worse, close this page. Vorsatz works the same without it.</string>
+    <string name="gate_ok">I understand: unfinished tasks don’t measure my worth</string>
+    <string name="gate_why">Why this page asks first</string>
+    <string name="gate_why_1">Measuring can take the joy out of things. In experiments, people who counted their steps or the pages they read walked and read more, but enjoyed it less and did less of it afterwards (Etkin, 2016).</string>
+    <string name="gate_why_2">When self-worth depends on getting things done, every setback hits harder, and chasing it costs well-being (Crocker &amp; Wolfe, 2001; Crocker &amp; Park, 2004).</string>
+    <string name="gate_why_3">Kindness to yourself helps more than harshness. Students who forgave themselves for procrastinating before one exam procrastinated less before the next (Wohl, Pychyl &amp; Bennett, 2010). Self-compassion after a failure made people work harder at improving (Breines &amp; Chen, 2012), and a lack of it partly explains why procrastination comes with stress (Sirois, 2014; on self-compassion: Neff, 2003).</string>
+    <string name="gate_why_4">Keeping an eye on progress can help with goals (Harkin et al., 2016). This page sets no goals, though. It only shows what the app does with your answers.</string>
+
+    <string name="gate_sources_title">Sources</string>
+    <string name="gate_sources">Breines, J. G., &amp; Chen, S. (2012). Self-compassion increases self-improvement motivation. Personality and Social Psychology Bulletin, 38(9), 1133–1143.
+Buehler, R., Griffin, D., &amp; Ross, M. (1994). Exploring the “planning fallacy”. Journal of Personality and Social Psychology, 67(3), 366–381.
+Crocker, J., &amp; Park, L. E. (2004). The costly pursuit of self-esteem. Psychological Bulletin, 130(3), 392–414.
+Crocker, J., &amp; Wolfe, C. T. (2001). Contingencies of self-worth. Psychological Review, 108(3), 593–623.
+Etkin, J. (2016). The hidden cost of personal quantification. Journal of Consumer Research, 42(6), 967–984.
+Harkin, B., Webb, T. L., Chang, B. P. I., et al. (2016). Does monitoring goal progress promote goal attainment? Psychological Bulletin, 142(2), 198–229.
+Neff, K. (2003). Self-compassion. Self and Identity, 2(2), 85–101.
+Sirois, F. M. (2014). Procrastination and stress: Exploring the role of self-compassion. Self and Identity, 13(2), 128–145.
+Wohl, M. J. A., Pychyl, T. A., &amp; Bennett, S. H. (2010). I forgive myself, now I can study. Personality and Individual Differences, 48(7), 803–808.</string>
+    <string name="ins_pace_title">How many tasks are suggested</string>
+    <string name="ins_tasks">Tasks</string>
+    <string name="ins_minutes">Minutes</string>
+    <string name="ins_axis_free">free hours</string>
+    <string name="ins_axis_done">done</string>
+    <string name="ins_axis_done_min">min done</string>
+    <string name="ins_today">today</string>
+    <string name="ins_pace_note">Each dot is one planned day. Blocks you didn’t answer count like the answered ones of that day.</string>
+    <string name="ins_pace_rate">The middle value: about %1$s tasks per free hour.</string>
+    <string name="ins_pace_today">Today has %1$s free, so planning starts with up to %2$d suggestions.</string>
+    <string name="ins_pace_example">A day with 8 hours free would start with up to %1$d suggestions.</string>
+    <string name="ins_share_today">The middle value: done tasks took about %1$d&#160;%% of the free time. With a quarter on top, that’s about %2$s today.</string>
+    <string name="ins_share_example">The middle value: done tasks took about %1$d&#160;%% of the free time. With a quarter on top, that’s about %2$s on a day with 8 hours free.</string>
+    <string name="ins_pace_few">Not enough planned days with answers yet (it needs 5). Until then, planning starts with 4 suggestions.</string>
+    <string name="ins_pace_off">Learning is off in Settings, so planning always starts with 4.</string>
+
+    <string name="ins_est_title">How time estimates are adjusted</string>
+    <string name="ins_est_axis">time taken ÷ estimate</string>
+    <string name="ins_est_note">People generally underestimate how long things take, the “planning fallacy” (Buehler, Griffin &amp; Ross, 1994). Each bar counts tasks marked Done that had an estimate.</string>
+    <string name="ins_est_median">The middle value is %1$s×.</string>
+    <string name="ins_est_applied">Your estimates are multiplied by %1$s (you accepted this on the Today screen).</string>
+    <string name="ins_est_none">Your estimates are used as you enter them.</string>
+    <string name="ins_est_few">From 10 answers on, Vorsatz offers a factor (so far: %1$d).</string>
+
+    <string name="ins_rec_title">Recurring tasks</string>
+    <string name="ins_rec_legend">Last 4 times: ○ on time · ● late · ◆ took longer</string>
+    <string name="ins_rec_unchanged">As you set it</string>
+    <string name="ins_rec_estimate">%1$s instead of %2$s</string>
+    <string name="ins_rec_interval">every %1$d days instead of %2$d</string>
+    <plurals name="ins_rec_lead">
+        <item quantity="one">shows up %d day before it’s due</item>
+        <item quantity="other">shows up %d days before it’s due</item>
+    </plurals>
+    <string name="ins_rec_note">From the third time on, Vorsatz adjusts a recurring task: more time if it took longer 2 of the last 3 times, an earlier start if it was late 3 of the last 4 times, and a later start again after 4 times on time. Time and interval are never lowered automatically.</string>
+    <string name="ins_rec_none">No recurring tasks yet.</string>
+
+    <string name="ins_eve_title">Evening reminder</string>
+    <string name="ins_eve_learned">The reminder comes at %1$s: the middle of your last %2$d evening planning starts.</string>
+    <string name="ins_eve_default">After 3 evening plannings, the reminder follows when you usually start. Until then, it comes at %1$s.</string>
+    <string name="ins_eve_marker">reminder</string>
+
+    <string name="ins_low_title">Ranked lower in suggestions</string>
+    <string name="ins_low_note">Each “Not today” moves a task down a little, and so does getting it done without a planned block (up to 3 times in a row).</string>
+    <string name="ins_low_not_today">“Not today” %1$d×</string>
+    <string name="ins_low_without">done without a block %1$d× in a row</string>
+    <string name="ins_low_none">None right now.</string>
+</resources>

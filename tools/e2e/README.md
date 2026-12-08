@@ -38,6 +38,7 @@ cd tools/e2e && python m2_flow.py               # SERIAL=<device> to target anot
   It switches the blocker off and removes its calendar at the end, so the e2e flows find the state they expect.
 - `partly_flow.py`: partly done (D-108). Seeds a block today (preset m7); Today block dialog → Not done (D-112, shown neutrally, Undo), then Partly → typed 3 h left; Tasks shows the marker and "3 h left", Undo restores, Done clears.
 - `pace_flow.py`: learned number of suggestions (D-114). Seeds six slow planned days (preset pace); planning says "Up to 2 suggestions today …"; "Suggestion" adds one in view (D-110).
+- `insights_flow.py`: statistics screen (D-115). Seeds data for every section (preset insights); Settings → Planning → What Vorsatz plans with → explainer and affirmation first, then the sections; coming back asks again.
 - `drag_flow.py`: the planning grid's drag (D-84/85): an added block held at the bottom edge auto-scrolls and lands
   much later; a suggestion dragged by its handle moves, without a snackbar. Quick (about a minute); feel itself
   (smoothness, haptics) needs a real phone.
