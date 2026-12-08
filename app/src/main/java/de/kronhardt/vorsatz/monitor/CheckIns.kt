@@ -252,12 +252,17 @@ class Calibration(context: Context, private val db: VorsatzDatabase) {
     data class Offer(val ratio: Double, val samples: Int)
 
     suspend fun offer(): Offer? {
-        val samples = db.planning().answeredWithEstimate().map {
-            CheckInRules.Sample(it.estimateMin!!, it.actualMin ?: Duration.between(it.start, it.end).toMinutes().toInt())
-        } + db.tasks().doneWithActual().map { CheckInRules.Sample(it.estimateMin!!, it.actualMin!!) }   // D-107
+        val samples = samples()
         val r = CheckInRules.ratio(samples)
         val declined = prefs.getInt(K_DECLINED, -1).takeIf { it >= 0 }
         return if (CheckInRules.shouldOffer(r, applied, samples.size, declined)) Offer(r!!, samples.size) else null
+    }
+
+    /** What calibration learns from: Done blocks with an estimate, and one-off tasks done without a block (D-107). */
+    suspend fun samples(): List<CheckInRules.Sample> {
+        return db.planning().answeredWithEstimate().map {
+            CheckInRules.Sample(it.estimateMin!!, it.actualMin ?: Duration.between(it.start, it.end).toMinutes().toInt())
+        } + db.tasks().doneWithActual().map { CheckInRules.Sample(it.estimateMin!!, it.actualMin!!) }   // D-107
     }
 
     fun accept(o: Offer) { prefs.edit().putFloat(K_APPLIED, o.ratio.toFloat()).apply() }
@@ -279,6 +284,14 @@ class Pacing(context: Context, private val db: VorsatzDatabase) {
 
     suspend fun learn(day: java.time.LocalDate, freeToday: Int): de.kronhardt.vorsatz.engine.Pace.Result? {
         if (!enabled) return null
+        return de.kronhardt.vorsatz.engine.Pace.learn(days(day), freeToday)
+    }
+
+    /** D-115: today's free time, if a planning session for today recorded it. */
+    suspend fun freeToday(day: java.time.LocalDate): Int? = db.planning().freeMinutes(day, day.plusDays(1)).firstOrNull()?.freeMin
+
+    /** Earlier planned days (before [day], last 28 days), oldest first. */
+    suspend fun days(day: java.time.LocalDate): List<de.kronhardt.vorsatz.engine.Pace.Day> {
         val from = day.minusDays(28)
         val free = db.planning().freeMinutes(from, day)
         val blocks = db.planning().scheduledFrom(from).filter { it.day < day }.groupBy { it.day }
@@ -291,7 +304,7 @@ class Pacing(context: Context, private val db: VorsatzDatabase) {
                 doneMin = bs.sumOf { when (it.outcome) { BlockOutcome.DONE -> len(it); BlockOutcome.PARTIAL -> len(it) / 2; else -> 0.0 } },
             )
         }
-        return de.kronhardt.vorsatz.engine.Pace.learn(days, freeToday)
+        return days
     }
 
     private companion object { const val K_ON = "pace_learning" }

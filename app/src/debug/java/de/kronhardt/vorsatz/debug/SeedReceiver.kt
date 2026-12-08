@@ -54,7 +54,7 @@ class SeedReceiver : BroadcastReceiver() {
             return
         }
         // D-114: demo tasks, plus six earlier planned days (2–7 days ago) with 4 blocks each, 1 done: a slow pace
-        if (preset == "pace") {
+        if (preset == "pace" || preset == "insights") {
             val pending = goAsync()
             app.appScope.launch {
                 try {
@@ -71,13 +71,30 @@ class SeedReceiver : BroadcastReceiver() {
                     for (ago in 2L..7L) {
                         val d = today.minusDays(ago)
                         db.insertSession(de.kronhardt.vorsatz.data.PlanningSessionEntity(forDate = d, startedAt = d.atTime(8, 0).atZone(zone).toInstant(),
-                            mode = de.kronhardt.vorsatz.data.SessionMode.NORMAL, freeMin = 840))
+                            mode = de.kronhardt.vorsatz.data.SessionMode.NORMAL, freeMin = if (preset == "insights") listOf(840, 540, 720, 360, 660, 480)[ago.toInt() - 2] else 840))
                         repeat(4) { i ->
                             val s = d.atTime(9 + 2 * i, 0).atZone(zone).toInstant()
                             db.insertBlock(de.kronhardt.vorsatz.data.PlannedBlockEntity(taskId = ids[i], sessionId = null, kind = "FULL", calendarId = 0,
                                 eventId = -(ago * 10 + i), title = "old", day = d, start = s, end = s.plusSeconds(1800), scheduled = true,
-                                outcome = if (i == 0) de.kronhardt.vorsatz.data.BlockOutcome.DONE else de.kronhardt.vorsatz.data.BlockOutcome.NOT_DONE))
+                                outcome = if (i == 0 || (preset == "insights" && i <= (ago % 3).toInt())) de.kronhardt.vorsatz.data.BlockOutcome.DONE else de.kronhardt.vorsatz.data.BlockOutcome.NOT_DONE))
                         }
+                    }
+                    // D-115: something for every section of the statistics screen
+                    if (preset == "insights") {
+                        val tasks = app.database.tasks()
+                        listOf(15, 25, 30, 30, 35, 40, 40, 45, 60, 20, 30, 50).forEachIndexed { i, took ->
+                            val id = app.tasks.save(TaskDraft(title = "done $i", needsPlanning = false, estimateMin = 30, repeat = RepeatKind.NONE), null)
+                            tasks.get(id)?.let { tasks.update(it.copy(status = de.kronhardt.vorsatz.data.TaskStatus.DONE, actualMin = took)) }
+                        }
+                        val plants = app.tasks.save(TaskDraft(title = "Water the plants", needsPlanning = false, estimateMin = 45, repeat = RepeatKind.AFTER, afterDays = 3), null)
+                        tasks.get(plants)?.let { tasks.update(it.copy(baselineEstimateMin = 35, leadDays = 1)) }
+                        listOf(Triple(0, 35, 35), Triple(1, 35, 45), Triple(2, 35, 40), Triple(1, 45, 45)).forEachIndexed { i, (late, planned, actual) ->
+                            tasks.insertOccurrence(de.kronhardt.vorsatz.data.OccurrenceEntity(taskId = plants, dueDate = today.minusDays(12L - 3 * i),
+                                completedOn = today.minusDays(12L - 3 * i - late), daysLate = late, plannedMin = planned, actualMin = actual))
+                        }
+                        tasks.get(ids[4])?.let { tasks.update(it.copy(rejectedCount = 3)) }
+                        tasks.get(ids[5])?.let { tasks.update(it.copy(unplannedStreak = 2)) }
+                        listOf("20:10", "21:05", "20:40", "19:55", "20:30").forEach { app.trigger.recordEveningStart(java.time.LocalTime.parse(it)) }
                     }
                     pending.resultData = "pace seeded"
                 } catch (t: Throwable) {

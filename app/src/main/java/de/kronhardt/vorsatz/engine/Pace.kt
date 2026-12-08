@@ -37,15 +37,24 @@ object Pace {
      * answered ones of the same day (they say nothing either way).
      */
     fun learn(days: List<Day>, freeToday: Int): Result? {
-        val usable = days.filter { it.freeMin >= 60 && it.planned > 0 && it.answered * 2 >= it.planned }.takeLast(WINDOW_DAYS)
+        val usable = usable(days)
         if (usable.size < MIN_DAYS || freeToday <= 0) return null
-        val scale = { d: Day -> d.planned.toDouble() / d.answered }
-        val perHour = median(usable.map { it.done * scale(it) / (it.freeMin / 60.0) })
-        val share = median(usable.map { it.doneMin * scale(it) / it.freeMin })
+        val perHour = perHour(usable)
+        val share = share(usable)
         val count = (ceil(perHour * freeToday / 60.0 - 1e-9).toInt() + 1).coerceIn(MIN, MAX)
         val budget = maxOf(MIN_BUDGET_MIN, (share * freeToday * BUDGET_HEADROOM).roundToLong())
         return Result(count, budget, usable.size)
     }
+
+    /** The days the rule uses: the last [WINDOW_DAYS] with enough free time and at least half the blocks answered. */
+    fun usable(days: List<Day>): List<Day> = days.filter { it.freeMin >= 60 && it.planned > 0 && it.answered * 2 >= it.planned }.takeLast(WINDOW_DAYS)
+    /** Done, counting unanswered blocks like the answered ones of the same day. */
+    fun doneEst(d: Day): Double = d.done * d.planned / d.answered
+    fun doneMinEst(d: Day): Double = d.doneMin * d.planned / d.answered
+    /** Median tasks done per free hour of [usable] days. */
+    fun perHour(usable: List<Day>): Double = median(usable.map { doneEst(it) / (it.freeMin / 60.0) })
+    /** Median share of free time that went into done tasks. */
+    fun share(usable: List<Day>): Double = median(usable.map { doneMinEst(it) / it.freeMin })
 
     private fun median(xs: List<Double>): Double {
         val s = xs.sorted()

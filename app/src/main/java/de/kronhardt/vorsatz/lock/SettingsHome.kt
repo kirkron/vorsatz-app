@@ -78,10 +78,11 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /** The pages of the Settings tab (D-69): a hierarchy instead of one long list. */
-enum class SettingsPage { HOME, LOCK, PLANNING, APP, ABOUT, IMPRESSUM, PRIVACY, LICENSES, DEVELOPER }
+enum class SettingsPage { HOME, LOCK, PLANNING, INSIGHTS, APP, ABOUT, IMPRESSUM, PRIVACY, LICENSES, DEVELOPER }
 
 private fun parentOf(p: SettingsPage) = when (p) {
     SettingsPage.ABOUT, SettingsPage.IMPRESSUM, SettingsPage.PRIVACY, SettingsPage.LICENSES -> SettingsPage.APP
+    SettingsPage.INSIGHTS -> SettingsPage.PLANNING
     else -> SettingsPage.HOME
 }
 
@@ -109,6 +110,7 @@ fun SettingsScreen(
         SettingsPage.HOME -> R.string.settings_title
         SettingsPage.LOCK -> R.string.settings_lock
         SettingsPage.PLANNING -> R.string.settings_planning
+        SettingsPage.INSIGHTS -> R.string.insights_title
         SettingsPage.APP -> R.string.settings_app
         SettingsPage.ABOUT -> R.string.settings_about
         SettingsPage.IMPRESSUM -> R.string.legal_impressum
@@ -132,7 +134,8 @@ fun SettingsScreen(
             when (page) {
                 SettingsPage.HOME -> HomePage(vm, onQuickCapture) { go(it) }
                 SettingsPage.LOCK -> LockPage(vm, onBlockedApps, onSetup)
-                SettingsPage.PLANNING -> PlanningPage(vm, onShowCalendars, onChooseCalendar = { vm.loadWriteTargets(); chooseCalendar = true })
+                SettingsPage.PLANNING -> PlanningPage(vm, onShowCalendars, onChooseCalendar = { vm.loadWriteTargets(); chooseCalendar = true }, onInsights = { go(SettingsPage.INSIGHTS) })
+                SettingsPage.INSIGHTS -> de.kronhardt.vorsatz.insights.InsightsPage()
                 SettingsPage.APP -> AppPage(vm, host, open = { go(it) }, onReset = { confirmReset = true })
                 SettingsPage.ABOUT -> AboutPage()
                 SettingsPage.IMPRESSUM -> LegalText(R.string.legal_impressum_body)
@@ -271,7 +274,7 @@ private fun LockPage(vm: LockViewModel, onBlockedApps: () -> Unit, onSetup: (Loc
 }
 
 @Composable
-private fun PlanningPage(vm: LockViewModel, onShowCalendars: () -> Unit, onChooseCalendar: () -> Unit) {
+private fun PlanningPage(vm: LockViewModel, onShowCalendars: () -> Unit, onChooseCalendar: () -> Unit, onInsights: () -> Unit) {
     val c = LocalContext.current
     val app = c.applicationContext as VorsatzApp
     val time = rememberTimeFormatter(app.lock.zone())
@@ -294,6 +297,8 @@ private fun PlanningPage(vm: LockViewModel, onShowCalendars: () -> Unit, onChoos
         item { SettingRow(R.drawable.ic_event, stringResource(R.string.settings_calendars), stringResource(R.string.settings_calendars_sub), onClick = onShowCalendars) }
         if (vm.eveningLearned()) item { SettingRow(R.drawable.ic_notifications, stringResource(R.string.settings_evening_reset), null, onClick = { vm.resetEvening() }) }
         if (calib != 1.0) item { SettingRow(R.drawable.ic_lock_clock_alt, stringResource(R.string.settings_calibration_reset), null, onClick = { vm.resetCalibration() }) }
+        // D-115
+        item { SettingRow(R.drawable.ic_list, stringResource(R.string.insights_title), stringResource(R.string.insights_sub), onClick = onInsights) }
         item {
             var pace by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(vm.paceLearning) }
             SettingRow(R.drawable.ic_looks_one, stringResource(R.string.settings_pace),
