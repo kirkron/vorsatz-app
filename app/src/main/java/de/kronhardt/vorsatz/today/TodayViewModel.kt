@@ -73,10 +73,33 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
      * The check button on a planned block: the same as answering its check-in "Done" (FR-MON-2), or taking that back.
      * A planning block's Done opens the breakdown (FR-TSK-3).
      */
-    fun check(block: de.kronhardt.vorsatz.data.PlannedBlockEntity) = viewModelScope.launch {
+    fun check(block: de.kronhardt.vorsatz.data.PlannedBlockEntity) =
+        answer(block, if (block.outcome == de.kronhardt.vorsatz.data.BlockOutcome.DONE) de.kronhardt.vorsatz.data.BlockOutcome.NONE else de.kronhardt.vorsatz.data.BlockOutcome.DONE)
+
+    /**
+     * D-112: one answer for a block, as in the check-in notification: Done (then "compared to the plan?"), Partly
+     * (then "How much is left?"), Not done (back to the list), or none (taken back). Undo restores the answer before.
+     */
+    fun answer(block: de.kronhardt.vorsatz.data.PlannedBlockEntity, after: de.kronhardt.vorsatz.data.BlockOutcome) {
+        if (after == de.kronhardt.vorsatz.data.BlockOutcome.PARTIAL) { partly(block); return }
+        if (after == de.kronhardt.vorsatz.data.BlockOutcome.NOT_DONE) { notDone(block); return }
+        done(block, after)
+    }
+
+    private fun notDone(block: de.kronhardt.vorsatz.data.PlannedBlockEntity) = viewModelScope.launch {
         val app = getApplication<VorsatzApp>()
         val before = block.outcome
-        val after = if (before == de.kronhardt.vorsatz.data.BlockOutcome.DONE) de.kronhardt.vorsatz.data.BlockOutcome.NONE else de.kronhardt.vorsatz.data.BlockOutcome.DONE
+        val task = app.tasks.get(block.taskId)
+        app.checkIns.answer(block.id, de.kronhardt.vorsatz.data.BlockOutcome.NOT_DONE)
+        reload()
+        _events.emit(Event.Snack(app.getString(R.string.snack_not_done, block.title)) {
+            viewModelScope.launch { app.checkIns.answer(block.id, before); task?.let { app.tasks.undo(de.kronhardt.vorsatz.tasks.UndoSnapshot(listOf(it))) }; reload() }
+        })
+    }
+
+    private fun done(block: de.kronhardt.vorsatz.data.PlannedBlockEntity, after: de.kronhardt.vorsatz.data.BlockOutcome) = viewModelScope.launch {
+        val app = getApplication<VorsatzApp>()
+        val before = block.outcome
         val effects = app.checkIns.answer(block.id, after)
         reload()
         if (de.kronhardt.vorsatz.monitor.TaskEffect.BREAKDOWN in effects) _events.emit(Event.Breakdown(block.taskId))
@@ -100,12 +123,26 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
         val task = app.tasks.get(block.taskId)
         app.checkIns.answer(block.id, de.kronhardt.vorsatz.data.BlockOutcome.PARTIAL)
         reload()
+        if (block.kind != "FULL") {        // a planning block has no length to count down
+            _events.emit(Event.Snack(app.getString(R.string.snack_partly, block.title)) { viewModelScope.launch { app.checkIns.answer(block.id, before); reload() } })
+            return@launch
+        }
         afterQuestion = Event.Snack(app.getString(R.string.snack_partly, block.title)) {
             viewModelScope.launch { app.checkIns.answer(block.id, before); task?.let { app.tasks.undo(de.kronhardt.vorsatz.tasks.UndoSnapshot(listOf(it))) }; reload() }
         }
         _question.value = de.kronhardt.vorsatz.tasks.FinishQuestion.Left(block.taskId, block.title,
             canBreakdown = task != null && task.recurrence() == de.kronhardt.vorsatz.tasks.Recurrence.None,
             current = task?.leftMin)
+    }
+
+    /** D-112: "Other…" in the check-in's "How much is left?" notification: the full question, here. */
+    fun askLeft(blockId: Long) = viewModelScope.launch {
+        val app = getApplication<VorsatzApp>()
+        val b = app.database.planning().block(blockId) ?: return@launch
+        val task = app.tasks.get(b.taskId) ?: return@launch
+        afterQuestion = null
+        _question.value = de.kronhardt.vorsatz.tasks.FinishQuestion.Left(task.id, b.title,
+            canBreakdown = task.recurrence() == de.kronhardt.vorsatz.tasks.Recurrence.None, current = task.leftMin)
     }
 
     fun answerLeft(taskId: Long, minutes: Int) = viewModelScope.launch {

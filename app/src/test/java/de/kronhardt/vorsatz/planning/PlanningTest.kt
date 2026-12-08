@@ -100,6 +100,17 @@ class PlanningTest {
         assertNull(PlanOps.more(c, p3))                                   // all six used or set aside
     }
 
+    // D-110: "Suggestion" puts the next one where the user is looking, if it fits there; otherwise where it goes anyway
+    @Test fun moreSuggestionGoesIntoTheVisiblePart() {
+        val c = ctx(tasks = listOf(task(1), task(2)))
+        val p0 = PlanOps.initial(c).let { p -> p.copy(proposals = p.proposals.filter { it.taskId == 1L }) }
+        val view = Interval(at("15:00"), at("17:00"))
+        val p1 = PlanOps.more(c, p0, view)!!
+        assertEquals(at("15:00"), p1.proposals.last().start)
+        val tiny = Interval(at("15:00"), at("15:20"))                    // no card fits in 20 minutes
+        assertEquals(PlanOps.more(c, p0)!!.proposals.last().start, PlanOps.more(c, p0, tiny)!!.proposals.last().start)
+    }
+
     @Test fun nothingFitsWhenTheDayIsFull() {
         val c = ctx(busy = listOf(Interval(at("08:00"), at("22:00"))), tasks = listOf(task(1, deadlineIn = 1)))
         val p = PlanOps.initial(c)

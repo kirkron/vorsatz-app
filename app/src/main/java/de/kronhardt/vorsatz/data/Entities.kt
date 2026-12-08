@@ -126,6 +126,8 @@ data class PlanningSessionEntity(
     val durationSec: Long? = null,
     val todayResult: TodayResult? = null,
     val blocksWritten: Int = 0,
+    /** D-114: free minutes in the day window when the session started (learns how much a day holds). DB v9. */
+    val freeMin: Int? = null,
 )
 
 enum class SuggestionAction { ACCEPTED, REJECTED, BROUGHT_BACK, MOVED }
@@ -172,3 +174,6 @@ class Converters {
     @TypeConverter fun instantToLong(i: Instant?): Long? = i?.toEpochMilli()
     @TypeConverter fun longToInstant(v: Long?): Instant? = v?.let(Instant::ofEpochMilli)
 }
+
+/** D-114: a day and the free minutes its planning session saw. */
+data class DayFree(val forDate: LocalDate, val freeMin: Int)

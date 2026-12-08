@@ -294,6 +294,12 @@ private fun PlanningPage(vm: LockViewModel, onShowCalendars: () -> Unit, onChoos
         item { SettingRow(R.drawable.ic_event, stringResource(R.string.settings_calendars), stringResource(R.string.settings_calendars_sub), onClick = onShowCalendars) }
         if (vm.eveningLearned()) item { SettingRow(R.drawable.ic_notifications, stringResource(R.string.settings_evening_reset), null, onClick = { vm.resetEvening() }) }
         if (calib != 1.0) item { SettingRow(R.drawable.ic_lock_clock_alt, stringResource(R.string.settings_calibration_reset), null, onClick = { vm.resetCalibration() }) }
+        item {
+            var pace by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(vm.paceLearning) }
+            SettingRow(R.drawable.ic_looks_one, stringResource(R.string.settings_pace),
+                stringResource(if (pace) R.string.settings_pace_on else R.string.settings_pace_off),
+                onClick = { pace = !pace; vm.paceLearning = pace })
+        }
     }
 }
 

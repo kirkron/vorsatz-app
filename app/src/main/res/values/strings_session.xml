@@ -172,4 +172,6 @@
     <string name="nofit_shorter">%1$s block today</string>
     <!-- D-99 -->
     <string name="suggestion_hint">Move it here first if you like, then add it. Or drag the card.</string>
+    <!-- D-114 -->
+    <string name="pace_line">Up to %1$d suggestions today, going by what you got done on your last %2$d planned days.</string>
 </resources>

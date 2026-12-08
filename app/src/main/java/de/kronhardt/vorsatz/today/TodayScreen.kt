@@ -172,6 +172,7 @@ private fun EventRow(
         if (e.declined) add(stringResource(R.string.declined))
         if (planned) add(stringResource(R.string.planned_label))
         if (block?.outcome == de.kronhardt.vorsatz.data.BlockOutcome.PARTIAL) add(stringResource(R.string.partly_done).lowercase())   // D-108
+        if (block?.outcome == de.kronhardt.vorsatz.data.BlockOutcome.NOT_DONE) add(stringResource(R.string.outcome_not_done).lowercase())   // D-112, neutral
     }
     val done = block?.outcome == de.kronhardt.vorsatz.data.BlockOutcome.DONE
     val partly = block?.outcome == de.kronhardt.vorsatz.data.BlockOutcome.PARTIAL
@@ -228,8 +229,8 @@ data class TodayActions(
     val onCalibrationDecline: (de.kronhardt.vorsatz.monitor.Calibration.Offer) -> Unit,
     val onEditBlock: (de.kronhardt.vorsatz.data.PlannedBlockEntity, Instant, Long) -> Unit,
     val onRemoveBlock: (de.kronhardt.vorsatz.data.PlannedBlockEntity) -> Unit,
-    /** D-108 */
-    val onPartly: (de.kronhardt.vorsatz.data.PlannedBlockEntity) -> Unit = {},
+    /** D-112: Done / Partly / Not done (or taken back) from the block dialog. */
+    val onAnswer: (de.kronhardt.vorsatz.data.PlannedBlockEntity, de.kronhardt.vorsatz.data.BlockOutcome) -> Unit = { _, _ -> },
     /** D-105: "I can plan during this" for a calendar event. */
     val onUnlockEvent: (Long, Boolean) -> Unit = { _, _ -> },
     /** D-87 */
@@ -325,11 +326,22 @@ private fun BlockEditDialog(b: de.kronhardt.vorsatz.data.PlannedBlockEntity, zon
                             label = { Text(de.kronhardt.vorsatz.tasks.TaskFormat.duration(c, m.toInt())) })
                     }
                 }
-                // D-108: a full block can be marked partly done here (the check circle stays one-tap Done)
-                if (b.kind == "FULL" && b.outcome != de.kronhardt.vorsatz.data.BlockOutcome.PARTIAL && b.outcome != de.kronhardt.vorsatz.data.BlockOutcome.DONE) {
-                    androidx.compose.material3.OutlinedButton(onClick = { onDismiss(); a.onPartly(b) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                        Icon(painterResource(R.drawable.ic_partly), contentDescription = null, modifier = Modifier.padding(end = 8.dp).size(18.dp))
-                        Text(stringResource(R.string.block_partly))
+                // D-112: the same three answers as the check-in, changeable here; tapping the chosen one takes it back.
+                // The check circle on the row stays one-tap Done.
+                Text(stringResource(R.string.block_answer), style = MaterialTheme.typography.labelLarge)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        de.kronhardt.vorsatz.data.BlockOutcome.DONE to R.string.outcome_done,
+                        de.kronhardt.vorsatz.data.BlockOutcome.PARTIAL to R.string.outcome_partly,
+                        de.kronhardt.vorsatz.data.BlockOutcome.NOT_DONE to R.string.outcome_not_done,
+                    ).forEach { (o, label) ->
+                        val chosen = b.outcome == o
+                        androidx.compose.material3.FilterChip(
+                            selected = chosen, modifier = Modifier.heightIn(min = 48.dp),
+                            onClick = { onDismiss(); a.onAnswer(b, if (chosen) de.kronhardt.vorsatz.data.BlockOutcome.NONE else o) },
+                            label = { Text(stringResource(label)) },
+                            leadingIcon = if (chosen) { { Icon(painterResource(R.drawable.ic_check), null, Modifier.size(18.dp)) } } else null,
+                        )
                     }
                 }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -104,4 +104,8 @@ If a later version changes how data is processed, this policy will be updated be
     <string name="obtainium_hint_text">Obtainium opens with the address already filled in. To add Vorsatz, tap the small + at the right end of the address field. If you don’t have Obtainium yet, its website opens instead.</string>
     <string name="obtainium_hint_image">Obtainium’s Add app screen with the address filled in; the + at the right end of the address field is circled</string>
     <string name="obtainium_hint_open">Open Obtainium</string>
+    <!-- D-114 -->
+    <string name="settings_pace">Learn how many tasks to suggest</string>
+    <string name="settings_pace_on">On: from what you finished on earlier days</string>
+    <string name="settings_pace_off">Off: always 4 to start</string>
 </resources>

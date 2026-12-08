@@ -48,10 +48,21 @@ out = sh("am", "broadcast", "-n", f"{PKG}/.debug.SeedReceiver", "--es", "preset"
 assert "seeded" in out, out
 sh("am", "start", "-n", f"{PKG}/.MainActivity")
 
-step("1. Today: block dialog → Partly done → 3 h left")
+step("0. Today: block dialog → Not done (D-112) → shown neutrally, Undo")
 expect("Plan your day", timeout=20); time.sleep(1.5)   # the lock hint card shifts the list as it appears
 tap(T)
-tap("Partly done")
+expect("How did it go?")
+tap("Not done")
+expect(f"“{T}”: not done.", timeout=10)
+expect("not done", exact=False)
+shot("partly_00_not_done")
+tap("Undo", timeout=10)
+time.sleep(1)
+expect_absent("· not done", wait=1)
+
+step("1. Today: block dialog → Partly → 3 h left")
+tap(T)
+tap("Partly")
 expect(f"How much is left of “{T}”?")
 tap("Other…")
 expect("How much is left?")

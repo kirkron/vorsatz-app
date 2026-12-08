@@ -310,11 +310,36 @@ private fun TodayStep(s: SessionUi, vm: SessionViewModel, snackbar: SnackbarHost
     var suggestionTap by remember { mutableStateOf<PlanItem?>(null) }
     var armed by remember { mutableStateOf(false) }
 
-    // the grid opens scrolled to "now" (FR-PLN-3)
+    // the grid opens scrolled to "now" (FR-PLN-3); D-111: planning another day (tomorrow, in the evening), "now" lies
+    // before the grid, so it opens at the start of the day window (e.g. 8:00), never at 00:00
     LaunchedEffect(s.grid) {
         val g = s.grid ?: return@LaunchedEffect
-        val min = Duration.between(g.start, maxOf(g.start, minOf(s.now, g.end))).toMinutes()
+        val anchor = if (s.now.isAfter(g.start) && s.now.isBefore(g.end)) s.now else (s.window?.start ?: g.start)
+        val min = Duration.between(g.start, maxOf(g.start, minOf(anchor, g.end))).toMinutes()
         scroll.scrollTo(with(density) { ((min * DP_PER_MIN).dp - 48.dp).coerceAtLeast(0.dp).roundToPx() })
+    }
+
+    // D-110: the part of the grid on screen; a new suggestion goes there if it fits, otherwise the grid scrolls to it
+    val pxPerMin = with(density) { DP_PER_MIN.dp.toPx() }
+    fun view(): de.kronhardt.vorsatz.engine.Interval? {
+        val g = s.grid ?: return null
+        if (scroll.viewportSize <= 0) return null
+        val from = g.start.plusSeconds((scroll.value / pxPerMin * 60).toLong())
+        val to = minOf(g.end, from.plusSeconds((scroll.viewportSize / pxPerMin * 60).toLong()))
+        return if (to.isAfter(from)) de.kronhardt.vorsatz.engine.Interval(from, to) else null
+    }
+    var revealNew by remember { mutableStateOf(false) }
+    LaunchedEffect(s.plan.nextId) {
+        if (!revealNew) return@LaunchedEffect
+        revealNew = false
+        val g = s.grid ?: return@LaunchedEffect
+        val item = s.plan.proposals.find { it.id == s.plan.nextId - 1 } ?: return@LaunchedEffect
+        val v = view() ?: return@LaunchedEffect
+        val end = item.start.plusSeconds(maxOf(item.durationMin, s.config.visualMinMin) * 60)
+        if (item.start.isBefore(v.start) || end.isAfter(v.end)) {
+            val min = Duration.between(g.start, item.start).toMinutes()
+            scroll.animateScrollTo(with(density) { ((min * DP_PER_MIN).dp - 48.dp).coerceAtLeast(0.dp).roundToPx() })
+        }
     }
 
     fun why(p: PlanItem): String {
@@ -349,8 +374,10 @@ private fun TodayStep(s: SessionUi, vm: SessionViewModel, snackbar: SnackbarHost
                     }
                 }
             }
+            // D-114: the learned number of suggestions, stated (disclosure, §5.5); Settings turns it off
+            s.pace?.let { p -> Text(stringResource(R.string.pace_line, s.config.maxSuggestions, p.days), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (s.window != null) AssistChip(onClick = vm::more, label = { Text(stringResource(R.string.chip_suggestion)) },
+                if (s.window != null) AssistChip(onClick = { revealNew = true; vm.more(view()) }, label = { Text(stringResource(R.string.chip_suggestion)) },
                     leadingIcon = { Icon(painterResource(R.drawable.ic_add), null, Modifier.size(18.dp)) })
                 if (s.plan.setAside.isNotEmpty()) AssistChip(onClick = { showAside = true }, label = { Text(stringResource(R.string.chip_set_aside, s.plan.setAside.size)) },
                     leadingIcon = { Icon(painterResource(R.drawable.ic_inventory), null, Modifier.size(18.dp)) })
@@ -440,7 +467,7 @@ private fun TodayStep(s: SessionUi, vm: SessionViewModel, snackbar: SnackbarHost
                 s.plan.setAside.forEach { id ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(s.tasks[id]?.title.orEmpty(), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                        FilledTonalButton(onClick = { vm.bringBack(id) }) { Text(stringResource(R.string.bring_back)) }
+                        FilledTonalButton(onClick = { revealNew = true; vm.bringBack(id, view()) }) { Text(stringResource(R.string.bring_back)) }
                     }
                 }
                 Text(stringResource(R.string.set_aside_note), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
@@ -758,7 +785,7 @@ private fun YesterdayStep(s: SessionUi, vm: SessionViewModel, snackbar: Snackbar
                         }
                     }
                 }
-                blocks.forEach { b -> item(key = b.id) { YesterdayRow(b, vm) } }
+                blocks.forEach { b -> item(key = b.id) { YesterdayRow(b, vm, s.tasks[b.taskId]?.leftMin) } }
                 item {
                     Text(stringResource(R.string.yesterday_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -775,7 +802,7 @@ private fun YesterdayStep(s: SessionUi, vm: SessionViewModel, snackbar: Snackbar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun YesterdayRow(b: de.kronhardt.vorsatz.data.PlannedBlockEntity, vm: SessionViewModel) {
+private fun YesterdayRow(b: de.kronhardt.vorsatz.data.PlannedBlockEntity, vm: SessionViewModel, leftMin: Int?) {
     val outcomes = listOf(
         de.kronhardt.vorsatz.data.BlockOutcome.DONE to R.string.outcome_done,
         de.kronhardt.vorsatz.data.BlockOutcome.PARTIAL to R.string.outcome_partly,
@@ -793,8 +820,26 @@ private fun YesterdayRow(b: de.kronhardt.vorsatz.data.PlannedBlockEntity, vm: Se
                     )
                 }
             }
-            // D-96: optional "compared to the plan?" for Done / Partly (FR-MON-2), never required
-            if (b.kind == "FULL" && (b.outcome == de.kronhardt.vorsatz.data.BlockOutcome.DONE || b.outcome == de.kronhardt.vorsatz.data.BlockOutcome.PARTIAL)) {
+            // D-112: Partly asks what's left, as everywhere else (never required)
+            if (b.kind == "FULL" && b.outcome == de.kronhardt.vorsatz.data.BlockOutcome.PARTIAL) {
+                val c = LocalContext.current
+                var typing by remember { mutableStateOf(false) }
+                Text(stringResource(R.string.left_custom), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(15, 30, 60, 120).forEach { m ->
+                        androidx.compose.material3.FilterChip(selected = leftMin == m, onClick = { vm.yesterdayLeft(b.taskId, m) },
+                            label = { Text(TaskFormat.duration(c, m)) })
+                    }
+                    val custom = leftMin?.takeIf { it !in listOf(15, 30, 60, 120) }
+                    androidx.compose.material3.FilterChip(selected = custom != null, onClick = { typing = true },
+                        label = { Text(custom?.let { TaskFormat.duration(c, it) } ?: stringResource(R.string.left_other)) })
+                }
+                if (typing) de.kronhardt.vorsatz.tasks.CustomLengthDialog(initial = leftMin, onDismiss = { typing = false }, title = R.string.left_custom) { m ->
+                    typing = false; vm.yesterdayLeft(b.taskId, m)
+                }
+            }
+            // D-96: optional "compared to the plan?" for Done (FR-MON-2), never required
+            if (b.kind == "FULL" && b.outcome == de.kronhardt.vorsatz.data.BlockOutcome.DONE) {
                 val planned = java.time.Duration.between(b.start, b.end).toMinutes().toInt()
                 val current = de.kronhardt.vorsatz.monitor.Timing.of(planned, b.actualMin)
                 Text(stringResource(R.string.yesterday_took), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

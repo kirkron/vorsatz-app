@@ -97,4 +97,8 @@ Wenn eine spätere Version die Verarbeitung von Daten ändert, wird diese Erklä
     <string name="obtainium_hint_text">Obtainium öffnet sich mit der Adresse schon eingetragen. Um Vorsatz hinzuzufügen, tipp auf das kleine + rechts im Adressfeld. Wenn du Obtainium noch nicht hast, öffnet sich stattdessen seine Website.</string>
     <string name="obtainium_hint_image">Obtainiums Bildschirm „App hinzufügen“ mit eingetragener Adresse; das + rechts im Adressfeld ist eingekreist</string>
     <string name="obtainium_hint_open">Obtainium öffnen</string>
+    <!-- D-114 -->
+    <string name="settings_pace">Anzahl der Vorschläge lernen</string>
+    <string name="settings_pace_on">An: nach dem, was du an früheren Tagen erledigt hast</string>
+    <string name="settings_pace_off">Aus: zu Beginn immer 4</string>
 </resources>

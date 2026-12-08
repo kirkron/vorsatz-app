@@ -4,6 +4,10 @@ All notable changes to Vorsatz. Versions follow [semantic versioning](https://se
 
 ## [Unreleased]
 
+- Planning learns how many tasks to suggest: after five planned days with answers, the first suggestions follow what you got done per hour of free time (plus one, 2 to 7) and in minutes, so a busy day gets fewer. The planning screen says so; Settings turns it off (D-114).
+- Checking off works the same from the notification, Today and Tasks (D-112): Done asks “compared to the plan?”, Partly asks how much is left (the notification offers 15 min, “As much again” or “Other…”), and Not done is now available on Today too, shown neutrally, with Undo. Estimate calibration counts only Done.
+- “Suggestion” puts the new card where you’re looking, or scrolls to it (D-110). Planning tomorrow no longer opens at midnight (D-111).
+- Fixed: Undo after checking off a task could delete its planned blocks and attachments (D-113).
 - Website: a page on keeping resolutions (EN/DE: “Gute Vorsätze umsetzen”): why good intentions fail, five research-based things that help, and how _Vorsatz_ gives a resolution a time and a place (D-109). The German home page names “gute Vorsätze” in its title and first lines.
 
 ## [0.12.4] – 2026-12-02

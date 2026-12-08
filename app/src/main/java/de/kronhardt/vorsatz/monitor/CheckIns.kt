@@ -139,7 +139,7 @@ class CheckIns(private val context: Context, private val db: VorsatzDatabase, pr
      */
     suspend fun askTiming(blockId: Long) {
         val b = dao.block(blockId) ?: return
-        if (b.kind == "PLAN" || (b.outcome != BlockOutcome.DONE && b.outcome != BlockOutcome.PARTIAL)) return
+        if (b.kind == "PLAN" || b.outcome != BlockOutcome.DONE) return      // D-112: Partly asks what's left instead
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         fun timing(t: Timing) = PendingIntent.getBroadcast(
             context, (b.id * 10 + 5 + t.ordinal).toInt(),
@@ -158,6 +158,45 @@ class CheckIns(private val context: Context, private val db: VorsatzDatabase, pr
         runCatching { NotificationManagerCompat.from(context).notify(notificationId(b.id), n) }
     }
 
+    /**
+     * D-112: after "Partly" in the notification, the same notification asks "How much is left?":
+     * [15 min] [As much again] (the block's length) [Other…] (opens the app with the full question).
+     */
+    suspend fun askLeft(blockId: Long) {
+        val b = dao.block(blockId) ?: return
+        if (b.kind == "PLAN" || b.outcome != BlockOutcome.PARTIAL) return
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+        val blockMin = Duration.between(b.start, b.end).toMinutes().toInt().coerceAtLeast(5)
+        fun left(min: Int, slot: Int) = PendingIntent.getBroadcast(
+            context, (b.id * 10 + 8 - slot).toInt(),
+            Intent(context, CheckInReceiver::class.java).setAction(ACTION_LEFT).putExtra(EXTRA_BLOCK, b.id).putExtra(EXTRA_MINUTES, min),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val other = PendingIntent.getActivity(
+            context, (b.id * 10 + 4).toInt(),
+            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .putExtra(MainActivity.EXTRA_LEFT_BLOCK, b.id),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val n = NotificationCompat.Builder(context, CHANNEL)
+            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setContentTitle(context.getString(R.string.left_title, b.title))
+            .setSilent(true)
+            .setTimeoutAfter(Duration.ofHours(CheckInRules.EXPIRE_HOURS).toMillis())
+            .addAction(0, de.kronhardt.vorsatz.tasks.TaskFormat.duration(context, 15), left(15, 0))
+            .addAction(0, context.getString(R.string.left_as_much_again), left(blockMin, 1))
+            .addAction(0, context.getString(R.string.left_other), other)
+            .build()
+        runCatching { NotificationManagerCompat.from(context).notify(notificationId(b.id), n) }
+    }
+
+    /** D-112: an answer to "How much is left?" from the notification. */
+    suspend fun setLeft(blockId: Long, minutes: Int) {
+        val b = dao.block(blockId) ?: return
+        NotificationManagerCompat.from(context).cancel(notificationId(blockId))
+        tasks.setLeft(b.taskId, minutes)
+    }
+
     private fun dueIntent(blockId: Long) = PendingIntent.getBroadcast(
         context, blockId.toInt(),
         Intent(context, CheckInReceiver::class.java).setAction(ACTION_DUE).putExtra(EXTRA_BLOCK, blockId),
@@ -170,6 +209,8 @@ class CheckIns(private val context: Context, private val db: VorsatzDatabase, pr
         const val ACTION_ANSWER = "de.kronhardt.vorsatz.CHECKIN_ANSWER"
         const val ACTION_TIMING = "de.kronhardt.vorsatz.CHECKIN_TIMING"
         const val EXTRA_TIMING = "timing"
+        const val ACTION_LEFT = "de.kronhardt.vorsatz.CHECKIN_LEFT"
+        const val EXTRA_MINUTES = "minutes"
         const val EXTRA_BLOCK = "block"
         const val EXTRA_OUTCOME = "outcome"
         fun notificationId(blockId: Long) = 10_000 + blockId.toInt()
@@ -188,7 +229,12 @@ class CheckInReceiver : BroadcastReceiver() {
                     CheckIns.ACTION_DUE -> app.checkIns.due(id)
                     CheckIns.ACTION_ANSWER -> intent.getStringExtra(CheckIns.EXTRA_OUTCOME)
                         ?.let { runCatching { BlockOutcome.valueOf(it) }.getOrNull() }
-                        ?.let { app.checkIns.answer(id, it); app.checkIns.askTiming(id) }
+                        ?.let { o ->
+                            app.checkIns.answer(id, o)
+                            // D-112: Done asks "compared to the plan?", Partly "How much is left?", Not done nothing
+                            if (o == BlockOutcome.DONE) app.checkIns.askTiming(id) else if (o == BlockOutcome.PARTIAL) app.checkIns.askLeft(id)
+                        }
+                    CheckIns.ACTION_LEFT -> intent.getIntExtra(CheckIns.EXTRA_MINUTES, -1).takeIf { it > 0 }?.let { app.checkIns.setLeft(id, it) }
                     CheckIns.ACTION_TIMING -> intent.getStringExtra(CheckIns.EXTRA_TIMING)
                         ?.let { runCatching { Timing.valueOf(it) }.getOrNull() }
                         ?.let { app.checkIns.setTiming(id, it) }
@@ -222,4 +268,31 @@ class Calibration(context: Context, private val db: VorsatzDatabase) {
         const val K_APPLIED = "calibration"
         const val K_DECLINED = "calibration_declined_at"
     }
+}
+
+/** D-114: the learned number of suggestions (on by default; Settings turns it off), from earlier planned days. */
+class Pacing(context: Context, private val db: VorsatzDatabase) {
+    private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
+    var enabled: Boolean
+        get() = prefs.getBoolean(K_ON, true)
+        set(v) { prefs.edit().putBoolean(K_ON, v).apply() }
+
+    suspend fun learn(day: java.time.LocalDate, freeToday: Int): de.kronhardt.vorsatz.engine.Pace.Result? {
+        if (!enabled) return null
+        val from = day.minusDays(28)
+        val free = db.planning().freeMinutes(from, day)
+        val blocks = db.planning().scheduledFrom(from).filter { it.day < day }.groupBy { it.day }
+        val days = free.sortedBy { it.forDate }.map { f ->
+            val bs = blocks[f.forDate].orEmpty()
+            fun len(b: de.kronhardt.vorsatz.data.PlannedBlockEntity) = (b.actualMin ?: Duration.between(b.start, b.end).toMinutes().toInt()).toDouble()
+            de.kronhardt.vorsatz.engine.Pace.Day(
+                freeMin = f.freeMin, planned = bs.size, answered = bs.count { it.outcome != BlockOutcome.NONE },
+                done = bs.sumOf { when (it.outcome) { BlockOutcome.DONE -> 1.0; BlockOutcome.PARTIAL -> 0.5; else -> 0.0 } },
+                doneMin = bs.sumOf { when (it.outcome) { BlockOutcome.DONE -> len(it); BlockOutcome.PARTIAL -> len(it) / 2; else -> 0.0 } },
+            )
+        }
+        return de.kronhardt.vorsatz.engine.Pace.learn(days, freeToday)
+    }
+
+    private companion object { const val K_ON = "pace_learning" }
 }

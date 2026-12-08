@@ -83,7 +83,7 @@ object PlanOps {
         val cands = Engine.candidates(ctx.tasks, ctx.day, ctx.scheduledTaskIds, emptySet(), c)
         val w = ctx.window
         // D-103: after the day window, only what's due today is still suggested, in the rest of the day
-        val r = if (w != null) Engine.place(cands, Engine.freeSlots(taken, w, c), ctx.day, c, overflow = overflow(ctx, taken))
+        val r = if (w != null) Engine.place(cands, Engine.freeSlots(taken, w, c), ctx.day, c, overflow = overflow(ctx, taken), budgetMin = c.suggestBudgetMin)
                 else Engine.place(cands.filter { it.due }, emptyList(), ctx.day, c, overflow = overflow(ctx, taken)).copy(doesntFit = emptyList())
         return TodayPlan(
             proposals = r.proposals.map { PlanItem(id++, it.taskId, it.kind, it.interval.start, it.interval.minutes, it.noEstimate) },
@@ -124,19 +124,39 @@ object PlanOps {
     }
 
     /** "Bring back" from the set-aside list: placed again in free time. Null if it fits nowhere (it stays set aside). */
-    fun bringBack(ctx: PlanContext, p: TodayPlan, taskId: Long): TodayPlan? {
-        val item = placeOne(ctx, p, taskId, p.nextId) ?: return null
+    fun bringBack(ctx: PlanContext, p: TodayPlan, taskId: Long, view: Interval? = null): TodayPlan? {
+        val placed = placeOne(ctx, p, taskId, p.nextId) ?: return null
+        val item = view?.let { inView(ctx, p, placed, it) }?.let { placed.copy(start = it) } ?: placed
         return p.copy(proposals = p.proposals + item, setAside = p.setAside - taskId, nextId = p.nextId + 1)
     }
 
     /** "Another suggestion": the best remaining candidate that fits. Null if nothing else fits today. */
-    fun more(ctx: PlanContext, p: TodayPlan): TodayPlan? {
+    fun more(ctx: PlanContext, p: TodayPlan, view: Interval? = null): TodayPlan? {
         val w = ctx.window ?: return null
         val c = ctx.config
         val exclude = p.taskIdsInPlay + p.setAside
         val r = Engine.place(Engine.candidates(ctx.tasks, ctx.day, ctx.scheduledTaskIds, exclude, c), Engine.freeSlots(occupied(ctx, p, c), w, c), ctx.day, c, limit = 1)
         val got = r.proposals.firstOrNull() ?: return null
-        return p.copy(proposals = p.proposals + PlanItem(p.nextId, got.taskId, got.kind, got.interval.start, got.interval.minutes, got.noEstimate), nextId = p.nextId + 1)
+        val item = PlanItem(p.nextId, got.taskId, got.kind, got.interval.start, got.interval.minutes, got.noEstimate)
+        // D-110: the same suggestion, but where the user is looking, if it fits there
+        val start = view?.let { inView(ctx, p, item, it) } ?: item.start
+        return p.copy(proposals = p.proposals + item.copy(start = start), nextId = p.nextId + 1)
+    }
+
+    /**
+     * D-110: a start for [item] inside [view] (the part of the grid on screen), in the earliest free gap there that
+     * holds its card. Null if it is already in view, or nothing in view fits (the screen then scrolls to it).
+     */
+    fun inView(ctx: PlanContext, p: TodayPlan, item: PlanItem, view: Interval): Instant? {
+        val w = ctx.window ?: return null
+        val c = ctx.config
+        val need = maxOf(item.durationMin, c.visualMinMin)
+        fun fits(s: Instant, end: Instant) = !s.plusSeconds(need * 60).isAfter(end)
+        if (!item.start.isBefore(view.start) && fits(item.start, view.end)) return null
+        return Engine.freeSlots(occupied(ctx, p, c), w, c).firstNotNullOfOrNull { slot ->
+            val s = Engine.ceil5(maxOf(slot.start, view.start))
+            s.takeIf { it.isBefore(view.end) && fits(it, minOf(slot.end, view.end)) }
+        }
     }
 
     /**

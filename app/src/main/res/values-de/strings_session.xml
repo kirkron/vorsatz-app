@@ -164,4 +164,6 @@
     <string name="nofit_shorter">Heute %1$s</string>
     <!-- D-99 -->
     <string name="suggestion_hint">Verschieb ihn hier, wenn du magst, und trag ihn dann ein. Oder zieh die Karte.</string>
+    <!-- D-114 -->
+    <string name="pace_line">Heute bis zu %1$d Vorschläge – gemessen an dem, was du an deinen letzten %2$d geplanten Tagen geschafft hast.</string>
 </resources>

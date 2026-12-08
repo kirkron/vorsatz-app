@@ -78,4 +78,8 @@
     <string name="snack_partly">“%1$s” partly done.</string>
     <string name="block_partly">Partly done</string>
     <string name="today_partly_cd">%1$s partly done, mark as done</string>
+    <!-- D-112: the same answers everywhere -->
+    <string name="left_as_much_again">As much again</string>
+    <string name="block_answer">How did it go?</string>
+    <string name="snack_not_done">“%1$s”: not done. It’s back on your list.</string>
 </resources>
