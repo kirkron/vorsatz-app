@@ -74,7 +74,7 @@ Wohl, M. J. A., Pychyl, T. A., &amp; Bennett, S. H. (2010). I forgive myself, no
     <string name="ins_grid_less">weniger</string>
     <string name="ins_grid_more">mehr</string>
     <string name="ins_grid_learns">zählt fürs Lernen</string>
-    <string name="ins_grid_desc">Raster der letzten %1$d Wochen: Je dunkler ein Tag, desto mehr wurde erledigt. Tippe auf einen Tag, um seine Zahl zu sehen.</string>
+    <string name="ins_grid_desc">Raster der letzten %1$d Wochen: Je kräftiger die Farbe eines Tages, desto mehr wurde erledigt. Tippe auf einen Tag, um seine Zahl zu sehen.</string>
     <string name="ins_grid_hint">Tippe auf einen Tag, um seine Zahl zu sehen.</string>
     <plurals name="ins_grid_day_tasks">
         <item quantity="one">%1$s: %2$s Aufgabe erledigt</item>
@@ -82,11 +82,11 @@ Wohl, M. J. A., Pychyl, T. A., &amp; Bennett, S. H. (2010). I forgive myself, no
     </plurals>
     <string name="ins_grid_day_min">%1$s: %2$s erledigt</string>
     <string name="ins_grid_day_learns">%1$s · zählt fürs Lernen</string>
-    <string name="ins_grid_note">Je dunkler, desto mehr wurde an dem Tag erledigt: „Erledigt“ zählt 1, „Teilweise“ ½, und auch eine Aufgabe, die du ohne Block abgehakt hast, zählt mit. Die Farbtöne vergleichen deine Tage untereinander, nicht mit einem Ziel. Tage mit Punkt sind die, aus denen die Anzahl der Vorschläge lernt: geplant, und mindestens die Hälfte der Blöcke beantwortet.</string>
+    <string name="ins_grid_note">Je kräftiger die Farbe, desto mehr wurde an dem Tag erledigt: „Erledigt“ zählt 1, „Teilweise“ ½, und auch eine Aufgabe, die du ohne Block abgehakt hast, zählt mit. Die Farbtöne vergleichen deine Tage untereinander, nicht mit einem Ziel. Tage mit Punkt sind die, aus denen die Anzahl der Vorschläge lernt: geplant, und mindestens die Hälfte der Blöcke beantwortet.</string>
     <string name="ins_rec_recent">Die letzten Male, das neueste rechts</string>
     <string name="ins_rec_on_time">pünktlich</string>
     <string name="ins_rec_late">später</string>
     <string name="ins_rec_longer">dauerte länger</string>
     <string name="ins_rec_never">noch nicht erledigt</string>
-    <string name="ins_low_hint">Je dunkler, desto weiter hinten. Tippe auf eine Aufgabe, um zu sehen, warum.</string>
+    <string name="ins_low_hint">Je kräftiger die Farbe, desto weiter hinten. Tippe auf eine Aufgabe, um zu sehen, warum.</string>
 </resources>

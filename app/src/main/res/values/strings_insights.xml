@@ -74,7 +74,7 @@ Wohl, M. J. A., Pychyl, T. A., &amp; Bennett, S. H. (2010). I forgive myself, no
     <string name="ins_grid_less">less</string>
     <string name="ins_grid_more">more</string>
     <string name="ins_grid_learns">counts for learning</string>
-    <string name="ins_grid_desc">Grid of the last %1$d weeks: the darker a day, the more got done. Tap a day to see its number.</string>
+    <string name="ins_grid_desc">Grid of the last %1$d weeks: the stronger a day’s color, the more got done. Tap a day to see its number.</string>
     <string name="ins_grid_hint">Tap a day to see its number.</string>
     <plurals name="ins_grid_day_tasks">
         <item quantity="one">%1$s: %2$s task done</item>
@@ -82,11 +82,11 @@ Wohl, M. J. A., Pychyl, T. A., &amp; Bennett, S. H. (2010). I forgive myself, no
     </plurals>
     <string name="ins_grid_day_min">%1$s: %2$s done</string>
     <string name="ins_grid_day_learns">%1$s · counts for learning</string>
-    <string name="ins_grid_note">Darker means more got done that day: Done counts as 1, Partly as ½, and a task ticked off without a block counts too. The shades compare your days with each other, not with a goal. Days with a dot are the ones the suggestion count learns from: planned, with at least half the blocks answered.</string>
+    <string name="ins_grid_note">A stronger color means more got done that day: Done counts as 1, Partly as ½, and a task ticked off without a block counts too. The shades compare your days with each other, not with a goal. Days with a dot are the ones the suggestion count learns from: planned, with at least half the blocks answered.</string>
     <string name="ins_rec_recent">Last times, newest on the right</string>
     <string name="ins_rec_on_time">on time</string>
     <string name="ins_rec_late">late</string>
     <string name="ins_rec_longer">took longer</string>
     <string name="ins_rec_never">not done yet</string>
-    <string name="ins_low_hint">The darker, the further down. Tap a task to see why.</string>
+    <string name="ins_low_hint">The stronger the color, the further down. Tap a task to see why.</string>
 </resources>
