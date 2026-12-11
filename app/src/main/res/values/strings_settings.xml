@@ -108,4 +108,21 @@ If a later version changes how data is processed, this policy will be updated be
     <string name="settings_pace">Learn how many tasks to suggest</string>
     <string name="settings_pace_on">On: from what you finished on earlier days</string>
     <string name="settings_pace_off">Off: always 4 to start</string>
+
+    <!-- D-117 / D-118 -->
+    <string name="settings_done_tasks">Completed tasks</string>
+    <string name="settings_done_tasks_sub">Bring back or delete</string>
+    <string name="done_info">Recurring tasks don’t show up here: they’re never done for good. Deleting a task also deletes its planned blocks and the times they took.</string>
+    <string name="done_on">Done %1$s</string>
+    <string name="done_empty">No completed tasks.</string>
+    <string name="done_restore">Bring back</string>
+    <string name="done_restored">“%1$s” is back in your tasks</string>
+    <string name="done_deleted">“%1$s” deleted</string>
+    <string name="settings_keep">Keep completed tasks and history</string>
+    <string name="keep_forever">Forever</string>
+    <string name="keep_30">30 days</string>
+    <string name="keep_3m">3 months</string>
+    <string name="keep_1y">1 year</string>
+    <string name="keep_explain">Older completed tasks are deleted along with their blocks and times, and so is older planning history: planned blocks, planning sessions, and the suggestion and lock logs. Recurring tasks stay; only their older completions go. Estimates and the suggestion count then have less to learn from.</string>
+    <string name="keep_now">Deletes what’s older now and from then on every time the app starts.</string>
 </resources>

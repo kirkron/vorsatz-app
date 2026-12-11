@@ -302,6 +302,7 @@ class Pacing(context: Context, private val db: VorsatzDatabase) {
                 freeMin = f.freeMin, planned = bs.size, answered = bs.count { it.outcome != BlockOutcome.NONE },
                 done = bs.sumOf { when (it.outcome) { BlockOutcome.DONE -> 1.0; BlockOutcome.PARTIAL -> 0.5; else -> 0.0 } },
                 doneMin = bs.sumOf { when (it.outcome) { BlockOutcome.DONE -> len(it); BlockOutcome.PARTIAL -> len(it) / 2; else -> 0.0 } },
+                date = f.forDate,
             )
         }
         return days

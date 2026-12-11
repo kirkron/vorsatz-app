@@ -21,6 +21,9 @@ data class UndoSnapshot(
     val occurrencesBefore: List<OccurrenceEntity> = emptyList(),
     val attachmentsBefore: List<AttachmentEntity> = emptyList(),
     val createdTaskId: Long? = null,
+    /** D-117: a deleted task's planned blocks and suggestion log (the cascade and the delete take them). */
+    val blocksBefore: List<de.kronhardt.vorsatz.data.PlannedBlockEntity> = emptyList(),
+    val logsBefore: List<de.kronhardt.vorsatz.data.SuggestionLogEntity> = emptyList(),
 )
 
 sealed interface CompletionOutcome {
@@ -99,9 +102,12 @@ class TaskRepository(private val db: VorsatzDatabase, private val clock: Clock =
             if (t.status == TaskStatus.DONE) dao.update(t.copy(status = TaskStatus.OPEN, lastCompletedAt = null))
             t.parentId?.let { pid -> dao.get(pid)?.let { p -> if (p.status == TaskStatus.DONE) dao.update(p.copy(status = TaskStatus.OPEN, lastCompletedAt = null)) } }
         } else {
-            val last = dao.occurrences(id).lastOrNull() ?: return@withTransaction
+            val occ = dao.occurrences(id)
+            val last = occ.lastOrNull() ?: return@withTransaction
             dao.deleteOccurrence(last.id)
-            dao.update(t.copy(nextDueDate = last.dueDate))
+            // the completion before (or none), so a taken-back Done doesn't leave "done on …" behind
+            val before = occ.dropLast(1).lastOrNull()?.completedOn?.atStartOfDay(clock.zone)?.toInstant()
+            dao.update(t.copy(nextDueDate = last.dueDate, lastCompletedAt = before))
         }
     }
 
@@ -183,8 +189,12 @@ class TaskRepository(private val db: VorsatzDatabase, private val clock: Clock =
         val all = listOf(t) + dao.children(id)
         val occ = dao.occurrencesOf(all.map { it.id })
         val att = dao.attachmentsOf(all.map { it.id })
-        dao.delete(all)                                    // occurrences and attachment rows cascade
-        UndoSnapshot(tasksBefore = all, deletedTaskIds = all.map { it.id }, occurrencesBefore = occ, attachmentsBefore = att)
+        val ids = all.map { it.id }
+        val blocks = db.planning().blocksOf(ids)
+        val logs = db.planning().logsOf(ids)
+        dao.delete(all)                                    // occurrences, attachment rows and blocks cascade
+        db.planning().deleteLogsOf(ids)                    // D-117: deleting forgets everything about the task
+        UndoSnapshot(tasksBefore = all, deletedTaskIds = ids, occurrencesBefore = occ, attachmentsBefore = att, blocksBefore = blocks, logsBefore = logs)
     }
 
     suspend fun undo(s: UndoSnapshot) = db.withTransaction {
@@ -192,6 +202,45 @@ class TaskRepository(private val db: VorsatzDatabase, private val clock: Clock =
         dao.upsertAll(s.tasksBefore)
         if (s.occurrencesBefore.isNotEmpty()) dao.upsertOccurrences(s.occurrencesBefore)
         if (s.attachmentsBefore.isNotEmpty()) dao.upsertAttachments(s.attachmentsBefore)
+        if (s.blocksBefore.isNotEmpty()) db.planning().upsertBlocks(s.blocksBefore)
+        if (s.logsBefore.isNotEmpty()) db.planning().restoreLogs(s.logsBefore)
+    }
+
+    /** D-117: completed one-off tasks (Settings → Planning → Completed tasks). */
+    fun observeDone(): Flow<List<TaskEntity>> = dao.observeDone()
+
+    /** D-117: a completed one-off task back to the list (and its parent, if that was closed with it). */
+    suspend fun restore(id: Long): UndoSnapshot = db.withTransaction {
+        val t = requireNotNull(dao.get(id))
+        val parent = t.parentId?.let { dao.get(it) }?.takeIf { it.status == TaskStatus.DONE }
+        reopen(id)
+        UndoSnapshot(listOfNotNull(t, parent))
+    }
+
+    /**
+     * D-118: the keep-for limit. Deletes completed one-off tasks done before [before] (with everything about them),
+     * and all planning history older than that: blocks, sessions, the suggestion and lock logs, and the occurrences of
+     * recurring tasks (their adaptation keeps counting from the right place). Recurring tasks themselves stay.
+     */
+    suspend fun purgeBefore(before: LocalDate) = db.withTransaction {
+        val zone = clock.zone
+        val cut = before.atStartOfDay(zone).toInstant()
+        val old = dao.doneBefore(cut).filter { t -> dao.children(t.id).none { it.status == TaskStatus.OPEN } }
+        if (old.isNotEmpty()) {
+            db.planning().deleteLogsOf(old.map { it.id })
+            dao.delete(old)
+        }
+        val occ = dao.occurrencesBefore(before)
+        if (occ.isNotEmpty()) {
+            dao.deleteOccurrences(occ.map { it.id })
+            occ.groupBy { it.taskId }.forEach { (id, gone) ->
+                dao.get(id)?.let { t -> dao.update(t.copy(adaptedAtOccurrence = (t.adaptedAtOccurrence - gone.size).coerceAtLeast(0))) }
+            }
+        }
+        db.planning().deleteBlocksBefore(before)
+        db.planning().deleteSessionsBefore(before)
+        db.planning().deleteLogsBefore(cut)
+        db.lock().deleteBefore(cut)
     }
 }
 

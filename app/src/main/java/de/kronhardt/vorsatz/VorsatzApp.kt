@@ -32,6 +32,13 @@ class VorsatzApp : Application() {
     val pacing: de.kronhardt.vorsatz.monitor.Pacing by lazy { de.kronhardt.vorsatz.monitor.Pacing(this, database) }
     /** D-86: export / import of all app data. */
     val backup: de.kronhardt.vorsatz.data.Backup by lazy { de.kronhardt.vorsatz.data.Backup(this) }
+    val keepFor: de.kronhardt.vorsatz.tasks.KeepFor.Store by lazy { de.kronhardt.vorsatz.tasks.KeepFor.Store(this) }
+
+    /** D-118: delete what is older than the keep-for limit (nothing by default). */
+    suspend fun purgeOld() {
+        val cut = keepFor.value.cutoff(java.time.LocalDate.now()) ?: return
+        runCatching { tasks.purgeBefore(cut) }
+    }
 
     /**
      * Reset (D-60): deletes tasks, plans, sessions, blocked apps and every setting. Blocks already written to the
@@ -51,7 +58,8 @@ class VorsatzApp : Application() {
     override fun onCreate() {
         super.onCreate()
         // Remove attachment files no task references any more (discarded captures, deleted tasks; D-52).
-        appScope.launch { attachments.cleanupOrphans(database.tasks().allAttachmentFiles().toSet()) }
+        // D-118 first, so the clean-up also takes the pictures of tasks it deleted
+        appScope.launch { purgeOld(); attachments.cleanupOrphans(database.tasks().allAttachmentFiles().toSet()) }
         // FR-TRG-6/7: every app start re-plans the trigger and catches up a missed one
         trigger.reschedule()
     }

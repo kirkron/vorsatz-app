@@ -84,8 +84,13 @@ class SeedReceiver : BroadcastReceiver() {
                         val tasks = app.database.tasks()
                         listOf(15, 25, 30, 30, 35, 40, 40, 45, 60, 20, 30, 50).forEachIndexed { i, took ->
                             val id = app.tasks.save(TaskDraft(title = "done $i", needsPlanning = false, estimateMin = 30, repeat = RepeatKind.NONE), null)
-                            tasks.get(id)?.let { tasks.update(it.copy(status = de.kronhardt.vorsatz.data.TaskStatus.DONE, actualMin = took)) }
+                            tasks.get(id)?.let { tasks.update(it.copy(status = de.kronhardt.vorsatz.data.TaskStatus.DONE, actualMin = took,
+                                lastCompletedAt = java.time.Instant.now().minus(java.time.Duration.ofDays(i.toLong())))) }
                         }
+                        // D-118: one completed long ago, for the keep-for limit
+                        val old = app.tasks.save(TaskDraft(title = "Old finished task", needsPlanning = false, estimateMin = 30, repeat = RepeatKind.NONE), null)
+                        tasks.get(old)?.let { tasks.update(it.copy(status = de.kronhardt.vorsatz.data.TaskStatus.DONE,
+                            lastCompletedAt = java.time.Instant.now().minus(java.time.Duration.ofDays(40)))) }
                         val plants = app.tasks.save(TaskDraft(title = "Water the plants", needsPlanning = false, estimateMin = 45, repeat = RepeatKind.AFTER, afterDays = 3), null)
                         tasks.get(plants)?.let { tasks.update(it.copy(baselineEstimateMin = 35, leadDays = 1)) }
                         listOf(Triple(0, 35, 35), Triple(1, 35, 45), Triple(2, 35, 40), Triple(1, 45, 45)).forEachIndexed { i, (late, planned, actual) ->

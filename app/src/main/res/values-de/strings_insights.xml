@@ -50,8 +50,6 @@ Wohl, M. J. A., Pychyl, T. A., &amp; Bennett, S. H. (2010). I forgive myself, no
     <string name="ins_est_few">Ab 10 Antworten bietet Vorsatz einen Faktor an (bisher: %1$d).</string>
 
     <string name="ins_rec_title">Wiederkehrende Aufgaben</string>
-    <string name="ins_rec_legend">Die letzten 4 Male: ○ pünktlich · ● verspätet · ◆ dauerte länger</string>
-    <string name="ins_rec_unchanged">So, wie du sie angelegt hast</string>
     <string name="ins_rec_estimate">%1$s statt %2$s</string>
     <string name="ins_rec_interval">alle %1$d Tage statt alle %2$d</string>
     <plurals name="ins_rec_lead">
@@ -71,4 +69,25 @@ Wohl, M. J. A., Pychyl, T. A., &amp; Bennett, S. H. (2010). I forgive myself, no
     <string name="ins_low_not_today">„Nicht heute“ %1$d×</string>
     <string name="ins_low_without">%1$d× in Folge ohne Block erledigt</string>
     <string name="ins_low_none">Gerade keine.</string>
+
+    <!-- D-116 -->
+    <string name="ins_how">So funktioniert’s</string>
+    <string name="ins_grid_less">weniger</string>
+    <string name="ins_grid_more">mehr</string>
+    <string name="ins_grid_learns">zählt fürs Lernen</string>
+    <string name="ins_grid_desc">Raster der letzten %1$d Wochen: Je dunkler ein Tag, desto mehr wurde erledigt. Tippe auf einen Tag, um seine Zahl zu sehen.</string>
+    <string name="ins_grid_hint">Tippe auf einen Tag, um seine Zahl zu sehen.</string>
+    <plurals name="ins_grid_day_tasks">
+        <item quantity="one">%1$s: %2$s Aufgabe erledigt</item>
+        <item quantity="other">%1$s: %2$s Aufgaben erledigt</item>
+    </plurals>
+    <string name="ins_grid_day_min">%1$s: %2$s erledigt</string>
+    <string name="ins_grid_day_learns">%1$s · zählt fürs Lernen</string>
+    <string name="ins_grid_note">Je dunkler, desto mehr wurde an dem Tag erledigt: „Erledigt“ zählt 1, „Teilweise“ ½, und auch eine Aufgabe, die du ohne Block abgehakt hast, zählt mit. Die Farbtöne vergleichen deine Tage untereinander, nicht mit einem Ziel. Tage mit Punkt sind die, aus denen die Anzahl der Vorschläge lernt: geplant, und mindestens die Hälfte der Blöcke beantwortet.</string>
+    <string name="ins_rec_recent">Die letzten Male, das neueste rechts</string>
+    <string name="ins_rec_on_time">pünktlich</string>
+    <string name="ins_rec_late">später</string>
+    <string name="ins_rec_longer">dauerte länger</string>
+    <string name="ins_rec_never">noch nicht erledigt</string>
+    <string name="ins_low_hint">Je dunkler, desto weiter hinten. Tippe auf eine Aufgabe, um zu sehen, warum.</string>
 </resources>

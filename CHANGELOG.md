@@ -4,6 +4,12 @@ All notable changes to Vorsatz. Versions follow [semantic versioning](https://se
 
 ## [Unreleased]
 
+- “What Vorsatz plans with” is shorter and more visual: a grid of what got done per day (darker = more; a tap shows the number; no totals, no streaks), recurring tasks as small squares (on time, late, took longer), lower-ranked tasks as chips (a tap says why), and every rule folded behind “How it works”. Resetting the learned evening time or the calibration now sits next to its data (D-116).
+- Settings → Planning → Completed tasks: bring a completed task back or delete it, each with Undo (D-117). “Keep completed tasks and history” deletes what’s older than 30 days, 3 months or a year; the default stays Forever (D-118).
+- Settings rows say what a tap does: › opens a page, ↗ opens something outside the app, on/off settings are switches; every row has its own icon (D-119).
+- Fixed: taking back a Done on a recurring task left its “last completed” date behind (D-120).
+- Website: “What two weeks look like”, the self-test in numbers, with the done-per-day grid (D-121). Milestone M9 is done.
+
 ## [0.12.5] – 2026-12-08
 
 - Settings → Planning → “What Vorsatz plans with”: the numbers behind the suggestion count, time estimates, recurring tasks, the evening reminder and the ranking, one chart per rule. Each visit starts with a short explainer: it's there to show how the app works, not to keep score, and unfinished tasks say nothing about your worth (with the research behind that) (D-115).

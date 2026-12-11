@@ -63,6 +63,18 @@ interface TaskDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertAttachments(a: List<AttachmentEntity>)
     @Query("DELETE FROM attachments WHERE taskId = :taskId AND fileName NOT IN (:keep)")
     suspend fun deleteAttachmentsExcept(taskId: Long, keep: List<String>)
+
+    /** D-117: completed one-off tasks, most recently completed first. */
+    @Query("SELECT * FROM tasks WHERE status = 'DONE' AND recurrenceKind = 'NONE' ORDER BY lastCompletedAt DESC")
+    fun observeDone(): Flow<List<TaskEntity>>
+    @Query("SELECT * FROM tasks WHERE status = 'DONE' AND recurrenceKind = 'NONE'")
+    suspend fun done(): List<TaskEntity>
+    @Query("SELECT * FROM occurrences") suspend fun allOccurrences(): List<OccurrenceEntity>
+    /** D-118: completed one-off tasks done before [before], for the keep-for limit. */
+    @Query("SELECT * FROM tasks WHERE status = 'DONE' AND recurrenceKind = 'NONE' AND lastCompletedAt < :before")
+    suspend fun doneBefore(before: java.time.Instant): List<TaskEntity>
+    @Query("SELECT * FROM occurrences WHERE completedOn < :before") suspend fun occurrencesBefore(before: LocalDate): List<OccurrenceEntity>
+    @Query("DELETE FROM occurrences WHERE id IN (:ids)") suspend fun deleteOccurrences(ids: List<Long>)
 }
 
 @Dao
@@ -101,6 +113,18 @@ interface PlanningDao {
 
     @Insert suspend fun log(e: SuggestionLogEntity): Long
     @Query("DELETE FROM suggestion_log WHERE id = :id") suspend fun deleteLog(id: Long)
+
+    /** D-117: a deleted task takes its blocks (cascade) and its suggestion log with it; Undo puts both back. */
+    @Query("SELECT * FROM planned_blocks WHERE taskId IN (:taskIds)") suspend fun blocksOf(taskIds: List<Long>): List<PlannedBlockEntity>
+    @androidx.room.Upsert suspend fun upsertBlocks(b: List<PlannedBlockEntity>)
+    @Query("SELECT * FROM suggestion_log WHERE taskId IN (:taskIds)") suspend fun logsOf(taskIds: List<Long>): List<SuggestionLogEntity>
+    @Query("DELETE FROM suggestion_log WHERE taskId IN (:taskIds)") suspend fun deleteLogsOf(taskIds: List<Long>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun restoreLogs(l: List<SuggestionLogEntity>)
+
+    /** D-118: the keep-for limit. */
+    @Query("DELETE FROM planned_blocks WHERE day < :before") suspend fun deleteBlocksBefore(before: LocalDate): Int
+    @Query("DELETE FROM planning_sessions WHERE forDate < :before") suspend fun deleteSessionsBefore(before: LocalDate): Int
+    @Query("DELETE FROM suggestion_log WHERE at < :before") suspend fun deleteLogsBefore(before: java.time.Instant): Int
 }
 
 @Dao
@@ -115,6 +139,7 @@ interface LockDao {
     @Query("DELETE FROM block_rules WHERE removeFrom IS NOT NULL AND removeFrom <= :today") suspend fun applyDueRemovals(today: LocalDate)
 
     @Insert suspend fun log(e: LockEventEntity): Long
+    @Query("DELETE FROM lock_events WHERE at < :before") suspend fun deleteBefore(before: java.time.Instant): Int
 
     @Query("SELECT COUNT(*) FROM lock_events WHERE type = 'EMERGENCY' AND at >= :from AND at < :to")
     suspend fun emergencyCount(from: java.time.Instant, to: java.time.Instant): Int

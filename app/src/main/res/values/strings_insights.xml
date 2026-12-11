@@ -50,8 +50,6 @@ Wohl, M. J. A., Pychyl, T. A., &amp; Bennett, S. H. (2010). I forgive myself, no
     <string name="ins_est_few">From 10 answers on, Vorsatz offers a factor (so far: %1$d).</string>
 
     <string name="ins_rec_title">Recurring tasks</string>
-    <string name="ins_rec_legend">Last 4 times: ○ on time · ● late · ◆ took longer</string>
-    <string name="ins_rec_unchanged">As you set it</string>
     <string name="ins_rec_estimate">%1$s instead of %2$s</string>
     <string name="ins_rec_interval">every %1$d days instead of %2$d</string>
     <plurals name="ins_rec_lead">
@@ -71,4 +69,25 @@ Wohl, M. J. A., Pychyl, T. A., &amp; Bennett, S. H. (2010). I forgive myself, no
     <string name="ins_low_not_today">“Not today” %1$d×</string>
     <string name="ins_low_without">done without a block %1$d× in a row</string>
     <string name="ins_low_none">None right now.</string>
+
+    <!-- D-116 -->
+    <string name="ins_how">How it works</string>
+    <string name="ins_grid_less">less</string>
+    <string name="ins_grid_more">more</string>
+    <string name="ins_grid_learns">counts for learning</string>
+    <string name="ins_grid_desc">Grid of the last %1$d weeks: the darker a day, the more got done. Tap a day to see its number.</string>
+    <string name="ins_grid_hint">Tap a day to see its number.</string>
+    <plurals name="ins_grid_day_tasks">
+        <item quantity="one">%1$s: %2$s task done</item>
+        <item quantity="other">%1$s: %2$s tasks done</item>
+    </plurals>
+    <string name="ins_grid_day_min">%1$s: %2$s done</string>
+    <string name="ins_grid_day_learns">%1$s · counts for learning</string>
+    <string name="ins_grid_note">Darker means more got done that day: Done counts as 1, Partly as ½, and a task ticked off without a block counts too. The shades compare your days with each other, not with a goal. Days with a dot are the ones the suggestion count learns from: planned, with at least half the blocks answered.</string>
+    <string name="ins_rec_recent">Last times, newest on the right</string>
+    <string name="ins_rec_on_time">on time</string>
+    <string name="ins_rec_late">late</string>
+    <string name="ins_rec_longer">took longer</string>
+    <string name="ins_rec_never">not done yet</string>
+    <string name="ins_low_hint">The darker, the further down. Tap a task to see why.</string>
 </resources>

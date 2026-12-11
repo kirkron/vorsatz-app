@@ -2,7 +2,8 @@
 D-115: the statistics screen "What Vorsatz plans with". Seeds (SeedReceiver preset "insights") six earlier planned days,
 calibration answers, a recurring task with adjustments, evening starts and lower-ranked tasks, then:
 Settings → Planning → What Vorsatz plans with → the explainer asks first → the five sections; leaving and coming back
-asks again (every visit).
+asks again (every visit). D-116: the done-per-day grid, folded rule texts, squares for recurring tasks, chips for
+lower-ranked tasks (a tap says why).
 Emulator only (wipes app data). Run with PYTHONIOENCODING=utf-8 SERIAL=emulator-5554.
 """
 import time
@@ -45,6 +46,11 @@ tap("I understand: unfinished tasks don’t measure my worth")
 step("the sections")
 expect("How many tasks are suggested")
 expect("tasks per free hour", exact=False)
+expect("Tap a day to see its number.")
+expect("counts for learning")
+expect_absent("Darker means more got done", wait=0.3)
+tap("How it works")
+expect("Darker means more got done", exact=False)
 shot("insights_01_pace")
 tap("Minutes")
 expect("of the free time", exact=False)
@@ -53,8 +59,13 @@ for i in range(6):
     swipe(540, 1800, 540, 1100, 400); time.sleep(0.8)
     seen |= set(texts())
     shot(f"insights_0{i + 2}")
-for want in ("How time estimates are adjusted", "Recurring tasks", "Evening reminder", "Ranked lower in suggestions", "“Not today” 3×"):
-    assert want in seen, want
+for want in ("How time estimates are adjusted", "Recurring tasks", "Evening reminder", "Ranked lower in suggestions",
+             "Water the plants", "Reset the learned evening time", "Call the bank"):
+    assert any(want in v for v in seen), want
+assert not any("“Not today” 3×" in v for v in seen), "the reason shows only after a tap"
+tap("Call the bank")
+expect("Call the bank: “Not today” 3×")
+shot("insights_09_chip")
 
 step("every visit asks again")
 adb("shell", "input", "keyevent", "BACK"); time.sleep(0.8)

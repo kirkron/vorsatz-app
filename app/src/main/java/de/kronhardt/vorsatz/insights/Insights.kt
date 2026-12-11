@@ -2,6 +2,7 @@ package de.kronhardt.vorsatz.insights
 
 import de.kronhardt.vorsatz.engine.Pace
 import de.kronhardt.vorsatz.monitor.CheckInRules
+import java.time.LocalDate
 import java.time.LocalTime
 
 /**
@@ -10,6 +11,7 @@ import java.time.LocalTime
  */
 data class Insights(
     val pace: PaceView,
+    val grid: DayGrid,
     val estimates: EstimateView,
     val recurring: List<RecurringView>,
     val evening: EveningView,
@@ -29,6 +31,14 @@ data class PaceView(
     /** One day: free hours, tasks done, minutes done (unanswered blocks counted like the answered ones). */
     data class Point(val freeH: Double, val done: Double, val doneMin: Double)
     val daysNeeded: Int get() = (Pace.MIN_DAYS - points.size).coerceAtLeast(0)
+}
+
+/**
+ * D-116: what got done per day (Done = 1, Partly = ½, done without a block = 1), as the GitHub-style grid above the
+ * suggestion-count chart. [learns] = the days the suggestion count learns from (D-114). No totals, no streaks.
+ */
+data class DayGrid(val today: LocalDate, val days: Map<LocalDate, Done>, val learns: Set<LocalDate>) {
+    data class Done(val tasks: Double, val minutes: Double)
 }
 
 /** FR-MON-3: how often things took about ½×, ¾×, 1×, … the estimate. */
@@ -78,8 +88,27 @@ object InsightsRules {
         )
     }
 
-    /** [planned] / [actual] in minutes per occurrence, oldest first; the last 4 are shown. */
-    fun marks(occ: List<Triple<Int, Int?, Int?>>): List<RecurringView.Mark> = occ.takeLast(4).map { (late, planned, actual) ->
+    /** D-116: an answered block: Done or Partly, with its minutes (actual, or the block's length). */
+    data class BlockFact(val taskId: Long, val day: LocalDate, val partly: Boolean, val minutes: Double)
+    /** D-116: a completion (an occurrence, or a one-off task's), with its minutes if known. */
+    data class Completion(val taskId: Long, val day: LocalDate, val minutes: Double)
+
+    /** D-116: done per day. A completion counts only if no Done block of the same task that day counted it already. */
+    fun doneByDay(blocks: List<BlockFact>, completions: List<Completion>): Map<LocalDate, DayGrid.Done> {
+        val out = mutableMapOf<LocalDate, DayGrid.Done>()
+        fun add(d: LocalDate, t: Double, m: Double) { val o = out[d]; out[d] = DayGrid.Done((o?.tasks ?: 0.0) + t, (o?.minutes ?: 0.0) + m) }
+        blocks.forEach { b -> if (b.partly) add(b.day, 0.5, b.minutes / 2) else add(b.day, 1.0, b.minutes) }
+        val byBlock = blocks.filter { !it.partly }.map { it.taskId to it.day }.toSet()
+        completions.filter { (it.taskId to it.day) !in byBlock }.forEach { add(it.day, 1.0, it.minutes) }
+        return out
+    }
+
+    /** D-116: a shade from 0 (nothing) to 4 (the most of the shown days), relative to [max]. */
+    fun level(value: Double, max: Double): Int =
+        if (value <= 0 || max <= 0) 0 else kotlin.math.ceil(value / max * 4 - 1e-9).toInt().coerceIn(1, 4)
+
+    /** [planned] / [actual] in minutes per occurrence, oldest first; the last [n] are shown. */
+    fun marks(occ: List<Triple<Int, Int?, Int?>>, n: Int = 4): List<RecurringView.Mark> = occ.takeLast(n).map { (late, planned, actual) ->
         val longer = planned != null && actual != null && actual > planned * 1.1
         when {
             late >= 1 && longer -> RecurringView.Mark.LATE_AND_LONGER

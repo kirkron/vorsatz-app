@@ -29,4 +29,34 @@ class InsightsTest {
         assertEquals(listOf(RecurringView.Change.Estimate(35, 45), RecurringView.Change.Lead(1)), InsightsRules.changes(45, 35, 3, 3, 1))
         assertEquals(emptyList<RecurringView.Change>(), InsightsRules.changes(30, null, 3, null, 0))
     }
+
+    @Test fun doneByDayCountsEachCompletionOnce() {
+        val d1 = java.time.LocalDate.of(2026, 12, 9); val d2 = d1.plusDays(1)
+        val blocks = listOf(
+            InsightsRules.BlockFact(1, d1, partly = false, minutes = 30.0),
+            InsightsRules.BlockFact(2, d1, partly = true, minutes = 60.0),
+        )
+        val completions = listOf(
+            InsightsRules.Completion(1, d1, 30.0),      // the Done block above already counted it
+            InsightsRules.Completion(3, d1, 10.0),      // ticked off without a block
+            InsightsRules.Completion(2, d2, 20.0),      // finished the next day
+        )
+        val m = InsightsRules.doneByDay(blocks, completions)
+        assertEquals(DayGrid.Done(2.5, 70.0), m[d1])
+        assertEquals(DayGrid.Done(1.0, 20.0), m[d2])
+    }
+
+    @Test fun levelsAreRelativeAndEmptyStaysEmpty() {
+        assertEquals(0, InsightsRules.level(0.0, 4.0))
+        assertEquals(1, InsightsRules.level(0.5, 4.0))
+        assertEquals(2, InsightsRules.level(2.0, 4.0))
+        assertEquals(4, InsightsRules.level(4.0, 4.0))
+        assertEquals(0, InsightsRules.level(1.0, 0.0))
+    }
+
+    @Test fun marksShowUpToN() {
+        val occ = List(10) { Triple(0, 30, 30) }
+        assertEquals(8, InsightsRules.marks(occ, n = 8).size)
+        assertEquals(4, InsightsRules.marks(occ).size)
+    }
 }
