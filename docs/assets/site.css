@@ -240,3 +240,23 @@ main.explainer figure.shot, main.article figure.shot { margin: 16px 0; }
 .about-app { padding: 12px 16px; border-radius: 16px; background: var(--surface); }
 /* D-101: the Obtainium screenshot is a wide crop, not a phone screen */
 figure.shot.obtainium img { width: 360px; max-width: 100%; height: auto; border-radius: 12px; }
+
+/* M9: the two-week self-test, with the done-per-day grid */
+.selftest { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: start; background: var(--surface); border-radius: 24px; padding: 22px; }
+.selftest > * { min-width: 0; }
+.selftest figure { margin: 0; max-width: 260px; }
+.selftest figcaption { font-size: 0.875rem; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+.selftest p { margin: 0 0 12px; }
+.selftest ul { margin: 0 0 12px; padding-left: 1.1em; }
+.selftest li { margin-bottom: 8px; }
+.selftest table { font-size: 0.875rem; border-collapse: collapse; margin-top: 6px; }
+.selftest td, .selftest th { padding: 2px 12px 2px 0; text-align: left; }
+.dgrid text { font-size: 11px; fill: var(--muted); }
+.dgrid rect.out { fill: none; stroke: var(--border); }
+.dgrid rect.l0, .dlegend rect.l0 { fill: var(--border); }
+.dgrid rect.l1, .dlegend rect.l1 { fill: var(--link); fill-opacity: 0.3; }
+.dgrid rect.l2, .dlegend rect.l2 { fill: var(--link); fill-opacity: 0.5; }
+.dgrid rect.l3, .dlegend rect.l3 { fill: var(--link); fill-opacity: 0.75; }
+.dgrid rect.l4, .dlegend rect.l4 { fill: var(--link); }
+.dlegend { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+@media (max-width: 820px) { .selftest { grid-template-columns: 1fr; } }

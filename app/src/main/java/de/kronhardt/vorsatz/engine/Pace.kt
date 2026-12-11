@@ -26,7 +26,7 @@ object Pace {
      * wrote that day; [answered] = of those, the ones answered; [done] = Done (1) and Partly (0.5) among the answered;
      * [doneMin] = minutes of those (actual time if given, else the block length; Partly counts half).
      */
-    data class Day(val freeMin: Int, val planned: Int, val answered: Int, val done: Double, val doneMin: Double)
+    data class Day(val freeMin: Int, val planned: Int, val answered: Int, val done: Double, val doneMin: Double, val date: java.time.LocalDate? = null)
 
     /** [count] suggestions at most, together at most [budgetMin] minutes; learned from [days] planned days. */
     data class Result(val count: Int, val budgetMin: Long, val days: Int)

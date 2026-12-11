@@ -161,6 +161,22 @@ class LockViewModel(app: Application) : AndroidViewModel(app) {
         set(v) { vapp.pacing.enabled = v }
     fun resetCalibration() { vapp.calibration.reset(); _snacks.tryEmit(LockSnack(str(R.string.snack_calibration_reset))) }
 
+    /** D-117: completed one-off tasks, to bring back or delete (each with Undo, D-30). */
+    val doneTasks: kotlinx.coroutines.flow.Flow<List<de.kronhardt.vorsatz.data.TaskEntity>> get() = vapp.tasks.observeDone()
+    fun restoreTask(t: de.kronhardt.vorsatz.data.TaskEntity) = viewModelScope.launch {
+        val u = vapp.tasks.restore(t.id)
+        _snacks.emit(LockSnack(str(R.string.done_restored, t.title)) { viewModelScope.launch { vapp.tasks.undo(u) } })
+    }
+    fun deleteTask(t: de.kronhardt.vorsatz.data.TaskEntity) = viewModelScope.launch {
+        val u = vapp.tasks.delete(t.id)
+        _snacks.emit(LockSnack(str(R.string.done_deleted, t.title)) { viewModelScope.launch { vapp.tasks.undo(u) } })
+    }
+
+    /** D-118: a shorter limit deletes what's older right away. */
+    var keepFor: de.kronhardt.vorsatz.tasks.KeepFor
+        get() = vapp.keepFor.value
+        set(v) { vapp.keepFor.value = v; viewModelScope.launch { vapp.purgeOld() } }
+
     /** Debug builds only (D-55): engage a lock as on a day without an alarm, to try the blocker before M6. */
     fun testLock() { vapp.lock.lock(LockReason.FALLBACK) }
 }

@@ -101,4 +101,21 @@ Wenn eine spätere Version die Verarbeitung von Daten ändert, wird diese Erklä
     <string name="settings_pace">Anzahl der Vorschläge lernen</string>
     <string name="settings_pace_on">An: nach dem, was du an früheren Tagen erledigt hast</string>
     <string name="settings_pace_off">Aus: zu Beginn immer 4</string>
+
+    <!-- D-117 / D-118 -->
+    <string name="settings_done_tasks">Erledigte Aufgaben</string>
+    <string name="settings_done_tasks_sub">Zurückholen oder löschen</string>
+    <string name="done_info">Wiederkehrende Aufgaben stehen hier nicht: Sie sind nie endgültig erledigt. Wenn du eine Aufgabe löschst, verschwinden auch ihre geplanten Blöcke und die Zeiten, die sie gedauert haben.</string>
+    <string name="done_on">Erledigt: %1$s</string>
+    <string name="done_empty">Keine erledigten Aufgaben.</string>
+    <string name="done_restore">Zurückholen</string>
+    <string name="done_restored">„%1$s“ ist wieder in deinen Aufgaben</string>
+    <string name="done_deleted">„%1$s“ gelöscht</string>
+    <string name="settings_keep">Erledigtes und Verlauf aufbewahren</string>
+    <string name="keep_forever">Für immer</string>
+    <string name="keep_30">30 Tage</string>
+    <string name="keep_3m">3 Monate</string>
+    <string name="keep_1y">1 Jahr</string>
+    <string name="keep_explain">Ältere erledigte Aufgaben werden samt ihren Blöcken und Zeiten gelöscht, ebenso der ältere Planungsverlauf: geplante Blöcke, Planungen sowie die Protokolle zu Vorschlägen und Sperren. Wiederkehrende Aufgaben bleiben, nur ihre älteren Erledigungen verschwinden. Zeitschätzungen und die Anzahl der Vorschläge haben dann weniger, woraus sie lernen.</string>
+    <string name="keep_now">Löscht Älteres sofort und danach bei jedem Start der App.</string>
 </resources>

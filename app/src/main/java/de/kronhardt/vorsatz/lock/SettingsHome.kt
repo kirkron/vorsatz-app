@@ -8,6 +8,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -78,11 +80,11 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /** The pages of the Settings tab (D-69): a hierarchy instead of one long list. */
-enum class SettingsPage { HOME, LOCK, PLANNING, INSIGHTS, APP, ABOUT, IMPRESSUM, PRIVACY, LICENSES, DEVELOPER }
+enum class SettingsPage { HOME, LOCK, PLANNING, INSIGHTS, DONE, APP, ABOUT, IMPRESSUM, PRIVACY, LICENSES, DEVELOPER }
 
 private fun parentOf(p: SettingsPage) = when (p) {
     SettingsPage.ABOUT, SettingsPage.IMPRESSUM, SettingsPage.PRIVACY, SettingsPage.LICENSES -> SettingsPage.APP
-    SettingsPage.INSIGHTS -> SettingsPage.PLANNING
+    SettingsPage.INSIGHTS, SettingsPage.DONE -> SettingsPage.PLANNING
     else -> SettingsPage.HOME
 }
 
@@ -111,6 +113,7 @@ fun SettingsScreen(
         SettingsPage.LOCK -> R.string.settings_lock
         SettingsPage.PLANNING -> R.string.settings_planning
         SettingsPage.INSIGHTS -> R.string.insights_title
+        SettingsPage.DONE -> R.string.settings_done_tasks
         SettingsPage.APP -> R.string.settings_app
         SettingsPage.ABOUT -> R.string.settings_about
         SettingsPage.IMPRESSUM -> R.string.legal_impressum
@@ -134,8 +137,9 @@ fun SettingsScreen(
             when (page) {
                 SettingsPage.HOME -> HomePage(vm, onQuickCapture) { go(it) }
                 SettingsPage.LOCK -> LockPage(vm, onBlockedApps, onSetup)
-                SettingsPage.PLANNING -> PlanningPage(vm, onShowCalendars, onChooseCalendar = { vm.loadWriteTargets(); chooseCalendar = true }, onInsights = { go(SettingsPage.INSIGHTS) })
-                SettingsPage.INSIGHTS -> de.kronhardt.vorsatz.insights.InsightsPage()
+                SettingsPage.PLANNING -> PlanningPage(vm, onShowCalendars, onChooseCalendar = { vm.loadWriteTargets(); chooseCalendar = true }, open = { go(it) })
+                SettingsPage.INSIGHTS -> de.kronhardt.vorsatz.insights.InsightsPage(onResetEvening = { vm.resetEvening() }, onResetCalibration = { vm.resetCalibration() })
+                SettingsPage.DONE -> DoneTasksPage(vm)
                 SettingsPage.APP -> AppPage(vm, host, open = { go(it) }, onReset = { confirmReset = true })
                 SettingsPage.ABOUT -> AboutPage()
                 SettingsPage.IMPRESSUM -> LegalText(R.string.legal_impressum_body)
@@ -173,15 +177,35 @@ private fun InfoCard(lines: List<String>, mark: @Composable (() -> Unit)? = null
     }
 }
 
-/** A setting you can change: chevron at the end (D-69). */
+/** What a row's end says about a tap (D-119): a page opens (›), something opens outside the app (↗), or it just happens. */
+private enum class Trailing { PAGE, EXTERNAL, ACTION }
+
+/** A setting you can change (D-69). The end of the row says what a tap does (D-119). */
 @Composable
-private fun SettingRow(icon: Int?, title: String, value: String?, onClick: () -> Unit, iconContent: (@Composable () -> Unit)? = null) {
+private fun SettingRow(icon: Int?, title: String, value: String?, onClick: () -> Unit, iconContent: (@Composable () -> Unit)? = null,
+                       trailing: Trailing = Trailing.PAGE) {
     ListItem(
         modifier = Modifier.clickable(onClick = onClick),
         leadingContent = iconContent ?: icon?.let { { Icon(painterResource(it), null) } },
         headlineContent = { Text(title) },
         supportingContent = value?.let { { Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis) } },
-        trailingContent = { Icon(painterResource(R.drawable.ic_chevron_right), null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+        trailingContent = when (trailing) {
+            Trailing.PAGE -> { { Icon(painterResource(R.drawable.ic_chevron_right), null, tint = MaterialTheme.colorScheme.onSurfaceVariant) } }
+            Trailing.EXTERNAL -> { { Icon(painterResource(R.drawable.ic_open_in_new), null, tint = MaterialTheme.colorScheme.onSurfaceVariant) } }
+            Trailing.ACTION -> null
+        },
+    )
+}
+
+/** An on/off setting: a switch at the end, the whole row toggles it (D-119). */
+@Composable
+private fun SwitchRow(icon: Int, title: String, value: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    ListItem(
+        modifier = Modifier.toggleable(value = checked, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onChange),
+        leadingContent = { Icon(painterResource(icon), null) },
+        headlineContent = { Text(title) },
+        supportingContent = { Text(value, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+        trailingContent = { androidx.compose.material3.Switch(checked = checked, onCheckedChange = null) },
     )
 }
 
@@ -274,7 +298,7 @@ private fun LockPage(vm: LockViewModel, onBlockedApps: () -> Unit, onSetup: (Loc
 }
 
 @Composable
-private fun PlanningPage(vm: LockViewModel, onShowCalendars: () -> Unit, onChooseCalendar: () -> Unit, onInsights: () -> Unit) {
+private fun PlanningPage(vm: LockViewModel, onShowCalendars: () -> Unit, onChooseCalendar: () -> Unit, open: (SettingsPage) -> Unit) {
     val c = LocalContext.current
     val app = c.applicationContext as VorsatzApp
     val time = rememberTimeFormatter(app.lock.zone())
@@ -283,6 +307,8 @@ private fun PlanningPage(vm: LockViewModel, onShowCalendars: () -> Unit, onChoos
     @Suppress("UNUSED_EXPRESSION") targets
     val target = vm.writeTarget()?.let { WriteTarget.label(it) } ?: stringResource(R.string.settings_not_set)
     val calib = vm.calibrationApplied()
+    var keep by remember { mutableStateOf(vm.keepFor) }
+    var chooseKeep by remember { mutableStateOf(false) }
     Page {
         item {
             InfoCard(listOf(
@@ -295,15 +321,79 @@ private fun PlanningPage(vm: LockViewModel, onShowCalendars: () -> Unit, onChoos
         }
         item { SettingRow(R.drawable.ic_calendars, stringResource(R.string.settings_write_to), target, onClick = onChooseCalendar) }
         item { SettingRow(R.drawable.ic_event, stringResource(R.string.settings_calendars), stringResource(R.string.settings_calendars_sub), onClick = onShowCalendars) }
-        if (vm.eveningLearned()) item { SettingRow(R.drawable.ic_notifications, stringResource(R.string.settings_evening_reset), null, onClick = { vm.resetEvening() }) }
-        if (calib != 1.0) item { SettingRow(R.drawable.ic_lock_clock_alt, stringResource(R.string.settings_calibration_reset), null, onClick = { vm.resetCalibration() }) }
-        // D-115
-        item { SettingRow(R.drawable.ic_list, stringResource(R.string.insights_title), stringResource(R.string.insights_sub), onClick = onInsights) }
         item {
-            var pace by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(vm.paceLearning) }
-            SettingRow(R.drawable.ic_looks_one, stringResource(R.string.settings_pace),
-                stringResource(if (pace) R.string.settings_pace_on else R.string.settings_pace_off),
-                onClick = { pace = !pace; vm.paceLearning = pace })
+            var pace by remember { mutableStateOf(vm.paceLearning) }
+            SwitchRow(R.drawable.ic_looks_one, stringResource(R.string.settings_pace),
+                stringResource(if (pace) R.string.settings_pace_on else R.string.settings_pace_off), pace) { pace = it; vm.paceLearning = it }
+        }
+        item { SettingRow(R.drawable.ic_check_circle, stringResource(R.string.settings_done_tasks), stringResource(R.string.settings_done_tasks_sub), onClick = { open(SettingsPage.DONE) }) }
+        item { SettingRow(R.drawable.ic_history, stringResource(R.string.settings_keep), stringResource(keepLabel(keep)), onClick = { chooseKeep = true }) }
+        // D-115, last on the page (D-119)
+        item { SettingRow(R.drawable.ic_bar_chart, stringResource(R.string.insights_title), stringResource(R.string.insights_sub), onClick = { open(SettingsPage.INSIGHTS) }) }
+    }
+    if (chooseKeep) KeepForDialog(keep, onDismiss = { chooseKeep = false }) { keep = it; vm.keepFor = it; chooseKeep = false }
+}
+
+private fun keepLabel(k: de.kronhardt.vorsatz.tasks.KeepFor) = when (k) {
+    de.kronhardt.vorsatz.tasks.KeepFor.FOREVER -> R.string.keep_forever
+    de.kronhardt.vorsatz.tasks.KeepFor.DAYS_30 -> R.string.keep_30
+    de.kronhardt.vorsatz.tasks.KeepFor.MONTHS_3 -> R.string.keep_3m
+    de.kronhardt.vorsatz.tasks.KeepFor.YEAR_1 -> R.string.keep_1y
+}
+
+/** D-118: how long completed tasks and planning history are kept. */
+@Composable
+private fun KeepForDialog(current: de.kronhardt.vorsatz.tasks.KeepFor, onDismiss: () -> Unit, onSave: (de.kronhardt.vorsatz.tasks.KeepFor) -> Unit) {
+    var pick by remember { mutableStateOf(current) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_keep)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                de.kronhardt.vorsatz.tasks.KeepFor.entries.forEach { k ->
+                    Row(
+                        Modifier.fillMaxWidth().selectable(selected = pick == k, role = androidx.compose.ui.semantics.Role.RadioButton) { pick = k }.padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        androidx.compose.material3.RadioButton(selected = pick == k, onClick = null)
+                        Text(stringResource(keepLabel(k)), modifier = Modifier.padding(start = 12.dp))
+                    }
+                }
+                Text(stringResource(R.string.keep_explain), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 12.dp))
+                if (pick != de.kronhardt.vorsatz.tasks.KeepFor.FOREVER) Text(stringResource(R.string.keep_now), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
+            }
+        },
+        confirmButton = { TextButton(onClick = { onSave(pick) }) { Text(stringResource(R.string.save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** D-117: completed one-off tasks; bring one back or delete it (each with Undo, D-30). */
+@Composable
+private fun DoneTasksPage(vm: LockViewModel) {
+    val c = LocalContext.current
+    val done by vm.doneTasks.collectAsStateWithLifecycle(initialValue = null)
+    val zone = java.time.ZoneId.systemDefault()
+    val today = LocalDate.now()
+    Page {
+        item { InfoCard(listOf(stringResource(R.string.settings_done_tasks), stringResource(R.string.done_info))) }
+        val list = done ?: return@Page
+        if (list.isEmpty()) item { Text(stringResource(R.string.done_empty), modifier = Modifier.padding(16.dp)) }
+        list.forEach { t ->
+            item(key = t.id) {
+                ListItem(
+                    headlineContent = { Text(t.title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+                    supportingContent = t.lastCompletedAt?.let { at -> { Text(stringResource(R.string.done_on, TaskFormat.relative(c, at.atZone(zone).toLocalDate(), today))) } },
+                    trailingContent = {
+                        Row {
+                            IconButton(onClick = { vm.restoreTask(t) }) { Icon(painterResource(R.drawable.ic_undo), stringResource(R.string.done_restore)) }
+                            IconButton(onClick = { vm.deleteTask(t) }) { Icon(painterResource(R.drawable.ic_delete), stringResource(R.string.delete)) }
+                        }
+                    },
+                )
+            }
         }
     }
 }
@@ -330,13 +420,13 @@ private fun AppPage(vm: LockViewModel, host: SnackbarHostState, open: (SettingsP
                 )
             }
         }
-        item { SettingRow(R.drawable.ic_event, stringResource(R.string.settings_about), stringResource(R.string.settings_about_sub), onClick = { open(SettingsPage.ABOUT) }) }
+        item { SettingRow(R.drawable.ic_info, stringResource(R.string.settings_about), stringResource(R.string.settings_about_sub), onClick = { open(SettingsPage.ABOUT) }) }
         item {
             // D-97: no internet permission, so the website does the comparing: it gets this version and says if it's current
             val ctx = LocalContext.current
-            SettingRow(R.drawable.ic_file_download, stringResource(R.string.settings_updates), stringResource(R.string.settings_updates_sub), onClick = {
+            SettingRow(R.drawable.ic_new_releases, stringResource(R.string.settings_updates), stringResource(R.string.settings_updates_sub), onClick = {
                 runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(updateCheckUrl(ctx)))) }
-            })
+            }, trailing = Trailing.EXTERNAL)
         }
         item {
             // D-97: Obtainium installs updates straight from GitHub releases; without it, its website explains it.
@@ -344,7 +434,7 @@ private fun AppPage(vm: LockViewModel, host: SnackbarHostState, open: (SettingsP
             // say so first (D-101)
             val ctx = LocalContext.current
             var hint by remember { mutableStateOf(false) }
-            SettingRow(R.drawable.ic_repeat, stringResource(R.string.settings_obtainium), stringResource(R.string.settings_obtainium_sub), onClick = { hint = true })
+            SettingRow(R.drawable.ic_repeat, stringResource(R.string.settings_obtainium), stringResource(R.string.settings_obtainium_sub), onClick = { hint = true }, trailing = Trailing.EXTERNAL)
             if (hint) AlertDialog(
                 onDismissRequest = { hint = false },
                 title = { Text(stringResource(R.string.obtainium_hint_title)) },
@@ -369,13 +459,13 @@ private fun AppPage(vm: LockViewModel, host: SnackbarHostState, open: (SettingsP
                 dismissButton = { TextButton(onClick = { hint = false }) { Text(stringResource(R.string.cancel)) } },
             )
         }
-        item { SettingRow(R.drawable.ic_list, stringResource(R.string.legal_impressum), null, onClick = { open(SettingsPage.IMPRESSUM) }) }
-        item { SettingRow(R.drawable.ic_lock, stringResource(R.string.legal_privacy), null, onClick = { open(SettingsPage.PRIVACY) }) }
+        item { SettingRow(R.drawable.ic_description, stringResource(R.string.legal_impressum), null, onClick = { open(SettingsPage.IMPRESSUM) }) }
+        item { SettingRow(R.drawable.ic_security, stringResource(R.string.legal_privacy), null, onClick = { open(SettingsPage.PRIVACY) }) }
         item { SettingRow(R.drawable.ic_list, stringResource(R.string.legal_licenses), stringResource(R.string.legal_licenses_sub), onClick = { open(SettingsPage.LICENSES) }) }
         item { BackupRows(vm, host) }
         item {
             SettingRow(R.drawable.ic_delete, stringResource(R.string.settings_reset),
-                stringResource(if (vm.canReset()) R.string.settings_reset_sub else R.string.settings_reset_locked), onClick = onReset)
+                stringResource(if (vm.canReset()) R.string.settings_reset_sub else R.string.settings_reset_locked), onClick = onReset, trailing = Trailing.ACTION)
         }
     }
 }
@@ -504,8 +594,8 @@ private fun LicensesPage() {
 private fun DeveloperPage(vm: LockViewModel, onLeave: () -> Unit) {
     Page {
         item { InfoCard(listOf(stringResource(R.string.settings_developer), stringResource(R.string.dev_info))) }
-        item { SettingRow(R.drawable.ic_lock, stringResource(R.string.settings_test_lock), stringResource(R.string.settings_test_lock_sub), onClick = { vm.testLock() }) }
-        item { SettingRow(R.drawable.ic_close, stringResource(R.string.dev_off), null, onClick = { vm.devMode = false; onLeave() }) }
+        item { SettingRow(R.drawable.ic_lock, stringResource(R.string.settings_test_lock), stringResource(R.string.settings_test_lock_sub), onClick = { vm.testLock() }, trailing = Trailing.ACTION) }
+        item { SettingRow(R.drawable.ic_close, stringResource(R.string.dev_off), null, onClick = { vm.devMode = false; onLeave() }, trailing = Trailing.ACTION) }
     }
 }
 
@@ -563,7 +653,7 @@ private fun BackupRows(vm: LockViewModel, host: SnackbarHostState) {
     Column {
         SettingRow(R.drawable.ic_file_download, stringResource(R.string.settings_export), stringResource(R.string.settings_export_sub), onClick = {
             if (!busy) exportLauncher.launch(app.backup.fileName(java.time.LocalDate.now()))
-        })
+        }, trailing = Trailing.ACTION)
         SettingRow(R.drawable.ic_file_upload, stringResource(R.string.settings_import),
             stringResource(if (vm.canReset()) R.string.settings_import_sub else R.string.settings_import_locked), onClick = {
                 if (busy) return@SettingRow
@@ -571,7 +661,7 @@ private fun BackupRows(vm: LockViewModel, host: SnackbarHostState) {
                 val granted = androidx.core.content.ContextCompat.checkSelfPermission(c, android.Manifest.permission.READ_CALENDAR) ==
                     android.content.pm.PackageManager.PERMISSION_GRANTED
                 if (granted) importLauncher.launch(zipTypes) else calendarPermission.launch(android.Manifest.permission.READ_CALENDAR)
-            })
+            }, trailing = Trailing.ACTION)
     }
 
     pending?.let { (uri, info) ->
