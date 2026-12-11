@@ -106,6 +106,7 @@ fun FinishQuestionDialog(
 fun TaskActionsSheet(
     t: TaskEntity, today: LocalDate, onDismiss: () -> Unit,
     onEdit: () -> Unit, onBreakdown: () -> Unit, onComplete: () -> Unit, onDelete: () -> Unit, onPartly: () -> Unit = {},
+    onMissing: () -> Unit = {},
 ) {
     val c = LocalContext.current
     ModalBottomSheet(onDismissRequest = onDismiss) {
@@ -119,6 +120,7 @@ fun TaskActionsSheet(
             if (t.recurrence() == Recurrence.None) ActionRow(R.drawable.ic_account_tree, stringResource(R.string.breakdown_title)) { onDismiss(); onBreakdown() }
             ActionRow(R.drawable.ic_check, stringResource(R.string.swipe_complete)) { onDismiss(); onComplete() }
             ActionRow(R.drawable.ic_partly, stringResource(R.string.partly_done)) { onDismiss(); onPartly() }   // D-108
+            ActionRow(R.drawable.ic_flag, stringResource(R.string.miss_action)) { onDismiss(); onMissing() }    // D-122
             ActionRow(R.drawable.ic_delete, stringResource(R.string.delete)) { onDismiss(); onDelete() }
         }
     }

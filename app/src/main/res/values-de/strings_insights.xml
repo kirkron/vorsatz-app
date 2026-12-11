@@ -65,8 +65,7 @@ Wohl, M. J. A., Pychyl, T. A., &amp; Bennett, S. H. (2010). I forgive myself, no
     <string name="ins_eve_marker">Erinnerung</string>
 
     <string name="ins_low_title">Weiter hinten in den Vorschlägen</string>
-    <string name="ins_low_note">Jedes „Nicht heute“ rückt eine Aufgabe etwas nach hinten, ebenso das Erledigen ohne geplanten Block (bis zu 3-mal in Folge).</string>
-    <string name="ins_low_not_today">„Nicht heute“ %1$d×</string>
+    <string name="ins_low_note">Wenn du eine Aufgabe ohne geplanten Block erledigst, rückt sie etwas nach hinten (bis zu 3-mal in Folge): Offenbar klappt sie auch so. Ein „Nicht heute“ gilt nur für heute; nach dem dritten innerhalb von zwei Wochen fragt Vorsatz stattdessen, was gerade fehlt.</string>
     <string name="ins_low_without">%1$d× in Folge ohne Block erledigt</string>
     <string name="ins_low_none">Gerade keine.</string>
 

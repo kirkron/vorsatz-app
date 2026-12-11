@@ -275,7 +275,7 @@ If a later feature would weaken any of these properties, it MUST be discussed wi
     - If a displaced suggestion has nowhere to go, the drop is refused and everything springs back. A suggestion never disappears as a side effect.
     - Undo reverts the whole move, including the displaced suggestions.
   - **Added blocks** are drawn at true scale in the grid (simulation). They are dragged directly, **resized by dragging their bottom edge** (5-min steps, minimum 10 min, stopping before the next appointment), and tapped for "Remove from plan". All of this happens before anything is written.
-  - **Not today** sets the suggestion aside, with an **Undo** snackbar. The **"Set aside (n)"** chip lists those suggestions with **[Bring back]**, which re-places them in free time. Nothing disappears without a way back (`D-30`).
+  - **Not today** sets the suggestion aside, with an **Undo** snackbar. The **"Set aside (n)"** chip lists those suggestions with **[Bring back]**, which re-places them in free time. Nothing disappears without a way back (`D-30`). A "Not today" only means today: it doesn't lower the task's rank. The third one for the same task within 14 days asks once **"What's missing?"** (`D-122`).
 - **FR-PLN-5** The user MAY add free-form events, MAY open Google Calendar (allowlisted) and return, and MAY use LLM apps or the look-up browser.
 - **FR-PLN-6** **The today step completes** when either:
   - (a) today's instances differ from the snapshot taken at session start, whether the change came from this app or from Google Calendar (diff on instance `EVENT_ID`, `BEGIN`, `END`, `TITLE`), **or**
@@ -527,7 +527,9 @@ app/
    - parent tasks with open subtasks (their subtasks are candidates instead).
 4. **Score:**
 
-   `score = w1·deadlinePressure + w2·recurrenceOverdue + w3·age − w4·recentRejections`
+   `score = w1·deadlinePressure + w2·recurrenceOverdue + w3·age − w4·unplannedStreak`
+
+   Rejections ("Not today") are not part of the score (`D-122`); `unplannedStreak` counts completions without a block (`D-107`).
 
    - `deadlinePressure` rises as `(remaining estimated work) / (working days to deadline)` grows.
    - Weights are constants in one file. No ML.
@@ -560,7 +562,7 @@ PlannedBlock(id, taskId, kind: FULL|PLANNING_30, calendarId, eventId, start, end
 PlanningSession(id, forDate, startedAt, completedAt?, durationSec?, mode: NORMAL|MINIMAL|EVENING|RECHECK|VOLUNTARY,
                 todayResult: CHANGED|CONFIRMED_UNCHANGED, foresightCompletedAt?)                    // FR-PLN-8, -13
 LockEvent(id, at, type: LOCK|UNLOCK|POSTPONE|EMERGENCY|SERVICE_DISABLED_DETECTED, detail?)
-Suggestion log(id, sessionId, taskId, action: ACCEPTED|REJECTED|MOVED)   // for the rejection penalty
+Suggestion log(id, sessionId, taskId, action: ACCEPTED|REJECTED|MOVED)   // for "What's missing?" (D-122) and the statistics
 BlockRule(packageName, label, source: SUGGESTED|USER), WebBlockRule(domain, source)
 ```
 
@@ -732,6 +734,7 @@ BlockRule(packageName, label, source: SUGGESTED|USER), WebBlockRule(domain, sour
 | D-118 | Settings → Planning → Keep completed tasks and history: Forever (default), 30 days, 3 months, 1 year. Older completed one-off tasks are deleted with everything about them, and so is older planning history (planned blocks, planning sessions, suggestion and lock logs, and the occurrences of recurring tasks, keeping their adaptation count aligned). Runs at every app start and when the setting changes | User (2026-12-11): chose Forever as the default and “everything older” as the scope |
 | D-119 | Settings rows say what a tap does: a chevron only when a page opens, ↗ when something opens outside the app (update check, Obtainium), nothing for an action (export, import, reset, developer actions); on/off settings are switches (learning the suggestion count); every row has its own icon (About: info, statistics: chart, updates: badge, Impressum: document, privacy: shield); “What Vorsatz plans with” is the last row of Planning | User (2026-12-11): the learning setting looked like a page; asked to check Settings for such inconsistencies |
 | D-120 | Taking back a check-in’s Done on a recurring task also restores its previous “last completed” date (not only the due date and the occurrence); deleting a task keeps its blocks for Undo | Found in the M9 data: a recurring task changed from Done to Partly kept a completion date although it had never been done |
+| D-122 | “Not today” no longer lowers a task’s rank; existing counts start at 0 (DB v10). The third “Not today” for a task within 14 days asks once “What’s missing?” (not again for that task for 14 days; also in the task’s actions on Tasks), with the three factors of the Fogg Behavior Model and a way out: **ability** (“too big or too complicated”): split into steps (the breakdown tunnel), just start for 10 minutes (suggestions plan 10 min until the task is done or the estimate changes), or get something first (a 15-min preparation task, due today); **motivation** (“the will, or a reason”): note why it matters, or pair it with something nice (both shown on the suggestion and the task); **prompt** (“the right moment”): Vorsatz checks every half hour within the day window and, when the calendar is free now for long enough, posts one notification “Time for …?” with “Plan it now” (writes a block from now on, with its check-in) and “Not now”, at most once a day per task and never during a lock; “Nothing – just not today” changes nothing. Every help has Undo; “Remove the helps” takes them all back | M9 data: a task set aside 17 times had sunk out of reach, although it was self-chosen. User (2026-12-11): rejected fading or penalty variants; asked for a research-based approach focused on the Fogg Behavior Model. Procrastination on a self-chosen task is mostly about the task and the moment, not the goal (Steel 2007; Sirois & Pychyl 2013); Fogg (2009): a behaviour needs enough motivation, ability and a prompt at the same moment, and simplicity depends on the scarcest resource; proximal sub-goals help (Bandura & Schunk 1981); a concrete plan or prompt helps start (Gollwitzer & Sheeran 2006) and quiets the unfinished goal (Masicampo & Baumeister 2011); pairing with something enjoyable raised follow-through (Milkman, Minson & Volpp 2014); letting go of a goal is legitimate (Wrosch et al. 2003), so delete stays one tap away. Asking only after a pattern, and only once, avoids the annoyance of badly timed triggers (Fogg 2009; Kaptein et al. 2015) and keeps §5.5: no outcome policing |
 | D-62 | The calendar for blocks can be changed any time (Settings → Write blocks to, and "Other calendar" in the write confirmation); the chooser shows calendar name and account | User test on M5: a wrong pick had no way back (sync error) |
 
 ### M9 retrospective (2026-12-11, D-121)
@@ -741,18 +744,26 @@ Two weeks of daily use by the developer (27 November – 10 December 2026, from 
 - **The commitment held.** The lock came on all 14 mornings (alarm on weekdays, the fallback on the weekend), and each time it opened through a finished plan. From the alarm to the finished plan took 15 minutes (median; 2 to 98). Planning moved to the evening before after the first day; the morning session became a 1–2 minute re-check.
 - **Plans meet reality.** 68 blocks: 37 done, 8 partly, 15 not done, 8 never answered. Suggestions: 71 added, 112 set aside with “Not today”, 5 brought back.
 - **What it changed:** the suggestion count learns from what gets done (D-114); the statistics screen (D-115, D-116); one check-off everywhere (D-112); completed tasks and a keep-for limit (D-117, D-118).
-- **What the data showed was wrong:** taking back a Done kept a recurring task’s completion date (D-120); free time was only recorded from 0.12.5 on, so learning starts late; and the “Not today” penalty never fades and outlives completions of recurring tasks: a task set aside 17 times had sunk out of reach. Rejection is treated as a vote, when for a self-chosen task it usually means something is in the way (D-122, next).
+- **What the data showed was wrong:** taking back a Done kept a recurring task’s completion date (D-120); free time was only recorded from 0.12.5 on, so learning starts late; and the “Not today” penalty never fades and outlives completions of recurring tasks: a task set aside 17 times had sunk out of reach. Rejection is treated as a vote, when for a self-chosen task it usually means something is in the way (D-122).
 
 ## 12. References
 
+- Bandura, A., & Schunk, D. H. (1981). Cultivating competence, self-efficacy, and intrinsic interest through proximal self-motivation. *JPSP, 41*(3), 586–598. https://doi.org/10.1037/0022-3514.41.3.586
 - DIMDI (Hrsg.) (2005). *ICF – Internationale Klassifikation der Funktionsfähigkeit, Behinderung und Gesundheit*. WHO.
 - Fogg, B. J. (2009). A behavior model for persuasive design. *Persuasive '09*. https://doi.org/10.1145/1541948.1541999
+- Gollwitzer, P. M., & Sheeran, P. (2006). Implementation intentions and goal achievement: A meta-analysis of effects and processes. *Advances in Experimental Social Psychology, 38*, 69–119. https://doi.org/10.1016/S0065-2601(06)38002-1
 - Gray, C. M., Santos, C. T., Bielova, N., & Mildner, T. (2024). An ontology of dark patterns knowledge. *CHI '24*. https://doi.org/10.1145/3613904.3642436
+- Kaptein, M., Markopoulos, P., de Ruyter, B., & Aarts, E. (2015). Personalizing persuasive technologies: Explicit and implicit personalization using persuasion profiles. *IJHCS, 77*, 38–51. https://doi.org/10.1016/j.ijhcs.2015.01.004
 - Kronhardt, K., & Gerken, J. (2026). Systemic Digital Exploitation and Counteractive Persuasive Technologies: intermediate-level concept synthesis from an annotated portfolio. *Front. Artif. Intell., 9*, 1952265. https://doi.org/10.3389/frai.2026.1952265
 - Gollwitzer, P. M. (1999). Implementation intentions: Strong effects of simple plans. *American Psychologist, 54*(7), 493–503.
+- Masicampo, E. J., & Baumeister, R. F. (2011). Consider it done! Plan making can eliminate the cognitive effects of unfulfilled goals. *JPSP, 101*(4), 667–683. https://doi.org/10.1037/a0024192
+- Milkman, K. L., Minson, J. A., & Volpp, K. G. M. (2014). Holding the Hunger Games hostage at the gym: An evaluation of temptation bundling. *Management Science, 60*(2), 283–299. https://doi.org/10.1287/mnsc.2013.1784
 - Oinas-Kukkonen, H., & Harjumaa, M. (2009). Persuasive Systems Design. *CAIS, 24*, 485–500. https://doi.org/10.17705/1CAIS.02428
 - Ryan, R. M., & Deci, E. L. (2000). Self-determination theory. *American Psychologist, 55*(1), 68–78.
 - Sheeran, P. (2002). Intention–behavior relations. *Eur. Rev. Soc. Psychol., 12*(1); Sheeran, P., & Webb, T. L. (2016). The intention–behavior gap. *SPPC, 10*(9), 503–518. (Time-slotted plans as implementation intentions.)
+- Sirois, F., & Pychyl, T. (2013). Procrastination and the priority of short-term mood regulation. *Social and Personality Psychology Compass, 7*(2), 115–127. https://doi.org/10.1111/spc3.12011
 - Spiel, K., Hornecker, E., Williams, R. M., & Good, J. (2022). ADHD and Technology Research – Investigated by Neurodivergent Readers. *CHI '22*. https://doi.org/10.1145/3491102.3517592
+- Steel, P. (2007). The nature of procrastination: A meta-analytic and theoretical review of quintessential self-regulatory failure. *Psychological Bulletin, 133*(1), 65–94. https://doi.org/10.1037/0033-2909.133.1.65
 - Thaler, R. H., & Sunstein, C. R. (2008). *Nudge*.
+- Wrosch, C., Scheier, M. F., Miller, G. E., Schulz, R., & Carver, C. S. (2003). Adaptive self-regulation of unattainable goals. *PSPB, 29*(12), 1494–1508. https://doi.org/10.1177/0146167203256921
 - Android developer docs: CalendarContract, AccessibilityService, background activity starts, exact alarms, WebView.

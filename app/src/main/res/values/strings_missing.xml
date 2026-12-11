@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- D-122: "What's missing?" after the third "Not today" within 14 days (Fogg 2009: motivation, ability, prompt) -->
+<resources>
+    <string name="miss_title">What’s missing?</string>
+    <string name="miss_body_after">Three times “Not today” in two weeks – that happens. Often one of three things is missing. If you like, Vorsatz can help with it.</string>
+    <string name="miss_body_manual">When a task won’t get going, one of three things is often missing.</string>
+    <string name="miss_motivation">The will, or a reason</string>
+    <string name="miss_motivation_sub">I don’t feel like it right now</string>
+    <string name="miss_ability">It’s too big or too complicated</string>
+    <string name="miss_ability_sub">I don’t know where to start, or it takes too long</string>
+    <string name="miss_prompt">The right moment</string>
+    <string name="miss_prompt_sub">It never fits when I plan</string>
+    <string name="miss_nothing">Nothing – just not today</string>
+    <string name="miss_clear">Remove the helps</string>
+    <string name="miss_ability_title">What would make it easier?</string>
+    <string name="miss_split">Split it into steps</string>
+    <string name="miss_split_sub">Small steps instead of one big task</string>
+    <string name="miss_start">Just start for 10 minutes</string>
+    <string name="miss_start_sub">Suggestions plan 10 minutes until the task is done</string>
+    <string name="miss_prep">Get something first</string>
+    <string name="miss_prep_sub">A short task that comes first</string>
+    <string name="miss_prep_q">What do you need first?</string>
+    <string name="miss_prep_hint">e.g. buy cleaning spray</string>
+    <string name="miss_motivation_title">What would help you start?</string>
+    <string name="miss_why">Note why it matters</string>
+    <string name="miss_why_sub">Shown on the suggestion</string>
+    <string name="miss_why_q">What is it for?</string>
+    <string name="miss_why_hint">e.g. so the guests feel welcome</string>
+    <string name="miss_with">Pair it with something nice</string>
+    <string name="miss_with_sub">A podcast or music, for example – shown on the suggestion</string>
+    <string name="miss_with_q">What will you do alongside?</string>
+    <string name="miss_with_hint">e.g. listen to my podcast</string>
+    <string name="miss_prompt_title">When would it fit?</string>
+    <string name="miss_prompt_body">Vorsatz can let you know when your calendar is free right now and the time is enough for this task – at most once a day.</string>
+    <string name="miss_prompt_ok">Yes, let me know</string>
+    <string name="miss_done_start">From now on, Vorsatz suggests 10 minutes of “%1$s”.</string>
+    <string name="miss_done_prep">“%1$s” comes first.</string>
+    <string name="miss_done_note">Noted on “%1$s”.</string>
+    <string name="miss_done_nudge">Vorsatz lets you know when there’s time for “%1$s”.</string>
+    <string name="miss_done_clear">Helps removed from “%1$s”.</string>
+    <string name="miss_action">What’s missing?</string>
+    <string name="help_why">For: %1$s</string>
+    <string name="help_with">With: %1$s</string>
+    <string name="help_start">Start with 10 min</string>
+    <string name="help_nudge">Lets you know when there’s time</string>
+    <!-- the free-time notification -->
+    <string name="channel_nudge">Free time for a task</string>
+    <string name="nudge_title">Time for “%1$s”?</string>
+    <string name="nudge_text">Your calendar is free until %1$s – that’s enough for %2$s.</string>
+    <string name="nudge_plan">Plan it now</string>
+    <string name="nudge_not_now">Not now</string>
+    <string name="nudge_planned">Planned: “%1$s” until %2$s</string>
+</resources>

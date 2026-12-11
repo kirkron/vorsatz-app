@@ -196,6 +196,11 @@ fun SessionScreen(
         }
     }
 
+    // D-122: after the third "Not today" within 14 days
+    s.askMissing?.let { id -> s.tasks[id] }?.let { t ->
+        de.kronhardt.vorsatz.tasks.WhatsMissingSheet(t, afterNotToday = true, onDismiss = vm::dismissMissing,
+            onHelp = { vm.applyHelp(t.id, it) }, onBreakdown = { vm.missingBreakdown(t.id) })
+    }
     if (tooMuch) AlertDialog(
         onDismissRequest = { tooMuch = false },
         title = { Text(stringResource(R.string.too_much_title)) },
@@ -344,6 +349,9 @@ private fun TodayStep(s: SessionUi, vm: SessionViewModel, snackbar: SnackbarHost
 
     fun why(p: PlanItem): String {
         val t = s.tasks[p.taskId] ?: return ""
+        // D-122: what the user noted to help (why it matters, what to do alongside) says more than the rule
+        listOfNotNull(t.whyNote?.let { c.getString(R.string.help_why, it) }, t.withNote?.let { c.getString(R.string.help_with, it) })
+            .takeIf { it.isNotEmpty() && p.kind != BlockKind.PLAN }?.let { return it.joinToString(" · ") }
         return when {
             p.kind == BlockKind.PLAN -> c.getString(R.string.why_planning)
             t.recurrenceKind != RecurrenceKind.NONE && t.nextDueDate != null ->

@@ -131,6 +131,11 @@
             android:name=".monitor.CheckInReceiver"
             android:exported="false" />
 
+        <!-- The free-time prompt's check alarm and buttons (D-122). -->
+        <receiver
+            android:name=".monitor.NudgeReceiver"
+            android:exported="false" />
+
         <!-- Undo / OK on the "new app blocked" notification (D-48). -->
         <receiver
             android:name=".lock.AutoBlockReceiver"

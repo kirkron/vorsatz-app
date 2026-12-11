@@ -48,6 +48,19 @@ data class TaskEntity(
     val partlyDoneOn: LocalDate? = null,
     /** D-108: "How much is left?" after partly done; planned instead of the estimate until completed. DB v8. */
     val leftMin: Int? = null,
+    // D-122: what helps when a task keeps being set aside (Fogg: motivation, ability, prompt). DB v10.
+    /** Motivation, hope: why it matters, shown on the suggestion card. */
+    val whyNote: String? = null,
+    /** Motivation, pleasure: something nice to do alongside (temptation bundling), shown on the card. */
+    val withNote: String? = null,
+    /** Ability, time: suggest only this many minutes to get started; cleared when the task is completed. */
+    val startMin: Int? = null,
+    /** Prompt: a notification when the calendar has a free slot that fits. */
+    @androidx.room.ColumnInfo(defaultValue = "0") val nudgeFree: Boolean = false,
+    /** The day that notification last came (at most once a day). */
+    val nudgedOn: LocalDate? = null,
+    /** The day "What's missing?" was last asked after "Not today" (not again for 14 days). */
+    val askedOn: LocalDate? = null,
 )
 
 /** One completed occurrence of a recurring task (FR-TSK-9 history). */

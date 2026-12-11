@@ -65,8 +65,7 @@ Wohl, M. J. A., Pychyl, T. A., &amp; Bennett, S. H. (2010). I forgive myself, no
     <string name="ins_eve_marker">reminder</string>
 
     <string name="ins_low_title">Ranked lower in suggestions</string>
-    <string name="ins_low_note">Each “Not today” moves a task down a little, and so does getting it done without a planned block (up to 3 times in a row).</string>
-    <string name="ins_low_not_today">“Not today” %1$d×</string>
+    <string name="ins_low_note">Getting a task done without a planned block moves it down a little (up to 3 times in a row): you seem to manage it without one. A “Not today” only means today; after the third within two weeks, Vorsatz asks what’s missing instead.</string>
     <string name="ins_low_without">done without a block %1$d× in a row</string>
     <string name="ins_low_none">None right now.</string>
 

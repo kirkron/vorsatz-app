@@ -32,6 +32,8 @@ class VorsatzApp : Application() {
     val pacing: de.kronhardt.vorsatz.monitor.Pacing by lazy { de.kronhardt.vorsatz.monitor.Pacing(this, database) }
     /** D-86: export / import of all app data. */
     val backup: de.kronhardt.vorsatz.data.Backup by lazy { de.kronhardt.vorsatz.data.Backup(this) }
+    /** D-122: the free-time prompt. */
+    val nudge: de.kronhardt.vorsatz.monitor.FreeTimeNudge by lazy { de.kronhardt.vorsatz.monitor.FreeTimeNudge(this) }
     val keepFor: de.kronhardt.vorsatz.tasks.KeepFor.Store by lazy { de.kronhardt.vorsatz.tasks.KeepFor.Store(this) }
 
     /** D-118: delete what is older than the keep-for limit (nothing by default). */
@@ -62,5 +64,6 @@ class VorsatzApp : Application() {
         appScope.launch { purgeOld(); attachments.cleanupOrphans(database.tasks().allAttachmentFiles().toSet()) }
         // FR-TRG-6/7: every app start re-plans the trigger and catches up a missed one
         trigger.reschedule()
+        nudge.reschedule()
     }
 }

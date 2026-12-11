@@ -75,13 +75,21 @@ fun TasksScreen(
     onDelete: (TaskEntity) -> Unit,
     onBreakdown: (Long) -> Unit = {},
     onPartly: (Long) -> Unit = {},
+    onHelp: (TaskEntity, Help) -> Unit = { _, _ -> },
 ) {
     val scroll = rememberTabScroll()
     // D-106: tapping a task opens its actions (edit, break down, done, delete)
     var menuFor by remember { mutableStateOf<TaskEntity?>(null) }
+    var missingFor by remember { mutableStateOf<TaskEntity?>(null) }
     menuFor?.let { t ->
         TaskActionsSheet(t, today, onDismiss = { menuFor = null },
-            onEdit = { onEdit(t.id) }, onBreakdown = { onBreakdown(t.id) }, onComplete = { onComplete(t.id) }, onDelete = { onDelete(t) }, onPartly = { onPartly(t.id) })
+            onEdit = { onEdit(t.id) }, onBreakdown = { onBreakdown(t.id) }, onComplete = { onComplete(t.id) }, onDelete = { onDelete(t) }, onPartly = { onPartly(t.id) },
+            onMissing = { missingFor = t })
+    }
+    // D-122: "What's missing?", opened from the task's actions
+    missingFor?.let { t ->
+        WhatsMissingSheet(t, afterNotToday = false, onDismiss = { missingFor = null },
+            onHelp = { h -> missingFor = null; onHelp(t, h) }, onBreakdown = { missingFor = null; onBreakdown(t.id) })
     }
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
