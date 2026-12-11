@@ -4,6 +4,8 @@ All notable changes to Vorsatz. Versions follow [semantic versioning](https://se
 
 ## [Unreleased]
 
+## [0.13.0] – 2026-12-11
+
 - “What Vorsatz plans with” is shorter and more visual: a grid of what got done per day (darker = more; a tap shows the number; no totals, no streaks), recurring tasks as small squares (on time, late, took longer), lower-ranked tasks as chips (a tap says why), and every rule folded behind “How it works”. Resetting the learned evening time or the calibration now sits next to its data (D-116).
 - Settings → Planning → Completed tasks: bring a completed task back or delete it, each with Undo (D-117). “Keep completed tasks and history” deletes what’s older than 30 days, 3 months or a year; the default stays Forever (D-118).
 - Settings rows say what a tap does: › opens a page, ↗ opens something outside the app, on/off settings are switches; every row has its own icon (D-119).
@@ -120,7 +122,8 @@ Milestones M0–M7.
 - M6: trigger at the real alarm, fallback time, catch-up, evening pre-planning, morning re-check.
 - M7: check-ins after blocks, "Yesterday" review, breakdown of big tasks, estimate calibration.
 
-[Unreleased]: https://github.com/kirkron/vorsatz-app/compare/v0.12.5...HEAD
+[Unreleased]: https://github.com/kirkron/vorsatz-app/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/kirkron/vorsatz-app/releases/tag/v0.13.0
 [0.12.5]: https://github.com/kirkron/vorsatz-app/releases/tag/v0.12.5
 [0.12.4]: https://github.com/kirkron/vorsatz-app/releases/tag/v0.12.4
 [0.12.3]: https://github.com/kirkron/vorsatz-app/releases/tag/v0.12.3
