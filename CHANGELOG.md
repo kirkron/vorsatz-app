@@ -4,9 +4,11 @@ All notable changes to Vorsatz. Versions follow [semantic versioning](https://se
 
 ## [Unreleased]
 
+- The statistics grid and the website say “stronger color = more” instead of “darker”: in dark mode the squares get lighter, not darker.
+
 ## [0.13.0] – 2026-12-11
 
-- “What Vorsatz plans with” is shorter and more visual: a grid of what got done per day (darker = more; a tap shows the number; no totals, no streaks), recurring tasks as small squares (on time, late, took longer), lower-ranked tasks as chips (a tap says why), and every rule folded behind “How it works”. Resetting the learned evening time or the calibration now sits next to its data (D-116).
+- “What Vorsatz plans with” is shorter and more visual: a grid of what got done per day (a stronger color = more; a tap shows the number; no totals, no streaks), recurring tasks as small squares (on time, late, took longer), lower-ranked tasks as chips (a tap says why), and every rule folded behind “How it works”. Resetting the learned evening time or the calibration now sits next to its data (D-116).
 - Settings → Planning → Completed tasks: bring a completed task back or delete it, each with Undo (D-117). “Keep completed tasks and history” deletes what’s older than 30 days, 3 months or a year; the default stays Forever (D-118).
 - Settings rows say what a tap does: › opens a page, ↗ opens something outside the app, on/off settings are switches; every row has its own icon (D-119).
 - “Not today” only means today: it no longer pushes a task down for good (old counts start at 0). The third “Not today” for a task within two weeks asks once what’s missing, and offers help for each answer: too big → split it, just start for 10 minutes, or get something first; no will → note why it matters or pair it with something nice; never the right moment → Vorsatz lets you know when your calendar is free for it right now, with “Plan it now”. Also in a task’s actions on Tasks (D-122).
