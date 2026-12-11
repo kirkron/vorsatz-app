@@ -95,9 +95,9 @@ suspend fun loadInsights(app: VorsatzApp): Insights = withContext(Dispatchers.IO
                 InsightsRules.changes(t.estimateMin, t.baselineEstimateMin, t.intervalDays, t.baselineIntervalDays, t.leadDays))
         },
         evening = EveningView(starts, app.trigger.eveningReminderTime(), starts.size >= 3),
-        lower = tasks.filter { it.rejectedCount > 0 || it.unplannedStreak > 0 }
-            .map { LowerView(it.title, it.rejectedCount, minOf(it.unplannedStreak, 3)) }
-            .sortedByDescending { it.notToday + it.withoutBlock },
+        lower = tasks.filter { it.unplannedStreak > 0 }     // D-122: "Not today" no longer moves a task down
+            .map { LowerView(it.title, minOf(it.unplannedStreak, 3)) }
+            .sortedByDescending { it.withoutBlock },
     )
 }
 
@@ -411,10 +411,10 @@ private fun LowerSection(list: List<LowerView>) {
         if (list.isEmpty()) Text(stringResource(R.string.ins_low_none))
         else {
             Note(stringResource(R.string.ins_low_hint))
-            val max = list.maxOf { it.notToday + it.withoutBlock }.toDouble()
+            val max = list.maxOf { it.withoutBlock }.toDouble()
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 list.forEach { l ->
-                    val level = InsightsRules.level((l.notToday + l.withoutBlock).toDouble(), max)
+                    val level = InsightsRules.level(l.withoutBlock.toDouble(), max)
                     FilterChip(
                         selected = picked == l.title, onClick = { picked = if (picked == l.title) null else l.title },
                         label = { Text(l.title, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 180.dp)) },
@@ -427,11 +427,7 @@ private fun LowerSection(list: List<LowerView>) {
                 }
             }
             list.firstOrNull { it.title == picked }?.let { l ->
-                val why = listOfNotNull(
-                    l.notToday.takeIf { it > 0 }?.let { stringResource(R.string.ins_low_not_today, it) },
-                    l.withoutBlock.takeIf { it > 0 }?.let { stringResource(R.string.ins_low_without, it) },
-                ).joinToString(" · ")
-                Text("${l.title}: $why")
+                Text("${l.title}: ${stringResource(R.string.ins_low_without, l.withoutBlock)}")
             }
         }
         HowItWorks(stringResource(R.string.ins_low_note))

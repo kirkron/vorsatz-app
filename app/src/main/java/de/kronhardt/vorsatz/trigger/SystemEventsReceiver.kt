@@ -11,6 +11,7 @@ class SystemEventsReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext as VorsatzApp
         app.trigger.reschedule()
+        app.nudge.reschedule()
         // M7: re-arm check-ins after boot/update; ones that ended meanwhile are asked now (FR-MON-1)
         val pending = goAsync()
         app.appScope.launch { try { app.checkIns.rescheduleAll() } finally { pending.finish() } }

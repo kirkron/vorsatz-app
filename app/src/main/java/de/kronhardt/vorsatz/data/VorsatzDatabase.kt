@@ -70,6 +70,8 @@ interface TaskDao {
     @Query("SELECT * FROM tasks WHERE status = 'DONE' AND recurrenceKind = 'NONE'")
     suspend fun done(): List<TaskEntity>
     @Query("SELECT * FROM occurrences") suspend fun allOccurrences(): List<OccurrenceEntity>
+    /** D-122: open tasks that want a notification when there's free time. */
+    @Query("SELECT * FROM tasks WHERE status = 'OPEN' AND nudgeFree = 1") suspend fun nudgeTasks(): List<TaskEntity>
     /** D-118: completed one-off tasks done before [before], for the keep-for limit. */
     @Query("SELECT * FROM tasks WHERE status = 'DONE' AND recurrenceKind = 'NONE' AND lastCompletedAt < :before")
     suspend fun doneBefore(before: java.time.Instant): List<TaskEntity>
@@ -119,6 +121,9 @@ interface PlanningDao {
     @androidx.room.Upsert suspend fun upsertBlocks(b: List<PlannedBlockEntity>)
     @Query("SELECT * FROM suggestion_log WHERE taskId IN (:taskIds)") suspend fun logsOf(taskIds: List<Long>): List<SuggestionLogEntity>
     @Query("DELETE FROM suggestion_log WHERE taskId IN (:taskIds)") suspend fun deleteLogsOf(taskIds: List<Long>)
+    /** D-122: how often a task was set aside ("Not today") since [since]. */
+    @Query("SELECT COUNT(*) FROM suggestion_log WHERE taskId = :taskId AND action = 'REJECTED' AND at >= :since")
+    suspend fun rejectionsSince(taskId: Long, since: java.time.Instant): Int
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun restoreLogs(l: List<SuggestionLogEntity>)
 
     /** D-118: the keep-for limit. */
@@ -155,15 +160,20 @@ interface LockDao {
         PlannedBlockEntity::class, PlanningSessionEntity::class, SuggestionLogEntity::class,
         BlockRuleEntity::class, LockEventEntity::class,
     ],
-    version = 9,
+    version = 10,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 6, to = 7), AutoMigration(from = 7, to = 8), AutoMigration(from = 8, to = 9)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 6, to = 7), AutoMigration(from = 7, to = 8), AutoMigration(from = 8, to = 9), AutoMigration(from = 9, to = 10, spec = VorsatzDatabase.FreshRejections::class)],
 )
 @TypeConverters(Converters::class)
 abstract class VorsatzDatabase : RoomDatabase() {
     abstract fun tasks(): TaskDao
     abstract fun planning(): PlanningDao
     abstract fun lock(): LockDao
+
+    /** D-122: v10 adds the "what helps" fields; the old rejection counts start fresh (the rule that used them is gone). */
+    class FreshRejections : androidx.room.migration.AutoMigrationSpec {
+        override fun onPostMigrate(db: androidx.sqlite.db.SupportSQLiteDatabase) { db.execSQL("UPDATE tasks SET rejectedCount = 0") }
+    }
 
     companion object {
         fun create(context: Context): VorsatzDatabase =

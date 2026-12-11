@@ -95,6 +95,7 @@ object TaskFormat {
         if (rec != Recurrence.None) add(R.drawable.ic_repeat to recurrence(c, rec))
         if (t.leadDays > 0) add(null to c.getString(R.string.meta_early, c.resources.getQuantityString(R.plurals.days, t.leadDays, t.leadDays)))
         if (t.carriedOverCount > 0 && t.partlyDoneOn == null) add(null to c.getString(R.string.meta_carried))   // D-108: says it already
+        Helps.lines(c, t).forEach { add(null to it) }                                                             // D-122
     }
 
     /** Card line 3 (D-68): the task's types as tags (needs planning, repeat rule, carried over, early). */

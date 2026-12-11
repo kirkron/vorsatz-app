@@ -329,6 +329,7 @@ private fun App(
                         onDelete = { t -> tasksVm.delete(t.id, t.title) },
                         onBreakdown = { id -> openBreakdown(id, fromSession = false) },
                         onPartly = tasksVm::partly,
+                        onHelp = tasksVm::applyHelp,
                     )
                 }
             }
@@ -398,6 +399,7 @@ private fun TaskSnackbars(vm: TasksViewModel, snackbar: SnackbarHostState) {
                     return@collect
                 }
                 is TaskEvent.Deleted -> c.getString(R.string.snack_deleted, e.title) to e.undo
+                is TaskEvent.Helped -> e.text to e.undo
                 is TaskEvent.Completed -> when (val o = e.outcome) {
                     is CompletionOutcome.Done -> (o.lastPartOf?.let { c.getString(R.string.snack_completed_last_part, it) } ?: c.getString(R.string.snack_completed, o.title)) to o.undo
                     is CompletionOutcome.Rolled -> {

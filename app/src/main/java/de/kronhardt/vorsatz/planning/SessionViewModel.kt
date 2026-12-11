@@ -94,6 +94,8 @@ data class SessionUi(
     val yesterday: List<PlannedBlockEntity> = emptyList(),
     val yesterdayEmergency: Int = 0,
     val showsYesterday: Boolean = false,
+    /** D-122: the task to ask "What's missing?" about (after its third "Not today" within 14 days). */
+    val askMissing: Long? = null,
 ) {
     /** D-104: the real today (the planned day is tomorrow in the evening): relative dates ("tomorrow") count from here. */
     val realToday: LocalDate get() = if (evening) day.minusDays(1) else day
@@ -313,7 +315,38 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val logId = changeRejected(item.taskId, +1, SuggestionAction.REJECTED)
             recordUndo(str(R.string.s_set_aside, titleOf(item.taskId)), undoTo(before) { changeRejected(item.taskId, -1, null); logId?.let { db.planning().deleteLog(it) } })
+            // D-122: the third "Not today" within 14 days asks once what's missing
+            val t = vapp.tasks.get(item.taskId) ?: return@launch
+            val today = _ui.value.realToday
+            val recent = db.planning().rejectionsSince(item.taskId, Instant.now().minus(Duration.ofDays(de.kronhardt.vorsatz.engine.NotToday.WINDOW_DAYS)))
+            if (de.kronhardt.vorsatz.engine.NotToday.shouldAsk(recent, t.askedOn, today)) {
+                vapp.tasks.markAsked(item.taskId, today)
+                _ui.value = _ui.value.copy(askMissing = item.taskId)
+            }
         }
+    }
+
+    /** D-122: "What's missing?" closed without an answer. */
+    fun dismissMissing() { _ui.value = _ui.value.copy(askMissing = null) }
+
+    /** D-122: apply what helps (with Undo); the tasks are reloaded so a preparation task can be suggested. */
+    fun applyHelp(taskId: Long, help: de.kronhardt.vorsatz.tasks.Help) = viewModelScope.launch {
+        val title = titleOf(taskId)
+        val u = vapp.tasks.applyHelp(taskId, help, _ui.value.day)
+        reloadTasks()
+        _ui.value = _ui.value.copy(askMissing = null)
+        if (help == de.kronhardt.vorsatz.tasks.Help.NudgeFree) vapp.nudge.reschedule()
+        _snacks.emit(SessionSnack(de.kronhardt.vorsatz.tasks.Helps.doneText(getApplication(), help, title)) {
+            viewModelScope.launch { u?.let { vapp.tasks.undo(it) }; reloadTasks() }
+        })
+    }
+
+    /** "Split into steps" from "What's missing?": the breakdown opens (as D-94). */
+    fun missingBreakdown(taskId: Long) { _ui.value = _ui.value.copy(askMissing = null); breakDown(taskId) }
+
+    private suspend fun reloadTasks() {
+        val tasks = vapp.tasks.observeOpen().first().associateBy { it.id }
+        _ui.value = _ui.value.copy(tasks = tasks)
     }
 
     fun bringBack(taskId: Long, view: Interval? = null) {
@@ -686,7 +719,7 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---------------- helpers ----------------
 
-    /** Persists the rejection penalty (§8.5) and logs the action; returns the log id. */
+    /** Counts the rejection (statistics only since D-122, no rank penalty) and logs the action; returns the log id. */
     private suspend fun changeRejected(taskId: Long, delta: Int, action: SuggestionAction?): Long? {
         val t = vapp.tasks.get(taskId) ?: return null
         db.tasks().update(t.copy(rejectedCount = (t.rejectedCount + delta).coerceAtLeast(0)))

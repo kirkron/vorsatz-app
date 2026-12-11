@@ -161,9 +161,16 @@ class EngineTest {
         assertEquals(25, calibrated.single().durationMin)               // 22.1 -> 25
     }
 
-    @Test fun rejectionsLowerTheRank() {
-        val cands = Engine.candidates(listOf(task(1, "a", est = 10, ageDays = 10, rejected = 2), task(2, "b", est = 10, ageDays = 10)), day, emptySet(), emptySet(), c)
-        assertEquals(listOf(2L, 1L), cands.map { it.taskId })
+    /** D-122: "Not today" means today; it no longer lowers the rank. */
+    @Test fun rejectionsDontLowerTheRank() {
+        val cands = Engine.candidates(listOf(task(1, "a", est = 10, ageDays = 10, rejected = 5), task(2, "b", est = 10, ageDays = 9)), day, emptySet(), emptySet(), c)
+        assertEquals(listOf(1L, 2L), cands.map { it.taskId })
+    }
+
+    /** D-122: "just start" plans only the first minutes. */
+    @Test fun startMinReplacesTheEstimate() {
+        val t = task(1, "a", est = 90).copy(startMin = 10)
+        assertEquals(10, Engine.candidates(listOf(t), day, emptySet(), emptySet(), c.copy(calibration = 1.3)).single().durationMin)
     }
 
     @Test fun suggestionsReserveTheirCardFootprint() {

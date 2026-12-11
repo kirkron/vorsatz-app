@@ -59,6 +59,8 @@ sealed interface TaskEvent {
     data class BlockDone(val title: String, val blockId: Long, val before: de.kronhardt.vorsatz.data.BlockOutcome = de.kronhardt.vorsatz.data.BlockOutcome.NONE, val task: TaskEntity? = null) : TaskEvent
     /** D-108: partly done; Undo takes back the block answer ([blockId]) or restores the task as it was ([before]). */
     data class Partly(val title: String, val blockId: Long?, val before: TaskEntity?) : TaskEvent
+    /** D-122: a help from "What's missing?" was applied. */
+    data class Helped(val text: String, val undo: UndoSnapshot?) : TaskEvent
 }
 
 /** D-112: a block today that the list's Done / Partly answers: not answered yet, or answered Partly. */
@@ -145,6 +147,13 @@ class TasksViewModel(app: Application) : AndroidViewModel(app) {
     fun answerTiming(blockId: Long, timing: de.kronhardt.vorsatz.monitor.Timing) = viewModelScope.launch { closeQuestion(); app.checkIns.setTiming(blockId, timing) }
     fun answerLength(taskId: Long, minutes: Int) = viewModelScope.launch { closeQuestion(); repo.setUnplannedActual(taskId, minutes) }
     fun dismissQuestion() = closeQuestion()
+
+    /** D-122: "What's missing?" from the task actions. */
+    fun applyHelp(t: TaskEntity, help: Help) = viewModelScope.launch {
+        val u = repo.applyHelp(t.id, help, today())
+        if (help == Help.NudgeFree) (getApplication<Application>() as de.kronhardt.vorsatz.VorsatzApp).nudge.reschedule()
+        _events.emit(TaskEvent.Helped(Helps.doneText(getApplication(), help, t.title), u))
+    }
 
     fun delete(id: Long, title: String) = viewModelScope.launch { _events.emit(TaskEvent.Deleted(title, repo.delete(id))) }
 

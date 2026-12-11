@@ -139,7 +139,8 @@ object Engine {
                 Candidate(
                     taskId = t.id,
                     kind = if (plan) BlockKind.PLAN else BlockKind.FULL,
-                    durationMin = if (plan) c.planBlockMin else ceil5(((est ?: c.defaultEstimateMin) * c.calibration)),
+                    // D-122: "just start" plans only the first minutes, as they are (no calibration)
+                    durationMin = if (plan) c.planBlockMin else t.startMin ?: ceil5(((est ?: c.defaultEstimateMin) * c.calibration)),
                     noEstimate = !plan && est == null,
                     score = s,
                     deadline = t.deadline,
@@ -181,7 +182,7 @@ object Engine {
         // the creation day in the user's zone: in UTC, a task added at 00:30 in Berlin would count as created yesterday
         val ageDays = ChronoUnit.DAYS.between(t.createdAt.atZone(c.zone).toLocalDate(), day).coerceIn(0, w.ageCapDays)
         s += ageDays * w.agePerDay
-        s -= t.rejectedCount * w.perRejection
+        // D-122: "Not today" no longer lowers the score; the third one within 14 days asks what's missing instead
         s -= minOf(t.unplannedStreak, w.unplannedCap) * w.perUnplanned
         return s
     }

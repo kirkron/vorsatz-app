@@ -46,7 +46,7 @@ P[('en', 'suggestions')] = dict(
       <li><strong>Give each task a block.</strong> A start time and a length, in the first gap where it fits. Fewer, realistic blocks beat a packed day.</li>
       <li><strong>Make big things small.</strong> If a task fits nowhere today, don’t drop it silently: break it into smaller steps, or work on it in a shorter block.</li>
     </ol>
-    <p class="cite">Gollwitzer, P. M., &amp; Sheeran, P. (2006). Implementation intentions and goal achievement: A meta-analysis of effects and processes. <i>Advances in Experimental Social Psychology, 38</i>, 69–119.</p>
+    <p class="cite">Fogg, B. J. (2009). A behavior model for persuasive design. <i>Proceedings of the 4th International Conference on Persuasive Technology</i>, Article 40. · Gollwitzer, P. M., &amp; Sheeran, P. (2006). Implementation intentions and goal achievement: A meta-analysis of effects and processes. <i>Advances in Experimental Social Psychology, 38</i>, 69–119.</p>
 ''',
  how=f'''
     <h2>How {V} does it.</h2>
@@ -68,11 +68,11 @@ P[('en', 'suggestions')] = dict(
         <tr><td>Recurring task due today</td><td>+50, plus 10 for each day it’s overdue</td></tr>
         <tr><td>Recurring task within its lead time</td><td>+20</td></tr>
         <tr><td>Age: tasks that have waited longer</td><td>+0.5 per day, at most 30 days</td></tr>
-        <tr><td>Each time you set it aside with “Not today”</td><td>−15</td></tr>
         <tr><td>Each time in a row you did it without a block (a habit that happens anyway)</td><td>−10, at most −30</td></tr>
       </tbody>
     </table>
     <p>For the deadline points, a task that still needs planning counts as about two hours of work. You decide what happens: add a suggestion, move it (drag it, or tap it for Earlier / Later), or set it aside for today.</p>
+    <p><strong>“Not today” only means today.</strong> It doesn’t push a task down. If you set the same task aside a third time within two weeks, {V} asks once what’s missing, along the three things a behaviour needs (Fogg, 2009): <em>the will</em> (note why it matters, or pair it with something nice), <em>ability</em> (split it into steps, just start for 10 minutes, or get something first), or <em>the right moment</em> ({V} lets you know when your calendar is free for it right now). “Nothing – just not today” changes nothing.</p>
     <p><strong>Doesn’t fit today:</strong> a task longer than any free time left today, or a due task that finds no time at all, is listed under “Doesn’t fit today”, with its length, so it never just goes missing. Tap it to break it into steps or to plan a shorter block anyway.</p>
 ''')
 P[('de', 'suggestions')] = dict(
@@ -91,7 +91,7 @@ P[('de', 'suggestions')] = dict(
       <li><strong>Gib jeder Aufgabe einen Block.</strong> Eine Startzeit und eine Dauer, in der ersten Lücke, in die sie passt. Wenige, realistische Blöcke schlagen einen vollgestopften Tag.</li>
       <li><strong>Mach Großes klein.</strong> Passt eine Aufgabe heute nirgends hin, lass sie nicht stillschweigend fallen: Teil sie in kleinere Schritte oder arbeite in einem kürzeren Block daran.</li>
     </ol>
-    <p class="cite">Gollwitzer, P. M., &amp; Sheeran, P. (2006). Implementation intentions and goal achievement: A meta-analysis of effects and processes. <i>Advances in Experimental Social Psychology, 38</i>, 69–119.</p>
+    <p class="cite">Fogg, B. J. (2009). A behavior model for persuasive design. <i>Proceedings of the 4th International Conference on Persuasive Technology</i>, Article 40. · Gollwitzer, P. M., &amp; Sheeran, P. (2006). Implementation intentions and goal achievement: A meta-analysis of effects and processes. <i>Advances in Experimental Social Psychology, 38</i>, 69–119.</p>
 ''',
  how=f'''
     <h2>So macht es {V}.</h2>
@@ -113,11 +113,11 @@ P[('de', 'suggestions')] = dict(
         <tr><td>Wiederkehrende Aufgabe heute fällig</td><td>+50, plus 10 für jeden Tag Verzug</td></tr>
         <tr><td>Wiederkehrende Aufgabe in ihrer Vorlaufzeit</td><td>+20</td></tr>
         <tr><td>Alter: Aufgaben, die schon länger warten</td><td>+0,5 pro Tag, höchstens 30 Tage</td></tr>
-        <tr><td>Jedes Mal „Nicht heute“</td><td>−15</td></tr>
         <tr><td>Jedes Mal in Folge ohne Block erledigt (eine Gewohnheit, die sowieso passiert)</td><td>−10, höchstens −30</td></tr>
       </tbody>
     </table>
     <p>Für die Fristpunkte zählt eine Aufgabe, die noch geplant werden muss, als etwa zwei Stunden Arbeit. Was passiert, entscheidest du: Vorschlag eintragen, verschieben (ziehen oder antippen für Früher / Später) oder für heute zurücklegen.</p>
+    <p><strong>„Nicht heute“ heißt nur: heute nicht.</strong> Die Aufgabe rutscht dadurch nicht nach hinten. Legst du dieselbe Aufgabe innerhalb von zwei Wochen zum dritten Mal zurück, fragt {V} einmal, was gerade fehlt – entlang der drei Dinge, die ein Verhalten braucht (Fogg, 2009): <em>die Lust</em> (notieren, wofür es gut ist, oder es mit etwas Schönem verbinden), <em>die Fähigkeit</em> (in Schritte teilen, nur 10 Minuten anfangen oder erst etwas besorgen) oder <em>der richtige Moment</em> ({V} meldet sich, wenn dein Kalender gerade lang genug frei ist). „Nichts – einfach nicht heute“ ändert nichts.</p>
     <p><strong>Passt heute nicht:</strong> Eine Aufgabe, die länger ist als jede freie Zeit, die heute noch bleibt, oder eine fällige, die gar keine Zeit mehr findet, steht mit ihrer Dauer unter „Passt heute nicht“ – so geht nichts einfach verloren. Tipp darauf, um sie in Schritte zu teilen oder trotzdem einen kürzeren Block einzuplanen.</p>
 ''')
 

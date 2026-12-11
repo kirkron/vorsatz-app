@@ -60,7 +60,7 @@ data class RecurringView(val title: String, val marks: List<Mark>, val changes: 
 data class EveningView(val starts: List<LocalTime>, val reminder: LocalTime, val learned: Boolean)
 
 /** §8.5: a task that ranks lower, and why. */
-data class LowerView(val title: String, val notToday: Int, val withoutBlock: Int)
+data class LowerView(val title: String, val withoutBlock: Int)
 
 object InsightsRules {
     /** Bin edges for taken ÷ estimated: < 0.75, 0.75–1, 1–1.25, 1.25–1.5, 1.5–2, ≥ 2. */

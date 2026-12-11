@@ -60,11 +60,11 @@ for i in range(6):
     seen |= set(texts())
     shot(f"insights_0{i + 2}")
 for want in ("How time estimates are adjusted", "Recurring tasks", "Evening reminder", "Ranked lower in suggestions",
-             "Water the plants", "Reset the learned evening time", "Call the bank"):
+             "Water the plants", "Reset the learned evening time", "Clean the bike"):
     assert any(want in v for v in seen), want
-assert not any("“Not today” 3×" in v for v in seen), "the reason shows only after a tap"
-tap("Call the bank")
-expect("Call the bank: “Not today” 3×")
+assert not any("in a row" in v for v in seen), "the reason shows only after a tap"
+tap("Clean the bike")
+expect("Clean the bike: done without a block 2× in a row")
 shot("insights_09_chip")
 
 step("every visit asks again")

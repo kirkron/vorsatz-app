@@ -26,6 +26,20 @@ data class UndoSnapshot(
     val logsBefore: List<de.kronhardt.vorsatz.data.SuggestionLogEntity> = emptyList(),
 )
 
+/**
+ * D-122: what helps a task that keeps being set aside, by what's missing (Fogg, 2009). Ability: [JustStart] (time),
+ * [Prep] (something needed first; breaking it down uses the breakdown tunnel). Motivation: [Why] (hope), [With]
+ * (pleasure, temptation bundling). Prompt: [NudgeFree] (a notification when there's time). [Clear] removes all.
+ */
+sealed interface Help {
+    data object JustStart : Help
+    data class Prep(val title: String) : Help
+    data class Why(val text: String) : Help
+    data class With(val text: String) : Help
+    data object NudgeFree : Help
+    data object Clear : Help
+}
+
 sealed interface CompletionOutcome {
     val undo: UndoSnapshot
     data class Done(val title: String, val lastPartOf: String?, override val undo: UndoSnapshot) : CompletionOutcome
@@ -73,6 +87,7 @@ class TaskRepository(private val db: VorsatzDatabase, private val clock: Clock =
                     baselineIntervalDays = if (manualChange || recurrenceChanged) interval else old.baselineIntervalDays,
                     adaptedAtOccurrence = if (manualChange || recurrenceChanged) occurrenceCount else old.adaptedAtOccurrence,
                     lastAdaptation = if (manualChange || recurrenceChanged) null else old.lastAdaptation,
+                    startMin = if (old.estimateMin != estimate) null else old.startMin,      // D-122: a new estimate replaces "just start"
                 ),
             )
             editId
@@ -135,7 +150,7 @@ class TaskRepository(private val db: VorsatzDatabase, private val clock: Clock =
         val rec = t.recurrence()
         if (rec == Recurrence.None) {
             val parent = t.parentId?.let { dao.get(it) }
-            dao.update(t.copy(status = TaskStatus.DONE, lastCompletedAt = Instant.now(clock), partlyDoneOn = null, leftMin = null))
+            dao.update(t.copy(status = TaskStatus.DONE, lastCompletedAt = Instant.now(clock), partlyDoneOn = null, leftMin = null, startMin = null))
             val closeParent = parent != null && parent.status == TaskStatus.OPEN && dao.children(parent.id).none { it.status == TaskStatus.OPEN }
             if (closeParent) dao.update(parent!!.copy(status = TaskStatus.DONE, lastCompletedAt = Instant.now(clock)))
             CompletionOutcome.Done(t.title, parent?.title?.takeIf { closeParent }, UndoSnapshot(listOfNotNull(t, parent.takeIf { closeParent })))
@@ -148,7 +163,7 @@ class TaskRepository(private val db: VorsatzDatabase, private val clock: Clock =
             val updatedRec = result.updated.recurrence
             val next = requireNotNull(Schedule.nextDue(updatedRec, due, today))
             var updated = t.copy(nextDueDate = next, lastCompletedAt = Instant.now(clock), unplannedStreak = if (unplanned) t.unplannedStreak + 1 else 0,
-                partlyDoneOn = null, leftMin = null)
+                partlyDoneOn = null, leftMin = null, startMin = null)
             if (result.adapted) {
                 updated = updated.copy(
                     estimateMin = result.updated.estimateMin, leadDays = result.updated.leadDays,
@@ -198,6 +213,7 @@ class TaskRepository(private val db: VorsatzDatabase, private val clock: Clock =
     }
 
     suspend fun undo(s: UndoSnapshot) = db.withTransaction {
+        s.createdTaskId?.let { id -> dao.get(id)?.let { dao.delete(listOf(it)) } }
         s.insertedOccurrenceIds.forEach { dao.deleteOccurrence(it) }
         dao.upsertAll(s.tasksBefore)
         if (s.occurrencesBefore.isNotEmpty()) dao.upsertOccurrences(s.occurrencesBefore)
@@ -205,6 +221,30 @@ class TaskRepository(private val db: VorsatzDatabase, private val clock: Clock =
         if (s.blocksBefore.isNotEmpty()) db.planning().upsertBlocks(s.blocksBefore)
         if (s.logsBefore.isNotEmpty()) db.planning().restoreLogs(s.logsBefore)
     }
+
+    /** D-122: apply what helps a task that keeps being set aside. Returns the task as it was (for Undo). */
+    suspend fun applyHelp(id: Long, help: Help, today: LocalDate): UndoSnapshot? = db.withTransaction {
+        val t = dao.get(id) ?: return@withTransaction null
+        when (help) {
+            Help.JustStart -> dao.update(t.copy(startMin = de.kronhardt.vorsatz.engine.NotToday.START_MIN))
+            is Help.Why -> dao.update(t.copy(whyNote = help.text.trim().ifEmpty { null }))
+            is Help.With -> dao.update(t.copy(withNote = help.text.trim().ifEmpty { null }))
+            Help.NudgeFree -> dao.update(t.copy(nudgeFree = true))
+            Help.Clear -> dao.update(t.copy(whyNote = null, withNote = null, startMin = null, nudgeFree = false))
+            is Help.Prep -> {
+                // a short task that comes first: due on the planned day, so it ranks high
+                val prep = dao.insert(TaskEntity(title = help.title.trim(), estimateMin = de.kronhardt.vorsatz.engine.NotToday.PREP_MIN,
+                    baselineEstimateMin = de.kronhardt.vorsatz.engine.NotToday.PREP_MIN, deadline = today, createdAt = Instant.now(clock)))
+                return@withTransaction UndoSnapshot(emptyList(), createdTaskId = prep)
+            }
+        }
+        UndoSnapshot(listOf(t))
+    }
+
+    /** D-122: "What's missing?" was asked on [day]. */
+    suspend fun markAsked(id: Long, day: LocalDate) { dao.get(id)?.let { dao.update(it.copy(askedOn = day)) } }
+    /** D-122: the free-time notification came today. */
+    suspend fun markNudged(id: Long, day: LocalDate) { dao.get(id)?.let { dao.update(it.copy(nudgedOn = day)) } }
 
     /** D-117: completed one-off tasks (Settings → Planning → Completed tasks). */
     fun observeDone(): Flow<List<TaskEntity>> = dao.observeDone()

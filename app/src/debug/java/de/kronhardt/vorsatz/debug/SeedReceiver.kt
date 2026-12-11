@@ -97,7 +97,6 @@ class SeedReceiver : BroadcastReceiver() {
                             tasks.insertOccurrence(de.kronhardt.vorsatz.data.OccurrenceEntity(taskId = plants, dueDate = today.minusDays(12L - 3 * i),
                                 completedOn = today.minusDays(12L - 3 * i - late), daysLate = late, plannedMin = planned, actualMin = actual))
                         }
-                        tasks.get(ids[4])?.let { tasks.update(it.copy(rejectedCount = 3)) }
                         tasks.get(ids[5])?.let { tasks.update(it.copy(unplannedStreak = 2)) }
                         listOf("20:10", "21:05", "20:40", "19:55", "20:30").forEach { app.trigger.recordEveningStart(java.time.LocalTime.parse(it)) }
                     }
@@ -106,6 +105,34 @@ class SeedReceiver : BroadcastReceiver() {
                     pending.resultData = "failed: $t"
                 } finally { pending.finish() }
             }
+            return
+        }
+        // D-122: a task set aside twice in the last two weeks (the next "Not today" asks what's missing)
+        if (preset == "missing") {
+            val pending = goAsync()
+            app.appScope.launch {
+                try {
+                    val zone = java.time.ZoneId.systemDefault()
+                    val id = app.tasks.save(TaskDraft(title = "Fix the shelf", needsPlanning = false, estimateMin = 60, repeat = RepeatKind.NONE), null)
+                    val db = app.database.planning()
+                    for (ago in listOf(5L, 2L)) {
+                        val at = today.minusDays(ago).atTime(8, 0).atZone(zone).toInstant()
+                        val sid = db.insertSession(de.kronhardt.vorsatz.data.PlanningSessionEntity(forDate = today.minusDays(ago), startedAt = at,
+                            mode = de.kronhardt.vorsatz.data.SessionMode.NORMAL))
+                        db.log(de.kronhardt.vorsatz.data.SuggestionLogEntity(sessionId = sid, taskId = id,
+                            action = de.kronhardt.vorsatz.data.SuggestionAction.REJECTED, at = at.plusSeconds(60)))
+                    }
+                    pending.resultData = "missing seeded"
+                } catch (t: Throwable) {
+                    pending.resultData = "failed: $t"
+                } finally { pending.finish() }
+            }
+            return
+        }
+        // D-122: run the free-time check now (instead of waiting for the half hour)
+        if (preset == "nudge_check") {
+            val pending = goAsync()
+            app.appScope.launch { try { app.nudge.check(); pending.resultData = "checked" } finally { pending.finish() } }
             return
         }
         // M6: fallback time (HH:mm, same every day, any clock app) and/or "today was planned last night"
