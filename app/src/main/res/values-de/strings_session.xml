@@ -105,7 +105,7 @@
         <item quantity="one">%d Woche nach morgen</item>
         <item quantity="other">%d Wochen nach morgen</item>
     </plurals>
-    <string name="foresight_sub">Gibt es etwas vorzubereiten? Mit dem + neben einem Termin fügst du eine Vorbereitungsaufgabe hinzu.</string>
+    <string name="foresight_sub">Gibt es etwas vorzubereiten? Mit dem Knopf neben einem Termin fügst du eine Vorbereitungsaufgabe, einen Puffer oder einen leichteren Tag hinzu.</string>
     <plurals name="in_weeks">
         <item quantity="one">In %d Woche</item>
         <item quantity="other">In %d Wochen</item>

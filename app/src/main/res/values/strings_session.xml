@@ -112,7 +112,7 @@
         <item quantity="one">%d week after tomorrow</item>
         <item quantity="other">%d weeks after tomorrow</item>
     </plurals>
-    <string name="foresight_sub">Anything to prepare? Use the + next to an event to add a prep task.</string>
+    <string name="foresight_sub">Anything to prepare? The button next to an event adds a prep task, a buffer, or a lighter day.</string>
     <plurals name="in_weeks">
         <item quantity="one">In %d week</item>
         <item quantity="other">In %d weeks</item>

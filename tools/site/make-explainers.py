@@ -64,14 +64,15 @@ P[('en', 'suggestions')] = dict(
       <thead><tr><th>What</th><th>Points</th></tr></thead>
       <tbody>
         <tr><td>Deadline today or already passed</td><td>+100</td></tr>
-        <tr><td>Deadline coming up: the more work per remaining day, the more points</td><td>+20 to +90</td></tr>
-        <tr><td>Recurring task due today</td><td>+50, plus 10 for each day it’s overdue</td></tr>
+        <tr><td>Deadline coming up: the more work for the free time left in your calendar before it, the more points</td><td>+20 to +90</td></tr>
+        <tr><td>Added in the last two days, with a deadline today or tomorrow (something came up)</td><td>up to +60, less as time passes</td></tr>
+        <tr><td>Recurring task due today</td><td>+50, plus 10 for each day it’s overdue, at most +50 more</td></tr>
         <tr><td>Recurring task within its lead time</td><td>+20</td></tr>
         <tr><td>Age: tasks that have waited longer</td><td>+0.5 per day, at most 30 days</td></tr>
         <tr><td>Each time in a row you did it without a block (a habit that happens anyway)</td><td>−10, at most −30</td></tr>
       </tbody>
     </table>
-    <p>For the deadline points, a task that still needs planning counts as about two hours of work. You decide what happens: add a suggestion, move it (drag it, or tap it for Earlier / Later), or set it aside for today.</p>
+    <p>Only one-off tasks have a deadline; a recurring task counts by its due date. For the deadline points, a task that still needs planning counts as about two hours of work. If your day is already planned and a task is due today, Today offers “Plan it in”, which opens the plan with that task first. You decide what happens: add a suggestion, move it (drag it, or tap it for Earlier / Later), or set it aside for today.</p>
     <p><strong>“Not today” only means today.</strong> It doesn’t push a task down. If you set the same task aside a third time within two weeks, {V} asks once what’s missing, along the three things a behaviour needs (Fogg, 2009): <em>the will</em> (note why it matters, or pair it with something nice), <em>ability</em> (split it into steps, just start for 10 minutes, or get something first), or <em>the right moment</em> ({V} lets you know when your calendar is free for it right now). “Nothing – just not today” changes nothing.</p>
     <p><strong>Doesn’t fit today:</strong> a task longer than any free time left today, or a due task that finds no time at all, is listed under “Doesn’t fit today”, with its length, so it never just goes missing. Tap it to break it into steps or to plan a shorter block anyway.</p>
 ''')
@@ -109,14 +110,15 @@ P[('de', 'suggestions')] = dict(
       <thead><tr><th>Was</th><th>Punkte</th></tr></thead>
       <tbody>
         <tr><td>Frist heute oder schon vorbei</td><td>+100</td></tr>
-        <tr><td>Frist naht: je mehr Arbeit pro verbleibendem Tag, desto mehr Punkte</td><td>+20 bis +90</td></tr>
-        <tr><td>Wiederkehrende Aufgabe heute fällig</td><td>+50, plus 10 für jeden Tag Verzug</td></tr>
+        <tr><td>Frist naht: je mehr Arbeit für die freie Zeit, die dein Kalender bis dahin noch hat, desto mehr Punkte</td><td>+20 bis +90</td></tr>
+        <tr><td>In den letzten zwei Tagen angelegt, mit Frist heute oder morgen (da ist etwas dazwischengekommen)</td><td>bis zu +60, mit der Zeit weniger</td></tr>
+        <tr><td>Wiederkehrende Aufgabe heute fällig</td><td>+50, plus 10 für jeden Tag Verzug, höchstens +50 mehr</td></tr>
         <tr><td>Wiederkehrende Aufgabe in ihrer Vorlaufzeit</td><td>+20</td></tr>
         <tr><td>Alter: Aufgaben, die schon länger warten</td><td>+0,5 pro Tag, höchstens 30 Tage</td></tr>
         <tr><td>Jedes Mal in Folge ohne Block erledigt (eine Gewohnheit, die sowieso passiert)</td><td>−10, höchstens −30</td></tr>
       </tbody>
     </table>
-    <p>Für die Fristpunkte zählt eine Aufgabe, die noch geplant werden muss, als etwa zwei Stunden Arbeit. Was passiert, entscheidest du: Vorschlag eintragen, verschieben (ziehen oder antippen für Früher / Später) oder für heute zurücklegen.</p>
+    <p>Eine Frist haben nur einmalige Aufgaben; eine wiederkehrende zählt nach ihrer Fälligkeit. Für die Fristpunkte zählt eine Aufgabe, die noch geplant werden muss, als etwa zwei Stunden Arbeit. Ist dein Tag schon geplant und eine Aufgabe heute fällig, bietet „Heute“ „Einplanen“ an – dann öffnet sich der Plan mit dieser Aufgabe zuerst. Was passiert, entscheidest du: Vorschlag eintragen, verschieben (ziehen oder antippen für Früher / Später) oder für heute zurücklegen.</p>
     <p><strong>„Nicht heute“ heißt nur: heute nicht.</strong> Die Aufgabe rutscht dadurch nicht nach hinten. Legst du dieselbe Aufgabe innerhalb von zwei Wochen zum dritten Mal zurück, fragt {V} einmal, was gerade fehlt – entlang der drei Dinge, die ein Verhalten braucht (Fogg, 2009): <em>die Lust</em> (notieren, wofür es gut ist, oder es mit etwas Schönem verbinden), <em>die Fähigkeit</em> (in Schritte teilen, nur 10 Minuten anfangen oder erst etwas besorgen) oder <em>der richtige Moment</em> ({V} meldet sich, wenn dein Kalender gerade lang genug frei ist). „Nichts – einfach nicht heute“ ändert nichts.</p>
     <p><strong>Passt heute nicht:</strong> Eine Aufgabe, die länger ist als jede freie Zeit, die heute noch bleibt, oder eine fällige, die gar keine Zeit mehr findet, steht mit ihrer Dauer unter „Passt heute nicht“ – so geht nichts einfach verloren. Tipp darauf, um sie in Schritte zu teilen oder trotzdem einen kürzeren Block einzuplanen.</p>
 ''')
@@ -146,7 +148,8 @@ P[('en', 'lookahead')] = dict(
     <ul>
       <li><strong>Four sections:</strong> tomorrow, in 1 week, in 2 weeks and in 4 weeks, each with that day’s appointments.</li>
       <li><strong>Due by then:</strong> open tasks whose deadline falls on or before a section’s day (and after the previous one) show up there, so every task appears once, where it matters.</li>
-      <li><strong>Preparation:</strong> the + next to an appointment adds a prep task (“Prepare: …”) with that day as its deadline, so it competes in your morning suggestions in time. “Task for this day” adds any other task due that day.</li>
+      <li><strong>Doing something about it:</strong> the button next to an appointment offers a prep task (“Prepare: …”, with that day as its deadline, so it competes in your morning suggestions in time), a <strong>buffer</strong> before or after it (15 minutes to 2 hours in your calendar, for getting there or getting ready), or a <strong>lighter day</strong> before or after it: that day starts with half the usual suggestions. “Task for this day” adds any other task due that day.</li>
+      <li><strong>Earlier is easier:</strong> a task due by a coming day can go into today right there (“Today”), in the first free time where it fits.</li>
       <li><strong>One quick question:</strong> at the end, “When is …?” about one of the appointments, answered with Tomorrow / In 1, 2 or 4 weeks.</li>
       <li><strong>No score, no streak:</strong> a wrong answer simply brings a different appointment. Without an appointment to ask about, scrolling to the end is enough.</li>
     </ul>
@@ -176,7 +179,8 @@ P[('de', 'lookahead')] = dict(
     <ul>
       <li><strong>Vier Abschnitte:</strong> morgen, in 1 Woche, in 2 Wochen und in 4 Wochen, jeweils mit den Terminen dieses Tages.</li>
       <li><strong>Bis dahin fällig:</strong> Offene Aufgaben, deren Frist auf den Tag eines Abschnitts oder davor fällt (und nach dem vorigen), stehen dort – so taucht jede Aufgabe einmal auf, an der Stelle, an der sie zählt.</li>
-      <li><strong>Vorbereitung:</strong> Das + neben einem Termin legt eine Vorbereitungsaufgabe an („Vorbereiten: …“) mit diesem Tag als Frist, sodass sie rechtzeitig in deinen Morgenvorschlägen mitläuft. „Aufgabe für diesen Tag“ legt jede andere Aufgabe an, die an diesem Tag fällig ist.</li>
+      <li><strong>Etwas tun:</strong> Der Knopf neben einem Termin bietet eine Vorbereitungsaufgabe an („Vorbereiten: …“, mit diesem Tag als Frist, sodass sie rechtzeitig in deinen Morgenvorschlägen mitläuft), einen <strong>Puffer</strong> davor oder danach (15 Minuten bis 2 Stunden im Kalender, für den Weg oder zum Ankommen) oder einen <strong>leichteren Tag</strong> davor oder danach: Dieser Tag beginnt mit halb so vielen Vorschlägen. „Aufgabe für diesen Tag“ legt jede andere Aufgabe an, die an diesem Tag fällig ist.</li>
+      <li><strong>Früher ist leichter:</strong> Eine Aufgabe, die bis zu einem kommenden Tag fällig ist, kommt direkt dort in den heutigen Tag („Heute“) – in die erste freie Zeit, in die sie passt.</li>
       <li><strong>Eine kurze Frage:</strong> Zum Schluss „Wann ist …?“ zu einem der Termine, mit den Antworten Morgen / In 1, 2 oder 4 Wochen.</li>
       <li><strong>Keine Punkte, keine Serie:</strong> Eine falsche Antwort bringt einfach einen anderen Termin. Gibt es keinen Termin zum Fragen, reicht es, bis zum Ende zu scrollen.</li>
     </ul>
@@ -350,7 +354,7 @@ P[('en', 'evening')] = dict(
     <h2>How {V} does it.</h2>
     <ul>
       <li><strong>The reminder:</strong> one notification in the evening, “Plan tomorrow now?”, with Plan tomorrow, In 30 min and Dismiss. “In 30 min” asks once more, and that’s it. If tomorrow is already planned, there’s no reminder at all.</li>
-      <li><strong>Its time:</strong> {V} notes when you start planning tomorrow in the evening, however you start it. The reminder comes at the median of your last 7 start times, so one late night doesn’t move it much.</li>
+      <li><strong>Its time:</strong> {V} notes when you start planning tomorrow in the evening, however you start it. The reminder comes at the median of your last 7 start times, so one late night doesn’t move it much. A start after midnight counts as a late evening, and “Plan tomorrow” then still means the coming morning.</li>
       <li><strong>Its limits:</strong> always between 17:00 and 23:00; at 20:00 until there are 3 evenings to go on.</li>
       <li><strong>Your control:</strong> Settings → Planning shows the current time and whether it’s learned; you can reset it there.</li>
       <li><strong>The morning after:</strong> instead of a whole planning session, a short re-check (has anything changed overnight?), then the look ahead, and you’re done.</li>
@@ -378,7 +382,7 @@ P[('de', 'evening')] = dict(
     <h2>So macht es {V}.</h2>
     <ul>
       <li><strong>Die Erinnerung:</strong> eine Benachrichtigung am Abend, „Morgen jetzt planen?“, mit Morgen planen, In 30 Min. und Schließen. „In 30 Min.“ fragt noch ein einziges Mal, mehr nicht. Ist morgen schon geplant, kommt gar keine Erinnerung.</li>
-      <li><strong>Ihre Uhrzeit:</strong> {V} merkt sich, wann du abends mit der Planung für morgen anfängst – egal wie. Die Erinnerung kommt zum Median deiner letzten 7 Startzeiten; ein einzelner später Abend verschiebt sie also kaum.</li>
+      <li><strong>Ihre Uhrzeit:</strong> {V} merkt sich, wann du abends mit der Planung für morgen anfängst – egal wie. Die Erinnerung kommt zum Median deiner letzten 7 Startzeiten; ein einzelner später Abend verschiebt sie also kaum. Ein Start nach Mitternacht zählt als später Abend, und „Morgen planen“ meint dann immer noch den kommenden Morgen.</li>
       <li><strong>Ihre Grenzen:</strong> immer zwischen 17 und 23 Uhr; um 20 Uhr, solange es noch keine 3 Abende gibt.</li>
       <li><strong>Deine Kontrolle:</strong> Unter Einstellungen → Planung siehst du die aktuelle Uhrzeit und ob sie gelernt ist; dort kannst du sie auch zurücksetzen.</li>
       <li><strong>Am Morgen danach:</strong> statt einer ganzen Planung ein kurzer Abgleich (hat sich über Nacht etwas geändert?), dann der Blick voraus, und fertig.</li>

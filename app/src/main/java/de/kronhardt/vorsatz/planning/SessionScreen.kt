@@ -681,7 +681,9 @@ private fun ForesightSection(s: SessionUi, d: ForesightDay, vm: SessionViewModel
                 }
                 // D-129: what to do about it: a prep task, a buffer around it, or a lighter day before/after
                 var menu by remember { mutableStateOf(false) }
-                Box {
+                // a buffer Vorsatz wrote has nothing to prepare
+                val bufferPrefix = stringResource(R.string.buffer_title, "")
+                if (!title.startsWith(bufferPrefix)) Box {
                     IconButton(onClick = { menu = true }) { Icon(painterResource(R.drawable.ic_add_task), stringResource(R.string.foresight_actions_cd, title)) }
                     androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.foresight_prep)) }, onClick = {
