@@ -1,5 +1,6 @@
 package de.kronhardt.vorsatz.planning
 
+import androidx.compose.material3.SegmentedButton
 import de.kronhardt.vorsatz.ui.a11yHeading
 import de.kronhardt.vorsatz.ui.a11yLive
 import de.kronhardt.vorsatz.ui.scaledWithFont
@@ -384,6 +385,8 @@ private fun TodayStep(s: SessionUi, vm: SessionViewModel, snackbar: SnackbarHost
             }
             // D-114: the learned number of suggestions, stated (disclosure, §5.5); Settings turns it off
             s.pace?.let { p -> Text(stringResource(R.string.pace_line, s.config.maxSuggestions, p.days), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            // D-129: a lighter day, set in the look-ahead, stated like the pace
+            s.lightFor?.let { Text(stringResource(R.string.light_day_line, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (s.window != null) AssistChip(onClick = { revealNew = true; vm.more(view()) }, label = { Text(stringResource(R.string.chip_suggestion)) },
                     leadingIcon = { Icon(painterResource(R.drawable.ic_add), null, Modifier.size(18.dp)) })
@@ -631,7 +634,7 @@ private fun ForesightStep(s: SessionUi, vm: SessionViewModel, snackbar: Snackbar
             if (s.foresight.isEmpty()) item { Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() } }
             s.foresight.forEachIndexed { i, d ->
                 if (i > 0) item { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
-                item { ForesightSection(s, d, onNewTask) }
+                item { ForesightSection(s, d, vm, onNewTask) }
             }
             // D-72: one question at the end makes the dates actually read
             s.quiz?.let { q -> item { QuizCard(s, q, vm) } }
@@ -652,14 +655,17 @@ private fun ForesightStep(s: SessionUi, vm: SessionViewModel, snackbar: Snackbar
 }
 
 @Composable
-private fun ForesightSection(s: SessionUi, d: ForesightDay, onNewTask: (TaskDraft) -> Unit) {
+private fun ForesightSection(s: SessionUi, d: ForesightDay, vm: SessionViewModel, onNewTask: (TaskDraft) -> Unit) {
     val c = LocalContext.current
     val time = rememberTimeFormatter(s.zone)
+    var buffering by remember { mutableStateOf<EventInstance?>(null) }
+    buffering?.let { e -> BufferDialog(e, onDismiss = { buffering = null }, onAdd = { before, min -> buffering = null; vm.addBuffer(e, before, min) }) }
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Column(Modifier.padding(top = 8.dp)) {
             Text(offsetLabel(d.offsetDays, s.evening), style = MaterialTheme.typography.titleMedium)
             Text(TaskFormat.fullDate(d.date), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        d.lightFor?.let { Text(stringResource(R.string.light_day_mark, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         if (d.events.isEmpty()) Text(stringResource(R.string.foresight_nothing), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         d.events.forEach { e ->
             val bg = if (e.blocksTime) calendarTint(e.color) else MaterialTheme.colorScheme.surface
@@ -673,12 +679,23 @@ private fun ForesightSection(s: SessionUi, d: ForesightDay, onNewTask: (TaskDraf
                     Text(title, style = MaterialTheme.typography.bodyMedium, color = fg, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp))
                 }
-                IconButton(onClick = {
-                    onNewTask(TaskDraft(
-                        title = c.getString(R.string.prep_title, title), deadline = d.date,
-                        deadlineTime = if (e.allDay) null else e.begin.atZone(s.zone).toLocalTime(), prepForEventId = e.eventId,
-                    ))
-                }) { Icon(painterResource(R.drawable.ic_add_task), stringResource(R.string.prep_cd, title)) }
+                // D-129: what to do about it: a prep task, a buffer around it, or a lighter day before/after
+                var menu by remember { mutableStateOf(false) }
+                Box {
+                    IconButton(onClick = { menu = true }) { Icon(painterResource(R.drawable.ic_add_task), stringResource(R.string.foresight_actions_cd, title)) }
+                    androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.foresight_prep)) }, onClick = {
+                            menu = false
+                            onNewTask(TaskDraft(
+                                title = c.getString(R.string.prep_title, title), deadline = d.date,
+                                deadlineTime = if (e.allDay) null else e.begin.atZone(s.zone).toLocalTime(), prepForEventId = e.eventId,
+                            ))
+                        })
+                        if (!e.allDay) androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.foresight_buffer)) }, onClick = { menu = false; buffering = e })
+                        androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.foresight_light_before)) }, onClick = { menu = false; vm.addLightDay(e, d.date, before = true) })
+                        androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.foresight_light_after)) }, onClick = { menu = false; vm.addLightDay(e, d.date, before = false) })
+                    }
+                }
             }
         }
         if (d.due.isNotEmpty()) Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
@@ -687,13 +704,50 @@ private fun ForesightSection(s: SessionUi, d: ForesightDay, onNewTask: (TaskDraf
                     Icon(painterResource(R.drawable.ic_flag), null, Modifier.size(18.dp))
                     Text(stringResource(R.string.due_by_then), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 6.dp))
                 }
-                d.due.forEach { t -> Text("${t.title} · ${TaskFormat.relative(c, t.deadline!!, s.realToday)}", style = MaterialTheme.typography.bodyMedium) }
+                d.due.forEach { t ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("${t.title} · ${TaskFormat.relative(c, t.deadline!!, s.realToday)}", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                        // D-129: do it on the day being planned instead
+                        TextButton(onClick = { vm.bringForward(t) }) { Text(stringResource(if (s.evening) R.string.bring_forward_tomorrow else R.string.bring_forward)) }
+                    }
+                }
             }
         }
         TextButton(onClick = { onNewTask(TaskDraft(deadline = d.date)) }) {
             Icon(painterResource(R.drawable.ic_add), null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.task_for_day))
         }
     }
+}
+
+/** D-129: a buffer before or after an appointment: which side, how long. */
+@Composable
+private fun BufferDialog(e: EventInstance, onDismiss: () -> Unit, onAdd: (Boolean, Long) -> Unit) {
+    var before by remember { mutableStateOf(true) }
+    var minutes by remember { mutableStateOf(30L) }
+    val c = LocalContext.current
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.buffer_dialog_title, e.title ?: stringResource(R.string.no_title))) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                androidx.compose.material3.SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    listOf(true, false).forEachIndexed { i, b ->
+                        SegmentedButton(selected = before == b, onClick = { before = b },
+                            shape = androidx.compose.material3.SegmentedButtonDefaults.itemShape(i, 2)) {
+                            Text(stringResource(if (b) R.string.buffer_before else R.string.buffer_after))
+                        }
+                    }
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(15L, 30L, 60L, 120L).forEach { m ->
+                        androidx.compose.material3.FilterChip(selected = minutes == m, onClick = { minutes = m }, label = { Text(TaskFormat.duration(c, m.toInt())) })
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { onAdd(before, minutes) }) { Text(stringResource(R.string.buffer_add)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 // ---------------------------------------------------------------- end note (FR-PLN-12, D-50)
