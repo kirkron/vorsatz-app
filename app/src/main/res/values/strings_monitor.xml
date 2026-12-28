@@ -39,6 +39,12 @@
     <!-- D-130: Today's entry for a task done without a block -->
     <string name="today_done_at">done at %1$s</string>
     <string name="snack_uncompleted">“%1$s” is open again.</string>
+    <!-- D-127: a task due today/tomorrow that isn't in the plan -->
+    <string name="due_card_today">“%1$s” is due today</string>
+    <string name="due_card_tomorrow">“%1$s” is due tomorrow</string>
+    <string name="due_card_plan_in">Plan it in</string>
+    <string name="due_card_add_tomorrow">Add to tomorrow</string>
+    <string name="due_card_not_now">Not now</string>
     <string name="meta_carried">carried over</string>
     <string name="not_today_cd">Not today: %1$s</string>
     <string name="add_cd">Add %1$s</string>

@@ -124,6 +124,7 @@ private fun Agenda(state: TodayState, dateText: String, a: TodayActions) {
             }
         }
         item { PlanCard(state, a.onPlan) }
+        state.due?.let { d -> item { DueCard(d, a) } }
         if (state.eveningOffer) item { EveningCard(state, a.onPlanTomorrow) }
         state.calibration?.let { o -> item { CalibrationCard(o, a) } }
         if (state.events.isEmpty() && state.doneWithoutBlock.isEmpty()) item {
@@ -272,7 +273,24 @@ data class TodayActions(
     val onDismissLockHint: () -> Unit = {},
     /** D-130 */
     val onUncomplete: (de.kronhardt.vorsatz.data.TaskEntity) -> Unit = {},
+    /** D-127 */
+    val onPlanIn: (DueOffer) -> Unit = {},
+    val onDismissDue: (DueOffer) -> Unit = {},
 )
+
+/** D-127: a task due today (or on the pre-planned tomorrow) that the plan doesn't have yet. Neutral; "Not now" hides it. */
+@Composable
+private fun DueCard(d: DueOffer, a: TodayActions) {
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(if (d.tomorrow) R.string.due_card_tomorrow else R.string.due_card_today, d.task.title), style = MaterialTheme.typography.titleMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { a.onPlanIn(d) }) { Text(stringResource(if (d.tomorrow) R.string.due_card_add_tomorrow else R.string.due_card_plan_in)) }
+                androidx.compose.material3.TextButton(onClick = { a.onDismissDue(d) }) { Text(stringResource(R.string.due_card_not_now)) }
+            }
+        }
+    }
+}
 
 /** Tapping a calendar event on Today: when and where, "I can plan during this" (D-105), and open it in the calendar. */
 @Composable

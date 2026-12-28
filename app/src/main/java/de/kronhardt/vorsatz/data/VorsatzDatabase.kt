@@ -88,6 +88,9 @@ interface PlanningDao {
     @Insert suspend fun insertSession(s: PlanningSessionEntity): Long
     @Update suspend fun updateSession(s: PlanningSessionEntity)
     @Query("SELECT * FROM planning_sessions WHERE id = :id") suspend fun session(id: Long): PlanningSessionEntity?
+    /** An open session for the same day and mode started since [since]: picked up again instead of a second one. */
+    @Query("SELECT * FROM planning_sessions WHERE forDate = :day AND mode = :mode AND completedAt IS NULL AND startedAt >= :since ORDER BY id DESC LIMIT 1")
+    suspend fun openSession(day: LocalDate, mode: SessionMode, since: java.time.Instant): PlanningSessionEntity?
     /** D-114: the most free time a session saw for each day in [from, to). */
     @Query("SELECT forDate, MAX(freeMin) AS freeMin FROM planning_sessions WHERE forDate >= :from AND forDate < :to AND freeMin IS NOT NULL GROUP BY forDate")
     suspend fun freeMinutes(from: LocalDate, to: LocalDate): List<DayFree>
@@ -184,6 +187,10 @@ abstract class VorsatzDatabase : RoomDatabase() {
     class RecurringWithoutDeadline : androidx.room.migration.AutoMigrationSpec {
         override fun onPostMigrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
             db.execSQL("UPDATE tasks SET deadline = NULL, deadlineTime = NULL WHERE recurrenceKind != 'NONE'")
+            // the same session started twice within a few minutes (the app was restarted), the first one left open
+            db.execSQL("""DELETE FROM planning_sessions WHERE completedAt IS NULL AND EXISTS (SELECT 1 FROM planning_sessions o
+                WHERE o.forDate = planning_sessions.forDate AND o.mode = planning_sessions.mode AND o.id > planning_sessions.id
+                AND o.startedAt - planning_sessions.startedAt BETWEEN 0 AND 300000)""")
         }
     }
 

@@ -148,14 +148,15 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
      * Starts a session for today, or keeps the running one. [visualMinMin] = minutes a suggestion card needs on
      * screen at the current font scale (D-31).
      */
-    fun start(visualMinMin: Long, tomorrow: Boolean = false) {
-        if (active(tomorrow)) return
+    fun start(visualMinMin: Long, tomorrow: Boolean = false, focusTaskId: Long? = null) {
+        if (active(tomorrow) && focusTaskId == null) return
         val zone = ZoneId.systemDefault()
         val now = Instant.now()
         // D-128: "tomorrow" is the day after the planning day, so at 00:25 it is the coming morning, not the day after
         val day = vapp.trigger.planningDay().plusDays(if (tomorrow) 1 else 0)
         // FR-MON-3: the calibration factor, only once the user accepted it
-        val config = EngineConfig(visualMinMin = visualMinMin, calibration = vapp.calibration.applied, zone = zone)
+        // D-127: [focusTaskId] = "Plan it in" from Today; it is suggested first
+        var config = EngineConfig(visualMinMin = visualMinMin, calibration = vapp.calibration.applied, zone = zone, now = now, focusTaskId = focusTaskId)
         startedAt = now
         // the morning after evening pre-planning starts with the re-check (FR-PLN-10)
         val recheck = !tomorrow && vapp.trigger.isPreplanned(day)
@@ -173,13 +174,18 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
                 else -> SessionMode.NORMAL
             }
             if (tomorrow) vapp.trigger.recordEveningStart(now.atZone(zone).toLocalTime())   // FR-PLN-13 learning
-            sessionId = db.planning().insertSession(PlanningSessionEntity(forDate = day, startedAt = now, mode = mode))
+            // the app was closed mid-session (or restarted): pick the open one up again rather than leave it dangling
+            val open = db.planning().openSession(day, mode, now.minus(Duration.ofMinutes(SESSION_RESUME_MIN)))
+            if (open != null) startedAt = open.startedAt
+            sessionId = open?.id ?: db.planning().insertSession(PlanningSessionEntity(forDate = day, startedAt = now, mode = mode))
             val events = loadDay(day, zone)
             snapshot = SnapshotDiff.of(events)
             val tasks = vapp.tasks.observeOpen().first().associateBy { it.id }
             val dayBlocks = db.planning().blocksOn(day)
             val scheduled = dayBlocks.mapTo(HashSet()) { it.taskId }
             val cals = calendarRepo.calendars()
+            // D-126: free time of the coming weeks, so a deadline weighs by how much room is left before it
+            config = config.copy(freeByDay = freeByDay(day, zone, now, config))
             val window = Engine.window(day, zone, now, config)
             val fullDay = config.copy(dayStart = java.time.LocalTime.MIDNIGHT, dayEnd = java.time.LocalTime.MIDNIGHT)
             val s = _ui.value.copy(
@@ -220,6 +226,16 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     // ---------------- calendar ----------------
+
+    /** D-126: free minutes in the day window of [day] and the [FREE_DAYS_AHEAD] days after it (today: what's left of it). */
+    private suspend fun freeByDay(day: LocalDate, zone: ZoneId, now: Instant, config: EngineConfig): Map<LocalDate, Long> = runCatching {
+        val all = calendarRepo.instances(day.atStartOfDay(zone).toInstant(), day.plusDays(FREE_DAYS_AHEAD + 1).atStartOfDay(zone).toInstant())
+        (0..FREE_DAYS_AHEAD).associate { i ->
+            val d = day.plusDays(i)
+            val w = Engine.window(d, zone, now, config)
+            d to (w?.let { Engine.freeSlots(Engine.busy(DayWindow.forDay(all, d, zone), it), it, config).sumOf { s -> s.minutes } } ?: 0L)
+        }
+    }.getOrDefault(emptyMap())
 
     private suspend fun loadDay(day: LocalDate, zone: ZoneId): List<EventInstance> {
         val (from, to) = DayWindow.queryRange(day, zone)
@@ -732,5 +748,9 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
 
     companion object {
         const val REMINDER_MIN = 15          // D-39 (default, editable later)
+        /** An open session younger than this is picked up again instead of starting a second one. */
+        const val SESSION_RESUME_MIN = 30L
+        /** D-126: how far ahead free time is read for deadline pressure. */
+        const val FREE_DAYS_AHEAD = 21L
     }
 }

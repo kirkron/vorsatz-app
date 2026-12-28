@@ -140,7 +140,7 @@ private fun App(
     /** Where the task tunnel returns to: the session (prep task, FR-PLN-7) or the main tabs. */
     var editorFromSession by rememberSaveable { mutableStateOf(false) }
     val fontScale = LocalDensity.current.fontScale
-    fun startSession(tomorrow: Boolean = false) { sessionVm.start(cardMinMinutes(fontScale), tomorrow); overlay = Overlay.SESSION }
+    fun startSession(tomorrow: Boolean = false, focus: Long? = null) { sessionVm.start(cardMinMinutes(fontScale), tomorrow, focus); overlay = Overlay.SESSION }
     /** The app the block overlay intercepted; the end note offers to continue there (FR-PLN-12). */
     var returnPkg by rememberSaveable { mutableStateOf<String?>(null) }
     var setupStart by rememberSaveable { mutableStateOf(LockSetupStep.WHY) }
@@ -298,6 +298,8 @@ private fun App(
                     onSetUpLock = { setupStart = LockSetupStep.WHY; overlay = Overlay.LOCK_SETUP },
                     onDismissLockHint = todayVm::dismissLockHint,
                     onUncomplete = { t -> todayVm.uncomplete(t) },
+                    onPlanIn = { d -> startSession(tomorrow = d.tomorrow, focus = d.task.id) },
+                    onDismissDue = { d -> todayVm.dismissDue(d) },
                 ), onFirstRun = {
                     // D-87: first start (calendar access just granted on the welcome screen): the lock setup follows, once
                     val prefs = context.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)

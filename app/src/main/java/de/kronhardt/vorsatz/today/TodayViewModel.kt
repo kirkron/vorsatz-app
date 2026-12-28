@@ -52,6 +52,8 @@ data class TodayState(
     val lockHint: LockHint = LockHint.NONE,
     /** D-130: tasks done today without a block marked done, shown as ✓ at their completion time. */
     val doneWithoutBlock: List<de.kronhardt.vorsatz.data.TaskEntity> = emptyList(),
+    /** D-127: a task due today (or tomorrow, once tomorrow is pre-planned) that isn't in the plan: offer to plan it in. */
+    val due: DueOffer? = null,
 ) {
     private val byId by lazy { calendars.associateBy { it.id } }
     fun calendarOf(e: EventInstance): DeviceCalendar? = byId[e.calendarId]
@@ -263,6 +265,7 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
                 tomorrowPlanned = (getApplication<VorsatzApp>()).trigger.isPreplanned(day.plusDays(1)),
                 blocks = blocks.associateBy { it.eventId },
                 doneWithoutBlock = getApplication<VorsatzApp>().tasks.doneWithoutBlock(day, blocks),
+                due = dueOffer(day, blocks),
                 calibration = (getApplication<VorsatzApp>()).calibration.offer(),
                 serviceOffSince = _state.value.serviceOffSince ?: (getApplication<VorsatzApp>()).lock.takeServiceOffNotice(),
                 lockHint = lockHint(),
@@ -270,6 +273,29 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
         }.onFailure { e ->
             _state.value = _state.value.copy(loading = false, error = e.message ?: e.javaClass.simpleName)
         }
+    }
+
+    /**
+     * D-127: only once the day (or the next one) has a plan, so the plan misses it; before that the session ranks it
+     * first anyway. One-off tasks without a block on that day; "Not now" hides a task for that day.
+     */
+    private suspend fun dueOffer(day: LocalDate, blocks: List<de.kronhardt.vorsatz.data.PlannedBlockEntity>): DueOffer? {
+        val app = getApplication<VorsatzApp>()
+        val open = app.tasks.observeOpen().first().filter { it.recurrence() == de.kronhardt.vorsatz.tasks.Recurrence.None && !it.needsPlanning }
+        val hidden = prefs().getStringSet(KEY_DUE_HIDDEN, emptySet()).orEmpty()
+        fun pick(d: LocalDate, inPlan: Set<Long>) = open.firstOrNull { it.deadline == d && it.id !in inPlan && "$d:${it.id}" !in hidden }
+        if (planning.observeCompletedFor(day).first() != null) pick(day, blocks.mapTo(HashSet()) { it.taskId })?.let { return DueOffer(it, false) }
+        val next = day.plusDays(1)
+        if (app.trigger.isPreplanned(next)) pick(next, planning.blocksOn(next).mapTo(HashSet()) { it.taskId })?.let { return DueOffer(it, true) }
+        return null
+    }
+
+    fun dismissDue(d: DueOffer) = viewModelScope.launch {
+        val key = "${d.task.deadline}:${d.task.id}"
+        // only this and later days are kept, so the set doesn't grow
+        val keep = prefs().getStringSet(KEY_DUE_HIDDEN, emptySet()).orEmpty().filter { runCatching { !LocalDate.parse(it.substringBefore(':')).isBefore(_state.value.day) }.getOrDefault(false) }
+        prefs().edit().putStringSet(KEY_DUE_HIDDEN, (keep + key).toSet()).apply()
+        reload()
     }
 
     private fun prefs() = getApplication<VorsatzApp>().getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
@@ -299,8 +325,13 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
         const val KEY_BLOCKER_HINT_DISMISSED = "blocker_hint_dismissed"
         /** D-87: the lock setup was opened once on first run; it isn't forced again. */
         const val KEY_SETUP_OFFERED = "lock_setup_offered"
+        /** D-127: due-today offers set aside with "Not now" ("date:taskId"). */
+        const val KEY_DUE_HIDDEN = "due_offer_hidden"
     }
 }
+
+/** D-127: "‘X’ is due today: plan it in"; [tomorrow] = due on the pre-planned next day. */
+data class DueOffer(val task: de.kronhardt.vorsatz.data.TaskEntity, val tomorrow: Boolean)
 
 /** D-87: what Today says about the lock. */
 enum class LockHint { NONE, SET_UP, BLOCKER_OFF }
