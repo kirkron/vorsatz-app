@@ -44,6 +44,12 @@ data class EngineConfig(
     val weights: Weights = Weights(),
     /** The user's time zone, for calendar dates of instants (e.g. a task's creation day). */
     val zone: ZoneId = ZoneId.systemDefault(),
+    /** D-126: the moment of planning, for the recency bonus; null = no bonus (tests, the free-time prompt). */
+    val now: java.time.Instant? = null,
+    /** D-126: free minutes per coming day (from the calendar), for deadline pressure; missing days count as [Weights.freePerDayMin]. */
+    val freeByDay: Map<LocalDate, Long> = emptyMap(),
+    /** D-127: a task that must come first (a new deadline today or tomorrow, "Plan it in"). */
+    val focusTaskId: Long? = null,
 )
 
 /** Scoring constants in one place (§8.5 step 4). Same numbers as the prototype, so both rank alike. */
@@ -54,6 +60,8 @@ data class Weights(
     val planningWorkMin: Double = 120.0,
     val recurringDue: Double = 50.0,
     val recurringPerDayOverdue: Double = 10.0,
+    /** D-125: overdue points of a recurring task stop growing after this many days (+50 at most). */
+    val recurringOverdueCapDays: Long = 5,
     val recurringEarly: Double = 20.0,
     val agePerDay: Double = 0.5,
     val ageCapDays: Long = 30,
@@ -61,6 +69,13 @@ data class Weights(
     /** D-107: per completion in a row without a block (up to [unplannedCap]): habits done anyway yield to other tasks. */
     val perUnplanned: Double = 10.0,
     val unplannedCap: Int = 3,
+    /** D-126: deadline pressure = deadlineBase + pressurePerShare · (work ÷ free minutes until the deadline), capped at deadlineCap. */
+    val pressurePerShare: Double = 300.0,
+    /** D-126: free minutes assumed for a day the calendar wasn't read for. */
+    val freePerDayMin: Long = 600,
+    /** D-127: added recently (within [recentHours]) with a deadline today or tomorrow: up to this bonus, fading over [recentHours]. */
+    val recentBonus: Double = 60.0,
+    val recentHours: Long = 48,
 )
 
 enum class BlockKind { FULL, PLAN }
@@ -151,8 +166,8 @@ object Engine {
 
     /** D-103: the task should happen on [day]: recurring and due (or overdue), or a deadline within nofitDeadlineDays. */
     fun isDue(t: TaskEntity, day: LocalDate, c: EngineConfig): Boolean =
-        (t.recurrence() != Recurrence.None && t.nextDueDate != null && !t.nextDueDate.isAfter(day)) ||
-            (t.deadline != null && ChronoUnit.DAYS.between(day, t.deadline) <= c.nofitDeadlineDays)
+        if (t.recurrence() != Recurrence.None) t.nextDueDate != null && !t.nextDueDate.isAfter(day)     // D-125: no deadline of its own
+        else t.deadline != null && ChronoUnit.DAYS.between(day, t.deadline) <= c.nofitDeadlineDays
 
     /**
      * D-103: free time of the day outside the day window (the evening after it first, then the early morning), for
@@ -169,23 +184,47 @@ object Engine {
     fun score(t: TaskEntity, day: LocalDate, c: EngineConfig): Double? {
         val w = c.weights
         var s = 0.0
-        if (t.recurrence() != Recurrence.None) {
+        val recurring = t.recurrence() != Recurrence.None
+        if (recurring) {
             val due = t.nextDueDate ?: return null
             if (due.minusDays(t.leadDays.toLong()).isAfter(day)) return null
-            s += if (due.isAfter(day)) w.recurringEarly else w.recurringDue + ChronoUnit.DAYS.between(due, day) * w.recurringPerDayOverdue
+            // D-125: overdue points stop growing after a few days, so old chores don't crowd out every deadline
+            val late = ChronoUnit.DAYS.between(due, day).coerceIn(0, w.recurringOverdueCapDays)
+            s += if (due.isAfter(day)) w.recurringEarly else w.recurringDue + late * w.recurringPerDayOverdue
         }
-        t.deadline?.let { dl ->
-            val days = ChronoUnit.DAYS.between(day, dl).toDouble()
+        // D-125: a recurring task's timing is its due date; a deadline it was created with doesn't count
+        if (!recurring) t.deadline?.let { dl ->
+            val days = ChronoUnit.DAYS.between(day, dl)
             val work = if (t.needsPlanning) w.planningWorkMin else (t.leftMin ?: t.estimateMin ?: c.defaultEstimateMin).toDouble()
-            s += if (days <= 0) w.overdueDeadline else minOf(w.deadlineCap, work / maxOf(days, 0.5) / 2 + w.deadlineBase)
+            s += if (days <= 0) w.overdueDeadline else minOf(w.deadlineCap, w.deadlineBase + w.pressurePerShare * work / freeUntil(day, dl, c))
+            // D-127: just added with a deadline today or tomorrow: something came up, so it moves up (fading over 48 h)
+            c.now?.let { now ->
+                val hours = Duration.between(t.createdAt, now).toHours()
+                if (days <= 1 && hours in 0 until w.recentHours) s += w.recentBonus * (1 - hours.toDouble() / w.recentHours)
+            }
         }
         // the creation day in the user's zone: in UTC, a task added at 00:30 in Berlin would count as created yesterday
         val ageDays = ChronoUnit.DAYS.between(t.createdAt.atZone(c.zone).toLocalDate(), day).coerceIn(0, w.ageCapDays)
         s += ageDays * w.agePerDay
         // D-122: "Not today" no longer lowers the score; the third one within 14 days asks what's missing instead
         s -= minOf(t.unplannedStreak, w.unplannedCap) * w.perUnplanned
+        if (t.id == c.focusTaskId) s += FOCUS      // D-127: "Plan it in" puts it first
         return s
     }
+
+    /**
+     * D-126: free minutes from [day] up to the day before [deadline]. Days without calendar data count as
+     * [Weights.freePerDayMin], so without calendar data the pressure equals the old work ÷ days ÷ 2 rule.
+     * At least 1, so a full stretch gives the cap.
+     */
+    fun freeUntil(day: LocalDate, deadline: LocalDate, c: EngineConfig): Double {
+        var sum = 0.0
+        var d = day
+        while (d.isBefore(deadline)) { sum += (c.freeByDay[d] ?: c.weights.freePerDayMin).toDouble(); d = d.plusDays(1) }
+        return maxOf(sum, 1.0)
+    }
+
+    private const val FOCUS = 10_000.0
 
     // ---------------- placement ----------------
 

@@ -59,15 +59,20 @@ class TaskRepository(private val db: VorsatzDatabase, private val clock: Clock =
         val rec = d.toRecurrence()
         val estimate = if (d.needsPlanning == true) null else d.estimateMin
         val interval = (rec as? Recurrence.AfterCompletion)?.days
+        // D-125: a recurring task has no deadline of its own: a date given for it is when it is due next
+        val recurring = rec != Recurrence.None
+        val deadline = if (recurring) null else d.deadline
+        val deadlineTime = if (recurring) null else d.deadlineTime
+        fun firstDue() = if (recurring && d.deadline != null) Schedule.firstDue(rec, d.deadline) else Schedule.firstDue(rec, today)
         val id = if (editId == null) {
             dao.insert(
                 TaskEntity(
                     title = d.title.trim(), notes = d.notes.trim(), estimateMin = estimate,
-                    deadline = d.deadline, deadlineTime = d.deadlineTime, needsPlanning = d.needsPlanning == true,
+                    deadline = deadline, deadlineTime = deadlineTime, needsPlanning = d.needsPlanning == true,
                     firstStep = d.firstStep.trim(), prepForEventId = d.prepForEventId,
                     recurrenceKind = rec.kind(), rrule = (rec as? Recurrence.Fixed)?.rule?.toRRule(), intervalDays = interval,
                     baselineEstimateMin = estimate, baselineIntervalDays = interval,
-                    createdAt = Instant.now(clock), nextDueDate = Schedule.firstDue(rec, today),
+                    createdAt = Instant.now(clock), nextDueDate = firstDue(),
                 ),
             )
         } else {
@@ -78,10 +83,10 @@ class TaskRepository(private val db: VorsatzDatabase, private val clock: Clock =
             dao.update(
                 old.copy(
                     title = d.title.trim(), notes = d.notes.trim(), estimateMin = estimate,
-                    deadline = d.deadline, deadlineTime = d.deadlineTime, needsPlanning = d.needsPlanning == true,
+                    deadline = deadline, deadlineTime = deadlineTime, needsPlanning = d.needsPlanning == true,
                     firstStep = d.firstStep.trim(),
                     recurrenceKind = rec.kind(), rrule = (rec as? Recurrence.Fixed)?.rule?.toRRule(), intervalDays = interval,
-                    nextDueDate = if (recurrenceChanged) Schedule.firstDue(rec, today) else old.nextDueDate,
+                    nextDueDate = when { recurrenceChanged -> firstDue(); recurring && d.deadline != null -> d.deadline; else -> old.nextDueDate },
                     leadDays = if (recurrenceChanged) 0 else old.leadDays,
                     baselineEstimateMin = if (manualChange) estimate else old.baselineEstimateMin,
                     baselineIntervalDays = if (manualChange || recurrenceChanged) interval else old.baselineIntervalDays,
@@ -307,7 +312,9 @@ fun TaskDraft.toRecurrence(): Recurrence = when (repeat) {
 fun TaskEntity.toDraft(): TaskDraft {
     val r = recurrence()
     return TaskDraft(
-        title = title, needsPlanning = needsPlanning, estimateMin = estimateMin, deadline = deadline, deadlineTime = deadlineTime,
+        // D-125: for a recurring task the date shown and edited is when it is due next
+        title = title, needsPlanning = needsPlanning, estimateMin = estimateMin,
+        deadline = if (r != Recurrence.None) nextDueDate else deadline, deadlineTime = if (r != Recurrence.None) null else deadlineTime,
         repeat = when (r) { Recurrence.None -> RepeatKind.NONE; is Recurrence.Fixed -> RepeatKind.FIXED; is Recurrence.AfterCompletion -> RepeatKind.AFTER },
         fixedRule = (r as? Recurrence.Fixed)?.rule, afterDays = (r as? Recurrence.AfterCompletion)?.days ?: 3,
         firstStep = firstStep, notes = notes, prepForEventId = prepForEventId,

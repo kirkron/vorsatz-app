@@ -160,9 +160,10 @@ interface LockDao {
         PlannedBlockEntity::class, PlanningSessionEntity::class, SuggestionLogEntity::class,
         BlockRuleEntity::class, LockEventEntity::class,
     ],
-    version = 10,
+    version = 11,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 6, to = 7), AutoMigration(from = 7, to = 8), AutoMigration(from = 8, to = 9), AutoMigration(from = 9, to = 10, spec = VorsatzDatabase.FreshRejections::class)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 6, to = 7), AutoMigration(from = 7, to = 8), AutoMigration(from = 8, to = 9), AutoMigration(from = 9, to = 10, spec = VorsatzDatabase.FreshRejections::class),
+        AutoMigration(from = 10, to = 11, spec = VorsatzDatabase.RecurringWithoutDeadline::class)],
 )
 @TypeConverters(Converters::class)
 abstract class VorsatzDatabase : RoomDatabase() {
@@ -173,6 +174,13 @@ abstract class VorsatzDatabase : RoomDatabase() {
     /** D-122: v10 adds the "what helps" fields; the old rejection counts start fresh (the rule that used them is gone). */
     class FreshRejections : androidx.room.migration.AutoMigrationSpec {
         override fun onPostMigrate(db: androidx.sqlite.db.SupportSQLiteDatabase) { db.execSQL("UPDATE tasks SET rejectedCount = 0") }
+    }
+
+    /** D-125: v11: recurring tasks lose the deadline they were created with (their due date is their timing). */
+    class RecurringWithoutDeadline : androidx.room.migration.AutoMigrationSpec {
+        override fun onPostMigrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+            db.execSQL("UPDATE tasks SET deadline = NULL, deadlineTime = NULL WHERE recurrenceKind != 'NONE'")
+        }
     }
 
     companion object {
