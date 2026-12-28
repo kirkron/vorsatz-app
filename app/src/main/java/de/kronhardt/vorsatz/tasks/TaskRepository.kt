@@ -132,6 +132,29 @@ class TaskRepository(private val db: VorsatzDatabase, private val clock: Clock =
     }
 
     /**
+     * D-130: takes back a completion from Today's ✓ entry, like [reopen], and returns what Undo needs to complete it again.
+     */
+    suspend fun uncomplete(id: Long): UndoSnapshot? = db.withTransaction {
+        val t = dao.get(id) ?: return@withTransaction null
+        val parent = t.parentId?.let { dao.get(it) }?.takeIf { it.status == TaskStatus.DONE }
+        val lastOcc = if (t.recurrence() != Recurrence.None) dao.occurrences(id).lastOrNull() else null
+        reopen(id)
+        UndoSnapshot(tasksBefore = listOfNotNull(t, parent), occurrencesBefore = listOfNotNull(lastOcc))
+    }
+
+    /** D-130: done today without a block of today that's marked done: Today shows them at their completion time. */
+    suspend fun doneWithoutBlock(day: LocalDate, blocks: List<de.kronhardt.vorsatz.data.PlannedBlockEntity>): List<TaskEntity> {
+        val from = day.atStartOfDay(clock.zone).toInstant()
+        val doneBlocks = blocks.filter { it.outcome == de.kronhardt.vorsatz.data.BlockOutcome.DONE }.map { it.taskId }.toSet()
+        // a parent closed by its last subtask isn't an entry of its own
+        // D-128: after midnight the day isn't over yet, so what's done since midnight still belongs to it
+        val to = maxOf(day.plusDays(1).atStartOfDay(clock.zone).toInstant(), Instant.now(clock).plusSeconds(1))
+        return dao.completedBetween(from, to)
+            .filter { it.id !in doneBlocks && (it.recurrence() != Recurrence.None || it.status == TaskStatus.DONE) }
+            .filterNot { t -> t.parentId == null && dao.children(t.id).isNotEmpty() }
+    }
+
+    /**
      * Breakdown (FR-TSK-3): the subtasks of a needs-planning task. They inherit the parent's deadline; the parent
      * loses the needs-planning flag and completes automatically once all subtasks are done.
      */

@@ -10,6 +10,10 @@
     <string name="evening_card_title">Morgen schon heute Abend planen?</string>
     <string name="evening_card_body">Dann braucht der Morgen nur einen kurzen Blick.</string>
     <string name="evening_card_done">Morgen ist geplant</string>
+    <!-- D-128: nach Mitternacht, bevor der Tag begonnen hat, nennt die Karte den kommenden Tag (%1$s = Wochentag) -->
+    <string name="evening_plan_day">%1$s planen</string>
+    <string name="evening_card_title_day">%1$s schon jetzt planen?</string>
+    <string name="evening_card_done_day">%1$s ist geplant</string>
     <string name="evening_card_done_body">Der Morgen wird ein kurzer Blick.</string>
     <string name="evening_card_change">Erneut planen</string>
 

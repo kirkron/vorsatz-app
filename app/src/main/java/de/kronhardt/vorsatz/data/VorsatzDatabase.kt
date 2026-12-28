@@ -23,6 +23,10 @@ interface TaskDao {
     @Query("SELECT * FROM tasks WHERE id = :id")
     suspend fun get(id: Long): TaskEntity?
 
+    /** D-130: tasks whose last completion lies in [from, to) (Today's ✓ entries). */
+    @Query("SELECT * FROM tasks WHERE lastCompletedAt >= :from AND lastCompletedAt < :to ORDER BY lastCompletedAt")
+    suspend fun completedBetween(from: java.time.Instant, to: java.time.Instant): List<TaskEntity>
+
     @Query("SELECT * FROM tasks WHERE parentId = :parentId")
     suspend fun children(parentId: Long): List<TaskEntity>
 

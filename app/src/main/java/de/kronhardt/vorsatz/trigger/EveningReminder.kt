@@ -62,7 +62,7 @@ object EveningReminder {
 
     fun show(context: Context, reask: Boolean) {
         val app = context.applicationContext as VorsatzApp
-        val tomorrow = LocalDate.now().plusDays(1)
+        val tomorrow = app.trigger.planningDay().plusDays(1)      // D-128
         if (app.trigger.isPreplanned(tomorrow) || app.trigger.doneDay == tomorrow) return
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         val nm = context.getSystemService(NotificationManager::class.java)

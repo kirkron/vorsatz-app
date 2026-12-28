@@ -126,7 +126,7 @@ private fun Agenda(state: TodayState, dateText: String, a: TodayActions) {
         item { PlanCard(state, a.onPlan) }
         if (state.eveningOffer) item { EveningCard(state, a.onPlanTomorrow) }
         state.calibration?.let { o -> item { CalibrationCard(o, a) } }
-        if (state.events.isEmpty()) item {
+        if (state.events.isEmpty() && state.doneWithoutBlock.isEmpty()) item {
             Text(
                 stringResource(R.string.today_empty), style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 24.dp),
@@ -147,11 +147,20 @@ private fun Agenda(state: TodayState, dateText: String, a: TodayActions) {
                 }
             }
         }
-        items(timed, key = { it.instanceKey }) { e ->
-            val block = state.blocks[e.eventId]
-            EventRow(e, time, planned = e.eventId in state.plannedEventIds, block = block,
-                onTap = { if (block != null) editing = block else eventTap = e.instanceKey },
-                onCheck = { block?.let(a.onCheck) })
+        // D-130: tasks done without a block sit between the events at the time they were done
+        val rows: List<Any> = (timed + state.doneWithoutBlock).sortedBy { r ->
+            if (r is EventInstance) r.begin else (r as de.kronhardt.vorsatz.data.TaskEntity).lastCompletedAt
+        }
+        items(rows, key = { r -> if (r is EventInstance) r.instanceKey else "done-" + (r as de.kronhardt.vorsatz.data.TaskEntity).id }) { r ->
+            if (r is EventInstance) {
+                val block = state.blocks[r.eventId]
+                EventRow(r, time, planned = r.eventId in state.plannedEventIds, block = block,
+                    onTap = { if (block != null) editing = block else eventTap = r.instanceKey },
+                    onCheck = { block?.let(a.onCheck) })
+            } else {
+                val t = r as de.kronhardt.vorsatz.data.TaskEntity
+                DoneRow(t, time, onTap = { a.onOpenTask(t.id) }, onUncheck = { a.onUncomplete(t) })
+            }
         }
     }
 }
@@ -217,6 +226,31 @@ private fun EventRow(
     }
 }
 
+/** D-130: a task done today without a block, at its completion time; the ✓ takes it back. */
+@Composable
+private fun DoneRow(t: de.kronhardt.vorsatz.data.TaskEntity, time: (Instant) -> String, onTap: () -> Unit, onUncheck: () -> Unit) {
+    val at = t.lastCompletedAt ?: return
+    val shape = RoundedCornerShape(12.dp)
+    val sub = stringResource(R.string.today_done_at, time(at))
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+        Text(time(at), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.width(scaledWithFont(52.dp)).padding(top = 12.dp))
+        Column(
+            Modifier.weight(1f).clip(shape).border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape).clickable(onClick = onTap)
+                .padding(horizontal = 12.dp, vertical = 10.dp)
+                .semantics(mergeDescendants = true) { contentDescription = t.title + ", " + sub },
+        ) {
+            Text(t.title, style = MaterialTheme.typography.titleSmall, textDecoration = TextDecoration.LineThrough,
+                maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        IconButton(onClick = onUncheck, modifier = Modifier.padding(top = 4.dp)) {
+            Icon(painterResource(R.drawable.ic_check_circle), contentDescription = stringResource(R.string.today_undo_done_cd, t.title),
+                tint = MaterialTheme.colorScheme.primary)
+        }
+    }
+}
+
 /** Callbacks of the Today tab. */
 data class TodayActions(
     val onPlan: () -> Unit,
@@ -236,6 +270,8 @@ data class TodayActions(
     /** D-87 */
     val onSetUpLock: () -> Unit = {},
     val onDismissLockHint: () -> Unit = {},
+    /** D-130 */
+    val onUncomplete: (de.kronhardt.vorsatz.data.TaskEntity) -> Unit = {},
 )
 
 /** Tapping a calendar event on Today: when and where, "I can plan during this" (D-105), and open it in the calendar. */
@@ -443,11 +479,21 @@ private fun EveningCard(state: TodayState, onPlanTomorrow: () -> Unit) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(painterResource(R.drawable.ic_nights), null, Modifier.padding(end = 8.dp))
-                Text(stringResource(if (state.tomorrowPlanned) R.string.evening_card_done else R.string.evening_card_title), style = MaterialTheme.typography.titleMedium)
+                // D-128: after midnight "tomorrow" is ambiguous, so the card names the day
+                val wd = state.afterMidnight.takeIf { it }?.let { state.day.plusDays(1).dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault()) }
+                Text(when {
+                    wd != null && state.tomorrowPlanned -> stringResource(R.string.evening_card_done_day, wd)
+                    wd != null -> stringResource(R.string.evening_card_title_day, wd)
+                    state.tomorrowPlanned -> stringResource(R.string.evening_card_done)
+                    else -> stringResource(R.string.evening_card_title)
+                }, style = MaterialTheme.typography.titleMedium)
             }
             Text(stringResource(if (state.tomorrowPlanned) R.string.evening_card_done_body else R.string.evening_card_body), style = MaterialTheme.typography.bodyMedium)
             if (state.tomorrowPlanned) FilledTonalButton(onClick = onPlanTomorrow) { Text(stringResource(R.string.evening_card_change) ) }
-            else Button(onClick = onPlanTomorrow) { Text(stringResource(R.string.evening_plan)) }
+            else Button(onClick = onPlanTomorrow) {
+                Text(if (state.afterMidnight) stringResource(R.string.evening_plan_day,
+                    state.day.plusDays(1).dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault())) else stringResource(R.string.evening_plan))
+            }
         }
     }
 }

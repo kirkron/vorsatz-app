@@ -42,12 +42,16 @@ data class TodayState(
     /** Evening (from 17:00, FR-PLN-10): offer to plan tomorrow. */
     val eveningOffer: Boolean = false,
     val tomorrowPlanned: Boolean = false,
+    /** D-128: the date has changed, but [day] (the day before) hasn't ended yet. */
+    val afterMidnight: Boolean = false,
     /** Vorsatz's blocks of today by calendar event id: tappable to the task, completable here. */
     val blocks: Map<Long, de.kronhardt.vorsatz.data.PlannedBlockEntity> = emptyMap(),
     /** FR-MON-3: a calibration factor to offer, if any. */
     val calibration: de.kronhardt.vorsatz.monitor.Calibration.Offer? = null,
     /** D-87: the lock isn't set up yet, or set up but the blocker isn't running (e.g. after a reinstall / import). */
     val lockHint: LockHint = LockHint.NONE,
+    /** D-130: tasks done today without a block marked done, shown as ✓ at their completion time. */
+    val doneWithoutBlock: List<de.kronhardt.vorsatz.data.TaskEntity> = emptyList(),
 ) {
     private val byId by lazy { calendars.associateBy { it.id } }
     fun calendarOf(e: EventInstance): DeviceCalendar? = byId[e.calendarId]
@@ -217,6 +221,20 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
         watching = viewModelScope.launch {
             repo.changes().collect { reload() }
         }
+        // D-130: a task completed in Tasks, a check-in answered from the notification or a re-plan shows here at once
+        viewModelScope.launch {
+            getApplication<VorsatzApp>().database.invalidationTracker
+                .createFlow("tasks", "planned_blocks", "planning_sessions", "occurrences", emitInitialState = false)
+                .collect { reload() }
+        }
+    }
+
+    /** D-130: the ✓ of a task done without a block: takes the completion back (Undo completes it again). */
+    fun uncomplete(task: de.kronhardt.vorsatz.data.TaskEntity) = viewModelScope.launch {
+        val app = getApplication<VorsatzApp>()
+        val snap = app.tasks.uncomplete(task.id) ?: return@launch
+        reload()
+        _events.emit(Event.Snack(app.getString(R.string.snack_uncompleted, task.title)) { viewModelScope.launch { app.tasks.undo(snap); reload() } })
     }
 
     /** Called on every resume: picks up a new day after midnight and any time-zone change. */
@@ -226,12 +244,13 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
 
     suspend fun reload() {
         val zone = ZoneId.systemDefault()
-        val day = LocalDate.now(zone)
+        val day = getApplication<VorsatzApp>().trigger.planningDay()     // D-128: after midnight still the day before
         runCatching {
             val (from, to) = DayWindow.queryRange(day, zone)
             repo.calendars() to DayWindow.forDay(repo.instances(from, to), day, zone)
         }.onSuccess { (cals, events) ->
             val durations = planning.recentDurations(14)
+            val blocks = planning.blocksOn(day)
             _state.value = TodayState(
                 loading = false, day = day, zone = zone, calendars = cals, events = events,
                 plannedToday = planning.observeCompletedFor(day).first(),
@@ -239,9 +258,11 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
                 plannedEventIds = planning.observeScheduledEventIds().first().toSet(),
                 locked = (getApplication<VorsatzApp>()).lock.isBlocking(),
                 nextLock = (getApplication<VorsatzApp>()).trigger.scheduled,
-                eveningOffer = !java.time.LocalTime.now(zone).isBefore(EVENING_FROM),
+                eveningOffer = !java.time.LocalTime.now(zone).isBefore(EVENING_FROM) || LocalDate.now(zone) != day,
+                afterMidnight = LocalDate.now(zone) != day,
                 tomorrowPlanned = (getApplication<VorsatzApp>()).trigger.isPreplanned(day.plusDays(1)),
-                blocks = planning.blocksOn(day).associateBy { it.eventId },
+                blocks = blocks.associateBy { it.eventId },
+                doneWithoutBlock = getApplication<VorsatzApp>().tasks.doneWithoutBlock(day, blocks),
                 calibration = (getApplication<VorsatzApp>()).calibration.offer(),
                 serviceOffSince = _state.value.serviceOffSince ?: (getApplication<VorsatzApp>()).lock.takeServiceOffNotice(),
                 lockHint = lockHint(),

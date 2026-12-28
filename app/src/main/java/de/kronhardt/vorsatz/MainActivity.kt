@@ -297,6 +297,7 @@ private fun App(
                     onAnswer = todayVm::answer,
                     onSetUpLock = { setupStart = LockSetupStep.WHY; overlay = Overlay.LOCK_SETUP },
                     onDismissLockHint = todayVm::dismissLockHint,
+                    onUncomplete = { t -> todayVm.uncomplete(t) },
                 ), onFirstRun = {
                     // D-87: first start (calendar access just granted on the welcome screen): the lock setup follows, once
                     val prefs = context.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)

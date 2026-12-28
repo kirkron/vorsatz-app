@@ -88,11 +88,28 @@ object TriggerPlanner {
     fun eveningReminder(starts: List<LocalTime>): LocalTime {
         val last = starts.takeLast(7)
         if (last.size < 3) return LocalTime.of(20, 0)
-        val mins = last.map { it.toSecondOfDay() / 60 }.sorted()
+        // D-128: a start after midnight is a late evening, not an early one (00:25 sorts after 23:30)
+        val mins = last.map { it.toSecondOfDay() / 60 }.map { if (it < NIGHT_END.toSecondOfDay() / 60) it + 24 * 60 else it }.sorted()
         val m = if (mins.size % 2 == 1) mins[mins.size / 2] else (mins[mins.size / 2 - 1] + mins[mins.size / 2]) / 2
         val r = ((m + 2) / 5 * 5).coerceIn(17 * 60, 23 * 60)
         return LocalTime.of(r / 60, r % 60)
     }
 
     val WEEKDAYS: List<DayOfWeek> = DayOfWeek.entries
+
+    /** D-128: until this time (or the day's lock, if earlier) the night still belongs to the day before. */
+    val NIGHT_END: LocalTime = LocalTime.of(4, 0)
+
+    /**
+     * D-128: the day Vorsatz plans for and shows as "today". After midnight the date has changed, but the day hasn't
+     * begun: until [NIGHT_END] (or the day's lock [lockAt], if that comes first) it is still the day before, unless the
+     * new date's lock already fired or it was already planned. So "Plan tomorrow" at 00:25 plans the coming morning.
+     */
+    fun planningDay(now: java.time.ZonedDateTime, lockAt: java.time.ZonedDateTime?, firedDay: LocalDate?, doneDay: LocalDate?): LocalDate {
+        val date = now.toLocalDate()
+        if (firedDay == date || doneDay == date) return date
+        var end = now.with(NIGHT_END)
+        if (lockAt != null && lockAt.toLocalDate() == date && lockAt.isBefore(end)) end = lockAt
+        return if (now.isBefore(end)) date.minusDays(1) else date
+    }
 }

@@ -92,7 +92,7 @@ class TasksViewModel(app: Application) : AndroidViewModel(app) {
      * is asked if something can learn from it (a recurring task, or an estimate for calibration).
      */
     fun complete(id: Long) = viewModelScope.launch {
-        val block = app.database.planning().blocksOn(LocalDate.now())
+        val block = app.database.planning().blocksOn(app.trigger.planningDay())
             .firstOrNull { it.taskId == id && it.kind == "FULL" && it.outcome.open() }
         if (block != null) {
             val before = repo.get(id)
@@ -111,7 +111,7 @@ class TasksViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun partly(id: Long) = viewModelScope.launch {
         val t = repo.get(id) ?: return@launch
-        val block = app.database.planning().blocksOn(LocalDate.now())
+        val block = app.database.planning().blocksOn(app.trigger.planningDay())
             .firstOrNull { it.taskId == id && it.kind == "FULL" && it.outcome.open() }
         val event = if (block != null) {
             app.checkIns.answer(block.id, de.kronhardt.vorsatz.data.BlockOutcome.PARTIAL)

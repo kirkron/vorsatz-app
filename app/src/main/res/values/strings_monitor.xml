@@ -36,6 +36,9 @@
     <!-- Today (M7 feedback) -->
     <string name="snack_checked">“%1$s” done.</string>
     <string name="today_undo_done_cd">%1$s is done. Tap to take it back.</string>
+    <!-- D-130: Today's entry for a task done without a block -->
+    <string name="today_done_at">done at %1$s</string>
+    <string name="snack_uncompleted">“%1$s” is open again.</string>
     <string name="meta_carried">carried over</string>
     <string name="not_today_cd">Not today: %1$s</string>
     <string name="add_cd">Add %1$s</string>

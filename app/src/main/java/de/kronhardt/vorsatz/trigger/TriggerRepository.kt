@@ -58,6 +58,10 @@ class TriggerRepository(private val context: Context, private val lock: LockRepo
     val preplannedDay: LocalDate? get() = day(K_PREPLANNED)
     fun isPreplanned(d: LocalDate) = preplannedDay == d
 
+    /** D-128: the day that "today" means right now (the day before until the night is over), see [TriggerPlanner.planningDay]. */
+    fun planningDay(now: java.time.ZonedDateTime = java.time.ZonedDateTime.now(zone())): LocalDate =
+        TriggerPlanner.planningDay(now, scheduled?.at?.atZone(now.zone), firedDay, doneDay)
+
     /** A session for [d] completed (FR-LCK-6 counterpart): no lock that day any more. */
     fun markDone(d: LocalDate) { setDay(K_DONE, d); reschedule() }
     fun markPreplanned(d: LocalDate) { setDay(K_PREPLANNED, d) }

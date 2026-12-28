@@ -138,7 +138,7 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
     /** A running, unfinished session for the same target day (today, or tomorrow when planning in the evening). */
     fun active(tomorrow: Boolean): Boolean {
         val u = _ui.value
-        val target = LocalDate.now(u.zone).plusDays(if (tomorrow) 1 else 0)
+        val target = vapp.trigger.planningDay().plusDays(if (tomorrow) 1 else 0)
         return sessionId != null && u.step != SessionStep.DONE && u.day == target && u.evening == tomorrow
     }
 
@@ -152,7 +152,8 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         if (active(tomorrow)) return
         val zone = ZoneId.systemDefault()
         val now = Instant.now()
-        val day = LocalDate.now(zone).plusDays(if (tomorrow) 1 else 0)
+        // D-128: "tomorrow" is the day after the planning day, so at 00:25 it is the coming morning, not the day after
+        val day = vapp.trigger.planningDay().plusDays(if (tomorrow) 1 else 0)
         // FR-MON-3: the calibration factor, only once the user accepted it
         val config = EngineConfig(visualMinMin = visualMinMin, calibration = vapp.calibration.applied, zone = zone)
         startedAt = now
