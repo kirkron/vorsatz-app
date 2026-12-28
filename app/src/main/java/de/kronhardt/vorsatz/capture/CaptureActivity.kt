@@ -40,7 +40,7 @@ class CaptureActivity : ComponentActivity() {
                     TaskTunnelScreen(
                         vm = vm, state = state, today = LocalDate.now(),
                         onClose = { finish() },
-                        onSaved = { Toast.makeText(this, R.string.snack_saved, Toast.LENGTH_SHORT).show(); finish() },
+                        onSaved = { _, _ -> Toast.makeText(this, R.string.snack_saved, Toast.LENGTH_SHORT).show(); finish() },
                         onDelete = null,
                     )
                 }

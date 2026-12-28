@@ -106,7 +106,7 @@ fun TaskTunnelScreen(
     state: TunnelState,
     today: LocalDate,
     onClose: () -> Unit,
-    onSaved: (edited: Boolean) -> Unit,
+    onSaved: (edited: Boolean, id: Long) -> Unit,
     onDelete: ((Long, String) -> Unit)?,
 ) {
     val snackbar = remember { SnackbarHostState() }
@@ -451,7 +451,7 @@ private fun Summary(s: TunnelState, vm: TaskEditorViewModel, today: LocalDate) {
 }
 
 @Composable
-private fun BottomBar(s: TunnelState, vm: TaskEditorViewModel, onSaved: (Boolean) -> Unit) {
+private fun BottomBar(s: TunnelState, vm: TaskEditorViewModel, onSaved: (Boolean, Long) -> Unit) {
     val d = s.draft
     val index = TunnelLogic.steps(d).indexOf(s.step)
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

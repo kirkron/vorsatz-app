@@ -165,7 +165,8 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         val recheck = !tomorrow && vapp.trigger.isPreplanned(day)
         undos.clear()
         _ui.value = SessionUi(loading = true, day = day, zone = zone, now = now, config = config, evening = tomorrow,
-            step = if (recheck) SessionStep.RECHECK else SessionStep.TODAY)
+            // D-132: "Plan it in" is already a change to the plan, so the "Still fine?" question is skipped
+            step = if (recheck && focusTaskId == null) SessionStep.RECHECK else SessionStep.TODAY)
         watching?.cancel()
         viewModelScope.launch {
             reconcile(zone)

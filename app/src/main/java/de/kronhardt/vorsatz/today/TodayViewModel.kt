@@ -54,6 +54,8 @@ data class TodayState(
     val doneWithoutBlock: List<de.kronhardt.vorsatz.data.TaskEntity> = emptyList(),
     /** D-127: a task due today (or tomorrow, once tomorrow is pre-planned) that isn't in the plan: offer to plan it in. */
     val due: DueOffer? = null,
+    /** D-132: asked right after saving a task (dialog), see askAfterSave */
+    val ask: DueOffer? = null,
 ) {
     private val byId by lazy { calendars.associateBy { it.id } }
     fun calendarOf(e: EventInstance): DeviceCalendar? = byId[e.calendarId]
@@ -266,6 +268,7 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
                 blocks = blocks.associateBy { it.eventId },
                 doneWithoutBlock = getApplication<VorsatzApp>().tasks.doneWithoutBlock(day, blocks),
                 due = dueOffer(day, blocks),
+                ask = _state.value.ask,
                 calibration = (getApplication<VorsatzApp>()).calibration.offer(),
                 serviceOffSince = _state.value.serviceOffSince ?: (getApplication<VorsatzApp>()).lock.takeServiceOffNotice(),
                 lockHint = lockHint(),
@@ -279,16 +282,24 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
      * D-127: only once the day (or the next one) has a plan, so the plan misses it; before that the session ranks it
      * first anyway. One-off tasks without a block on that day; "Not now" hides a task for that day.
      */
-    private suspend fun dueOffer(day: LocalDate, blocks: List<de.kronhardt.vorsatz.data.PlannedBlockEntity>): DueOffer? {
+    private suspend fun dueOffer(day: LocalDate, blocks: List<de.kronhardt.vorsatz.data.PlannedBlockEntity>, onlyId: Long? = null): DueOffer? {
         val app = getApplication<VorsatzApp>()
-        val open = app.tasks.observeOpen().first().filter { it.recurrence() == de.kronhardt.vorsatz.tasks.Recurrence.None && !it.needsPlanning }
-        val hidden = prefs().getStringSet(KEY_DUE_HIDDEN, emptySet()).orEmpty()
+        val open = app.tasks.observeOpen().first().filter { it.recurrence() == de.kronhardt.vorsatz.tasks.Recurrence.None && !it.needsPlanning && (onlyId == null || it.id == onlyId) }
+        val hidden = if (onlyId != null) emptySet() else prefs().getStringSet(KEY_DUE_HIDDEN, emptySet()).orEmpty()
         fun pick(d: LocalDate, inPlan: Set<Long>) = open.firstOrNull { it.deadline == d && it.id !in inPlan && "$d:${it.id}" !in hidden }
         if (planning.observeCompletedFor(day).first() != null) pick(day, blocks.mapTo(HashSet()) { it.taskId })?.let { return DueOffer(it, false) }
         val next = day.plusDays(1)
         if (app.trigger.isPreplanned(next)) pick(next, planning.blocksOn(next).mapTo(HashSet()) { it.taskId })?.let { return DueOffer(it, true) }
         return null
     }
+
+    /** D-132: a task just saved with a deadline the plan misses gets the "Plan it in" question at once, not only on Today. */
+    fun askAfterSave(id: Long) = viewModelScope.launch {
+        val day = getApplication<VorsatzApp>().trigger.planningDay()
+        _state.value = _state.value.copy(ask = runCatching { dueOffer(day, planning.blocksOn(day), onlyId = id) }.getOrNull())
+    }
+
+    fun closeAsk() { _state.value = _state.value.copy(ask = null) }
 
     fun dismissDue(d: DueOffer) = viewModelScope.launch {
         val key = "${d.task.deadline}:${d.task.id}"

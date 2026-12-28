@@ -52,14 +52,14 @@ class TaskEditorViewModel(app: Application) : AndroidViewModel(app) {
 
     fun jumpTo(step: Step) = update { TunnelLogic.jumpTo(it, step) }
 
-    fun save(onDone: (edited: Boolean) -> Unit) {
+    fun save(onDone: (edited: Boolean, id: Long) -> Unit) {
         val s = _state.value
         if (!TunnelLogic.canSave(s)) return
         viewModelScope.launch {
-            repo.save(s.draft, s.editId)
+            val id = repo.save(s.draft, s.editId)
             copiedThisSession.clear()          // now referenced by the task
             sessionKey = null
-            onDone(s.editId != null)
+            onDone(s.editId != null, id)
         }
     }
 

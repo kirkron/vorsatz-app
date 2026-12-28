@@ -205,6 +205,18 @@ private fun App(
         }
     }
 
+    // D-132: a task just saved that today's (or a pre-planned tomorrow's) plan misses: ask at once
+    val asked by todayVm.state.collectAsStateWithLifecycle()
+    asked.ask?.let { d ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { todayVm.closeAsk() },
+            title = { Text(stringResource(if (d.tomorrow) R.string.due_card_tomorrow else R.string.due_card_today, d.task.title)) },
+            confirmButton = { androidx.compose.material3.Button(onClick = { todayVm.closeAsk(); startSession(tomorrow = d.tomorrow, focus = d.task.id) }) {
+                Text(stringResource(if (d.tomorrow) R.string.due_card_add_tomorrow else R.string.due_card_plan_in)) } },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { todayVm.closeAsk(); todayVm.dismissDue(d) }) { Text(stringResource(R.string.due_card_not_now)) } },
+        )
+    }
+
     when (overlay) {
         Overlay.BREAKDOWN -> {
             de.kronhardt.vorsatz.tasks.BreakdownScreen(
@@ -230,7 +242,7 @@ private fun App(
             TaskTunnelScreen(
                 vm = editorVm, state = state, today = tasksVm.today(),
                 onClose = { back() },
-                onSaved = { edited -> back(); if (!editorFromSession) tasksVm.announceSaved(edited) },
+                onSaved = { edited, id -> back(); if (!editorFromSession) { tasksVm.announceSaved(edited); todayVm.askAfterSave(id) } },
                 onDelete = { id, title -> overlay = Overlay.NONE; tasksVm.delete(id, title) },
             )
             return
