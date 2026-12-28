@@ -199,7 +199,8 @@ tap("Tap again to confirm")
 expect("Tomorrow, and the same day further out")
 
 step("prep task from foresight opens the tunnel prefilled, discard returns to the session")
-tap("Add a prep task for E2E_Board")
+tap("What to do about E2E_Board")       # D-129: the menu next to an appointment
+tap("Prep task")
 expect("What do you want to get done?")
 expect("Prepare: E2E_Board")
 shot("m4_11_prep")

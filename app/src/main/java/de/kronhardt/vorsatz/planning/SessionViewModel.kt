@@ -45,7 +45,8 @@ import java.time.ZoneId
 enum class SessionStep { YESTERDAY, RECHECK, TODAY, MINIMAL, FORESIGHT, DONE }
 
 /** One section of the foresight screen (FR-PLN-7). */
-data class ForesightDay(val offsetDays: Int, val date: LocalDate, val events: List<EventInstance>, val due: List<TaskEntity>)
+data class ForesightDay(val offsetDays: Int, val date: LocalDate, val events: List<EventInstance>, val due: List<TaskEntity>,
+                        /** D-129: a lighter day around this appointment. */ val lightFor: String? = null)
 
 /** Minimal mode's answer (FR-PLN-9): not chosen yet, "nothing today", or one task. */
 sealed interface MinimalPick { data object None : MinimalPick; data class Task(val id: Long) : MinimalPick }
@@ -83,6 +84,8 @@ data class SessionUi(
     val written: Int = 0,
     /** D-114: the learned number of suggestions for this session (stated on screen); null = the default. */
     val pace: de.kronhardt.vorsatz.engine.Pace.Result? = null,
+    /** D-129: this day is a lighter day around this appointment (fewer suggestions). */
+    val lightFor: String? = null,
     val result: TodayResult? = null,
     val writeTargets: List<DeviceCalendar> = emptyList(),
     val error: String? = null,
@@ -138,7 +141,7 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
     /** A running, unfinished session for the same target day (today, or tomorrow when planning in the evening). */
     fun active(tomorrow: Boolean): Boolean {
         val u = _ui.value
-        val target = LocalDate.now(u.zone).plusDays(if (tomorrow) 1 else 0)
+        val target = vapp.trigger.planningDay().plusDays(if (tomorrow) 1 else 0)
         return sessionId != null && u.step != SessionStep.DONE && u.day == target && u.evening == tomorrow
     }
 
@@ -148,13 +151,15 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
      * Starts a session for today, or keeps the running one. [visualMinMin] = minutes a suggestion card needs on
      * screen at the current font scale (D-31).
      */
-    fun start(visualMinMin: Long, tomorrow: Boolean = false) {
-        if (active(tomorrow)) return
+    fun start(visualMinMin: Long, tomorrow: Boolean = false, focusTaskId: Long? = null) {
+        if (active(tomorrow) && focusTaskId == null) return
         val zone = ZoneId.systemDefault()
         val now = Instant.now()
-        val day = LocalDate.now(zone).plusDays(if (tomorrow) 1 else 0)
+        // D-128: "tomorrow" is the day after the planning day, so at 00:25 it is the coming morning, not the day after
+        val day = vapp.trigger.planningDay().plusDays(if (tomorrow) 1 else 0)
         // FR-MON-3: the calibration factor, only once the user accepted it
-        val config = EngineConfig(visualMinMin = visualMinMin, calibration = vapp.calibration.applied, zone = zone)
+        // D-127: [focusTaskId] = "Plan it in" from Today; it is suggested first
+        var config = EngineConfig(visualMinMin = visualMinMin, calibration = vapp.calibration.applied, zone = zone, now = now, focusTaskId = focusTaskId)
         startedAt = now
         // the morning after evening pre-planning starts with the re-check (FR-PLN-10)
         val recheck = !tomorrow && vapp.trigger.isPreplanned(day)
@@ -172,13 +177,18 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
                 else -> SessionMode.NORMAL
             }
             if (tomorrow) vapp.trigger.recordEveningStart(now.atZone(zone).toLocalTime())   // FR-PLN-13 learning
-            sessionId = db.planning().insertSession(PlanningSessionEntity(forDate = day, startedAt = now, mode = mode))
+            // the app was closed mid-session (or restarted): pick the open one up again rather than leave it dangling
+            val open = db.planning().openSession(day, mode, now.minus(Duration.ofMinutes(SESSION_RESUME_MIN)))
+            if (open != null) startedAt = open.startedAt
+            sessionId = open?.id ?: db.planning().insertSession(PlanningSessionEntity(forDate = day, startedAt = now, mode = mode))
             val events = loadDay(day, zone)
             snapshot = SnapshotDiff.of(events)
             val tasks = vapp.tasks.observeOpen().first().associateBy { it.id }
             val dayBlocks = db.planning().blocksOn(day)
             val scheduled = dayBlocks.mapTo(HashSet()) { it.taskId }
             val cals = calendarRepo.calendars()
+            // D-126: free time of the coming weeks, so a deadline weighs by how much room is left before it
+            config = config.copy(freeByDay = freeByDay(day, zone, now, config))
             val window = Engine.window(day, zone, now, config)
             val fullDay = config.copy(dayStart = java.time.LocalTime.MIDNIGHT, dayEnd = java.time.LocalTime.MIDNIGHT)
             val s = _ui.value.copy(
@@ -210,6 +220,10 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
                 withCommitted = withCommitted.copy(pace = pace, config = config.copy(
                     maxSuggestions = maxOf(1, pace.count - already), suggestBudgetMin = maxOf(30L, pace.budgetMin - usedMin)))
             }
+            // D-129: a lighter day set in the look-ahead: half the suggestions, at least one
+            val light = LightDays(getApplication()).reason(day)
+            if (light != null) withCommitted = withCommitted.copy(lightFor = light, config = withCommitted.config.let { c ->
+                c.copy(maxSuggestions = LightDays.lighter(c.maxSuggestions), suggestBudgetMin = c.suggestBudgetMin?.let { maxOf(30L, it / 2) }) })
             _ui.value = withCommitted.copy(
                 plan = PlanOps.initial(withCommitted.ctx(), committed), yesterday = yesterday, yesterdayEmergency = emergency, showsYesterday = yesterday.isNotEmpty(),
                 step = if (yesterday.isNotEmpty()) SessionStep.YESTERDAY else s.step,
@@ -219,6 +233,16 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     // ---------------- calendar ----------------
+
+    /** D-126: free minutes in the day window of [day] and the [FREE_DAYS_AHEAD] days after it (today: what's left of it). */
+    private suspend fun freeByDay(day: LocalDate, zone: ZoneId, now: Instant, config: EngineConfig): Map<LocalDate, Long> = runCatching {
+        val all = calendarRepo.instances(day.atStartOfDay(zone).toInstant(), day.plusDays(FREE_DAYS_AHEAD + 1).atStartOfDay(zone).toInstant())
+        (0..FREE_DAYS_AHEAD).associate { i ->
+            val d = day.plusDays(i)
+            val w = Engine.window(d, zone, now, config)
+            d to (w?.let { Engine.freeSlots(Engine.busy(DayWindow.forDay(all, d, zone), it), it, config).sumOf { s -> s.minutes } } ?: 0L)
+        }
+    }.getOrDefault(emptyMap())
 
     private suspend fun loadDay(day: LocalDate, zone: ZoneId): List<EventInstance> {
         val (from, to) = DayWindow.queryRange(day, zone)
@@ -656,6 +680,81 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { loadForesight() }
     }
 
+    // ---------------- look-ahead actions (D-129) ----------------
+
+    private fun writeCalendar() = de.kronhardt.vorsatz.calendar.WriteTarget.selected(getApplication(), _ui.value.writeTargets)
+
+    /**
+     * "Bring forward": a task due by a coming day goes into the plan of the session's day now, in the first free time
+     * where it fits (from now on), as a block with its check-in. Undo removes it again.
+     */
+    fun bringForward(t: TaskEntity) = viewModelScope.launch {
+        val s = _ui.value
+        val cal = writeCalendar() ?: run { _snacks.emit(SessionSnack(str(R.string.s_write_failed, str(R.string.no_calendar_short)))); return@launch }
+        val cand = Engine.candidates(listOf(t), s.day, emptySet(), emptySet(), s.config.copy(focusTaskId = null)).firstOrNull() ?: return@launch
+        val window = Engine.window(s.day, s.zone, Instant.now(), s.config)
+        val events = loadDay(s.day, s.zone)
+        val slot = window?.let { w ->
+            Engine.freeSlots(Engine.busy(events, w), w, s.config).asSequence()
+                .map { Engine.ceil5(it.start) to it.end }
+                .firstOrNull { (st, en) -> !st.plus(Duration.ofMinutes(cand.durationMin.toLong())).isAfter(en) }?.first
+        }
+        if (slot == null) { _snacks.emit(SessionSnack(str(R.string.bring_forward_no_room, t.title))); return@launch }
+        val end = slot.plus(Duration.ofMinutes(cand.durationMin.toLong()))
+        val title = BlockFormat.title(t.title, cand.kind, str(R.string.plan_prefix))
+        val failed = runCatching {
+            val eventId = writer.insert(cal.id, NewEvent(title, BlockFormat.description(t.notes), slot, end), s.zone, REMINDER_MIN)
+            val block = PlannedBlockEntity(taskId = t.id, sessionId = sessionId, kind = cand.kind.name, calendarId = cal.id, eventId = eventId,
+                title = title, day = s.day, start = slot, end = end,
+                estimateMin = (t.leftMin ?: t.estimateMin).takeIf { cand.kind == de.kronhardt.vorsatz.engine.BlockKind.FULL })
+            val id = db.planning().insertBlock(block)
+            vapp.checkIns.schedule(block.copy(id = id))
+            val now = _ui.value
+            _ui.value = now.copy(written = now.written + 1, scheduledTaskIds = now.scheduledTaskIds + t.id)
+            loadForesight()
+            val time = java.time.format.DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT).withZone(s.zone)
+            _snacks.emit(SessionSnack(str(R.string.bring_forward_done, t.title, time.format(slot))) {
+                viewModelScope.launch {
+                    runCatching { writer.delete(eventId) }
+                    db.planning().block(id)?.let { db.planning().updateBlock(it.copy(scheduled = false)) }
+                    vapp.checkIns.cancel(id)
+                    val u = _ui.value
+                    _ui.value = u.copy(written = maxOf(0, u.written - 1), scheduledTaskIds = u.scheduledTaskIds - t.id)
+                    loadForesight()
+                }
+            })
+        }.exceptionOrNull()
+        if (failed != null) _snacks.emit(SessionSnack(str(R.string.s_write_failed, failed.message ?: failed.javaClass.simpleName)))
+    }
+
+    /** Buffer block: time before or after an appointment (travel, getting ready, recovering), written to the calendar. */
+    fun addBuffer(e: EventInstance, before: Boolean, minutes: Long) = viewModelScope.launch {
+        val s = _ui.value
+        val cal = writeCalendar() ?: run { _snacks.emit(SessionSnack(str(R.string.s_write_failed, str(R.string.no_calendar_short)))); return@launch }
+        val name = e.title ?: str(R.string.no_title)
+        val start = if (before) e.begin.minus(Duration.ofMinutes(minutes)) else e.end
+        val end = start.plus(Duration.ofMinutes(minutes))
+        runCatching {
+            val id = writer.insert(cal.id, NewEvent(str(R.string.buffer_title, name), BlockFormat.description(""), start, end), s.zone, REMINDER_MIN)
+            loadForesight()
+            _snacks.emit(SessionSnack(str(if (before) R.string.buffer_added_before else R.string.buffer_added_after, name)) {
+                viewModelScope.launch { runCatching { writer.delete(id) }; loadForesight() }
+            })
+        }.onFailure { f -> _snacks.emit(SessionSnack(str(R.string.s_write_failed, f.message ?: f.javaClass.simpleName))) }
+    }
+
+    /** Buffer day: the day before or after an appointment becomes a lighter day (fewer suggestions when it's planned). */
+    fun addLightDay(e: EventInstance, date: LocalDate, before: Boolean) = viewModelScope.launch {
+        val s = _ui.value
+        val name = e.title ?: str(R.string.no_title)
+        val day = if (before) date.minusDays(1) else date.plusDays(1)
+        val days = LightDays(getApplication())
+        days.add(day, name, s.realToday)
+        loadForesight()
+        val label = de.kronhardt.vorsatz.tasks.TaskFormat.relative(getApplication(), day, s.realToday)
+        _snacks.emit(SessionSnack(str(R.string.light_day_added, label, name)) { days.remove(day, s.realToday); loadForesight() })
+    }
+
     /** Reloads the foresight sections (also after a prep task was added). */
     fun loadForesight() = viewModelScope.launch {
         val s = _ui.value
@@ -669,7 +768,7 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
             val from = if (i == 0) s.day else s.day.plusDays(offsets[i - 1].toLong())
             val due = tasks.filter { it.status == TaskStatus.OPEN && it.deadline != null && it.deadline.isAfter(from) && !it.deadline.isAfter(date) && it.id !in scheduledAhead }
                 .sortedBy { it.deadline }
-            ForesightDay(off, date, loadDay(date, s.zone), due)
+            ForesightDay(off, date, loadDay(date, s.zone), due, LightDays(getApplication()).reason(date))
         }
         val cur = _ui.value
         val candidates = ForesightQuiz.candidates(days.map { it.offsetDays to it.events })
@@ -731,5 +830,9 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
 
     companion object {
         const val REMINDER_MIN = 15          // D-39 (default, editable later)
+        /** An open session younger than this is picked up again instead of starting a second one. */
+        const val SESSION_RESUME_MIN = 30L
+        /** D-126: how far ahead free time is read for deadline pressure. */
+        const val FREE_DAYS_AHEAD = 21L
     }
 }

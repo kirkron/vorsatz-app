@@ -32,6 +32,15 @@
 
     <string name="snack_checked">„%1$s“ erledigt.</string>
     <string name="today_undo_done_cd">%1$s ist erledigt. Tippen zum Zurücknehmen.</string>
+    <!-- D-130: Eintrag auf Heute für eine Aufgabe, die ohne Block erledigt wurde -->
+    <string name="today_done_at">erledigt um %1$s</string>
+    <string name="snack_uncompleted">„%1$s“ ist wieder offen.</string>
+    <!-- D-127: eine Aufgabe, die heute/morgen fällig ist und nicht im Plan steht -->
+    <string name="due_card_today">„%1$s“ ist heute fällig</string>
+    <string name="due_card_tomorrow">„%1$s“ ist morgen fällig</string>
+    <string name="due_card_plan_in">Einplanen</string>
+    <string name="due_card_add_tomorrow">Zu morgen hinzufügen</string>
+    <string name="due_card_not_now">Nicht jetzt</string>
     <string name="meta_carried">übertragen</string>
     <string name="not_today_cd">Nicht heute: %1$s</string>
     <string name="add_cd">%1$s eintragen</string>

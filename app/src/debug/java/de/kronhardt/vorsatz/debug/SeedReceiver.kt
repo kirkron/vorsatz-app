@@ -129,6 +129,27 @@ class SeedReceiver : BroadcastReceiver() {
             }
             return
         }
+        // D-125..D-130: a task done today without a block, a task due today on an already planned day, one due next week,
+        // and a recurring task that still had an old deadline
+        if (preset == "deadlines") {
+            val pending = goAsync()
+            app.appScope.launch {
+                try {
+                    val zone = java.time.ZoneId.systemDefault()
+                    val done = app.tasks.save(TaskDraft(title = "E2E_DoneUnplanned", needsPlanning = false, estimateMin = 10, repeat = RepeatKind.NONE), null)
+                    app.tasks.complete(done, unplanned = true)
+                    app.tasks.save(TaskDraft(title = "E2E_DueToday", needsPlanning = false, estimateMin = 15, deadline = today, repeat = RepeatKind.NONE), null)
+                    app.tasks.save(TaskDraft(title = "E2E_DueNextWeek", needsPlanning = false, estimateMin = 20, deadline = today.plusDays(6), repeat = RepeatKind.NONE), null)
+                    val now = java.time.Instant.now()
+                    app.database.planning().insertSession(de.kronhardt.vorsatz.data.PlanningSessionEntity(forDate = today, startedAt = now.minusSeconds(600),
+                        mode = de.kronhardt.vorsatz.data.SessionMode.NORMAL, completedAt = now.minusSeconds(300), durationSec = 300))
+                    pending.resultData = "deadlines seeded"
+                } catch (t: Throwable) {
+                    pending.resultData = "failed: $t"
+                } finally { pending.finish() }
+            }
+            return
+        }
         // D-122: run the free-time check now (instead of waiting for the half hour)
         if (preset == "nudge_check") {
             val pending = goAsync()

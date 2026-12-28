@@ -4,7 +4,15 @@ All notable changes to Vorsatz. Versions follow [semantic versioning](https://se
 
 ## [Unreleased]
 
-- The statistics grid and the website say “stronger color = more” instead of “darker”: in dark mode the squares get lighter, not darker.
+## [0.14.0] – 2026-12-28
+
+- Recurring tasks no longer carry an old deadline, and their overdue points stop growing after five days, so one-off tasks with a later deadline get suggested again (D-125). Deadline pressure now counts the free time in your calendar before the deadline, not just the days (D-126).
+- Something came up: a task added in the last two days with a deadline today or tomorrow moves up. If the day is already planned, Today shows “‘X’ is due today: Plan it in”, and the same for a pre-planned tomorrow (D-127).
+- The day starts with its morning: after midnight “Plan tomorrow” plans the coming morning, not the day after, Today keeps showing the evening’s day, and the button names the day. Starts after midnight count as late for the evening reminder (D-128).
+- The look-ahead offers what to do about an appointment: a prep task, a buffer before or after it, or a lighter day before or after it (fewer suggestions that day). Tasks due by a coming day can be planned for today right there (D-129).
+- Website: a page on mental load (EN/DE): the invisible work of thinking ahead, why it falls mostly on women, why “just tell me what to do” isn’t sharing, what helps, and what a planning app can and can’t do about it (D-131).
+- Today shows everything done today: tasks completed without a block appear at the time you finished them, and a tap on ✓ takes it back. Today updates at once when a task is completed elsewhere (D-130).
+- Fixed: the statistics grid and the website say “stronger color = more” instead of “darker”: in dark mode the squares get lighter, not darker.
 
 ## [0.13.0] – 2026-12-11
 
@@ -124,7 +132,8 @@ Milestones M0–M7.
 - M6: trigger at the real alarm, fallback time, catch-up, evening pre-planning, morning re-check.
 - M7: check-ins after blocks, "Yesterday" review, breakdown of big tasks, estimate calibration.
 
-[Unreleased]: https://github.com/kirkron/vorsatz-app/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/kirkron/vorsatz-app/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/kirkron/vorsatz-app/releases/tag/v0.14.0
 [0.13.0]: https://github.com/kirkron/vorsatz-app/releases/tag/v0.13.0
 [0.12.5]: https://github.com/kirkron/vorsatz-app/releases/tag/v0.12.5
 [0.12.4]: https://github.com/kirkron/vorsatz-app/releases/tag/v0.12.4

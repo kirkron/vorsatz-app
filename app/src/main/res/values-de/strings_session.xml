@@ -105,7 +105,7 @@
         <item quantity="one">%d Woche nach morgen</item>
         <item quantity="other">%d Wochen nach morgen</item>
     </plurals>
-    <string name="foresight_sub">Gibt es etwas vorzubereiten? Mit dem + neben einem Termin fügst du eine Vorbereitungsaufgabe hinzu.</string>
+    <string name="foresight_sub">Gibt es etwas vorzubereiten? Mit dem Knopf neben einem Termin fügst du eine Vorbereitungsaufgabe, einen Puffer oder einen leichteren Tag hinzu.</string>
     <plurals name="in_weeks">
         <item quantity="one">In %d Woche</item>
         <item quantity="other">In %d Wochen</item>
@@ -113,6 +113,27 @@
     <string name="due_by_then">Bis dahin fällig</string>
     <string name="task_for_day">Aufgabe für diesen Tag</string>
     <string name="prep_cd">Vorbereitungsaufgabe für %1$s hinzufügen</string>
+    <!-- D-129: Aktionen im Ausblick -->
+    <string name="foresight_actions_cd">Was tun wegen %1$s</string>
+    <string name="foresight_prep">Vorbereitungsaufgabe</string>
+    <string name="foresight_buffer">Puffer davor oder danach…</string>
+    <string name="foresight_light_before">Leichterer Tag davor</string>
+    <string name="foresight_light_after">Leichterer Tag danach</string>
+    <string name="buffer_dialog_title">Puffer für %1$s</string>
+    <string name="buffer_before">Davor</string>
+    <string name="buffer_after">Danach</string>
+    <string name="buffer_add">In den Kalender</string>
+    <string name="buffer_title">Puffer: %1$s</string>
+    <string name="buffer_added_before">Puffer vor „%1$s“ steht im Kalender.</string>
+    <string name="buffer_added_after">Puffer nach „%1$s“ steht im Kalender.</string>
+    <string name="light_day_added">%1$s wird ein leichterer Tag (%2$s).</string>
+    <string name="light_day_mark">Leichterer Tag: %1$s</string>
+    <string name="light_day_line">Ein leichterer Tag rund um „%1$s“: weniger Vorschläge.</string>
+    <string name="bring_forward">Heute</string>
+    <string name="bring_forward_tomorrow">Morgen</string>
+    <string name="bring_forward_done">„%1$s“ ist für %2$s eingeplant.</string>
+    <string name="bring_forward_no_room">Für „%1$s“ ist keine freie Zeit mehr.</string>
+    <string name="no_calendar_short">kein Kalender gewählt</string>
     <string name="prep_title">Vorbereiten: %1$s</string>
     <string name="foresight_nothing">Nichts in deinen Kalendern.</string>
     <string name="scroll_to_finish">Bis zum Ende scrollen, um abzuschließen</string>

@@ -97,7 +97,14 @@ if __name__ == "__main__":
 def finish_foresight():
     """Look-ahead step: scroll to the end, answer the quiz if there is one (D-72; the answer comes from the debug log,
     D-55), then Done."""
-    expect("Tomorrow, and the same day further out")
+    # D-104: an evening session has its own heading
+    for _ in range(20):
+        t = texts()
+        if "Tomorrow, and the same day further out" in t or "The day after tomorrow, and tomorrow’s weekday further out" in t:
+            break
+        time.sleep(0.5)
+    else:
+        raise AssertionError(f"no look-ahead heading\nvisible: {texts()}")
     for _ in range(8):
         swipe(540, 1800, 540, 500, 250)
     if any(t.startswith("Quick check: when is") for t in texts()):

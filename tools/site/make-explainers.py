@@ -9,22 +9,24 @@ SITE = 'https://kirkron.github.io/vorsatz-app/'
 CSSV = re.search(r'site\.css\?v=(\d+)', open('docs/index.html', encoding='utf-8').read()).group(1)
 V = '<i>Vorsatz</i>'
 
-TOPICS = ['suggestions', 'lookahead', 'estimates', 'recurring', 'evening', 'resolutions']
+TOPICS = ['suggestions', 'lookahead', 'estimates', 'recurring', 'evening', 'resolutions', 'mentalload']
 SLUG = {
     'en': {'suggestions': 'how-it-works/suggestions/', 'lookahead': 'how-it-works/look-ahead/', 'estimates': 'how-it-works/time-estimates/',
            'recurring': 'how-it-works/recurring-tasks/', 'evening': 'how-it-works/evening-reminder/',
-           'resolutions': 'how-it-works/keeping-resolutions/'},
+           'resolutions': 'how-it-works/keeping-resolutions/', 'mentalload': 'how-it-works/mental-load/'},
     'de': {'suggestions': 'de/so-funktionierts/vorschlaege/', 'lookahead': 'de/so-funktionierts/vorausschauen/', 'estimates': 'de/so-funktionierts/zeitschaetzungen/',
            'recurring': 'de/so-funktionierts/wiederkehrende-aufgaben/', 'evening': 'de/so-funktionierts/abenderinnerung/',
-           'resolutions': 'de/so-funktionierts/gute-vorsaetze/'},
+           'resolutions': 'de/so-funktionierts/gute-vorsaetze/', 'mentalload': 'de/so-funktionierts/mental-load/'},
 }
 NAV = {
     'en': {'suggestions': 'Plan your day from your to-do list', 'lookahead': 'See what’s coming: a look-ahead against time blindness',
            'estimates': 'Why everything takes longer than planned', 'recurring': 'Recurring tasks you keep putting off',
-           'evening': 'Plan tomorrow tonight', 'resolutions': 'Keeping your resolutions: why good intentions fail, and what helps'},
+           'evening': 'Plan tomorrow tonight', 'resolutions': 'Keeping your resolutions: why good intentions fail, and what helps',
+           'mentalload': 'Mental load: planning ahead so others don’t have to think for you'},
     'de': {'suggestions': 'Den Tag aus der To-do-Liste planen', 'lookahead': 'Sehen, was kommt: Vorausschauen gegen Zeitblindheit',
            'estimates': 'Warum alles länger dauert als geplant', 'recurring': 'Wiederkehrende Aufgaben, die liegen bleiben',
-           'evening': 'Morgen schon heute Abend planen', 'resolutions': 'Gute Vorsätze umsetzen: warum sie scheitern und was hilft'},
+           'evening': 'Morgen schon heute Abend planen', 'resolutions': 'Gute Vorsätze umsetzen: warum sie scheitern und was hilft',
+           'mentalload': 'Mental Load: vorausplanen, damit andere nicht für dich mitdenken müssen'},
 }
 
 P = {}
@@ -64,14 +66,15 @@ P[('en', 'suggestions')] = dict(
       <thead><tr><th>What</th><th>Points</th></tr></thead>
       <tbody>
         <tr><td>Deadline today or already passed</td><td>+100</td></tr>
-        <tr><td>Deadline coming up: the more work per remaining day, the more points</td><td>+20 to +90</td></tr>
-        <tr><td>Recurring task due today</td><td>+50, plus 10 for each day it’s overdue</td></tr>
+        <tr><td>Deadline coming up: the more work for the free time left in your calendar before it, the more points</td><td>+20 to +90</td></tr>
+        <tr><td>Added in the last two days, with a deadline today or tomorrow (something came up)</td><td>up to +60, less as time passes</td></tr>
+        <tr><td>Recurring task due today</td><td>+50, plus 10 for each day it’s overdue, at most +50 more</td></tr>
         <tr><td>Recurring task within its lead time</td><td>+20</td></tr>
         <tr><td>Age: tasks that have waited longer</td><td>+0.5 per day, at most 30 days</td></tr>
         <tr><td>Each time in a row you did it without a block (a habit that happens anyway)</td><td>−10, at most −30</td></tr>
       </tbody>
     </table>
-    <p>For the deadline points, a task that still needs planning counts as about two hours of work. You decide what happens: add a suggestion, move it (drag it, or tap it for Earlier / Later), or set it aside for today.</p>
+    <p>Only one-off tasks have a deadline; a recurring task counts by its due date. For the deadline points, a task that still needs planning counts as about two hours of work. If your day is already planned and a task is due today, Today offers “Plan it in”, which opens the plan with that task first. You decide what happens: add a suggestion, move it (drag it, or tap it for Earlier / Later), or set it aside for today.</p>
     <p><strong>“Not today” only means today.</strong> It doesn’t push a task down. If you set the same task aside a third time within two weeks, {V} asks once what’s missing, along the three things a behaviour needs (Fogg, 2009): <em>the will</em> (note why it matters, or pair it with something nice), <em>ability</em> (split it into steps, just start for 10 minutes, or get something first), or <em>the right moment</em> ({V} lets you know when your calendar is free for it right now). “Nothing – just not today” changes nothing.</p>
     <p><strong>Doesn’t fit today:</strong> a task longer than any free time left today, or a due task that finds no time at all, is listed under “Doesn’t fit today”, with its length, so it never just goes missing. Tap it to break it into steps or to plan a shorter block anyway.</p>
 ''')
@@ -109,14 +112,15 @@ P[('de', 'suggestions')] = dict(
       <thead><tr><th>Was</th><th>Punkte</th></tr></thead>
       <tbody>
         <tr><td>Frist heute oder schon vorbei</td><td>+100</td></tr>
-        <tr><td>Frist naht: je mehr Arbeit pro verbleibendem Tag, desto mehr Punkte</td><td>+20 bis +90</td></tr>
-        <tr><td>Wiederkehrende Aufgabe heute fällig</td><td>+50, plus 10 für jeden Tag Verzug</td></tr>
+        <tr><td>Frist naht: je mehr Arbeit für die freie Zeit, die dein Kalender bis dahin noch hat, desto mehr Punkte</td><td>+20 bis +90</td></tr>
+        <tr><td>In den letzten zwei Tagen angelegt, mit Frist heute oder morgen (da ist etwas dazwischengekommen)</td><td>bis zu +60, mit der Zeit weniger</td></tr>
+        <tr><td>Wiederkehrende Aufgabe heute fällig</td><td>+50, plus 10 für jeden Tag Verzug, höchstens +50 mehr</td></tr>
         <tr><td>Wiederkehrende Aufgabe in ihrer Vorlaufzeit</td><td>+20</td></tr>
         <tr><td>Alter: Aufgaben, die schon länger warten</td><td>+0,5 pro Tag, höchstens 30 Tage</td></tr>
         <tr><td>Jedes Mal in Folge ohne Block erledigt (eine Gewohnheit, die sowieso passiert)</td><td>−10, höchstens −30</td></tr>
       </tbody>
     </table>
-    <p>Für die Fristpunkte zählt eine Aufgabe, die noch geplant werden muss, als etwa zwei Stunden Arbeit. Was passiert, entscheidest du: Vorschlag eintragen, verschieben (ziehen oder antippen für Früher / Später) oder für heute zurücklegen.</p>
+    <p>Eine Frist haben nur einmalige Aufgaben; eine wiederkehrende zählt nach ihrer Fälligkeit. Für die Fristpunkte zählt eine Aufgabe, die noch geplant werden muss, als etwa zwei Stunden Arbeit. Ist dein Tag schon geplant und eine Aufgabe heute fällig, bietet „Heute“ „Einplanen“ an – dann öffnet sich der Plan mit dieser Aufgabe zuerst. Was passiert, entscheidest du: Vorschlag eintragen, verschieben (ziehen oder antippen für Früher / Später) oder für heute zurücklegen.</p>
     <p><strong>„Nicht heute“ heißt nur: heute nicht.</strong> Die Aufgabe rutscht dadurch nicht nach hinten. Legst du dieselbe Aufgabe innerhalb von zwei Wochen zum dritten Mal zurück, fragt {V} einmal, was gerade fehlt – entlang der drei Dinge, die ein Verhalten braucht (Fogg, 2009): <em>die Lust</em> (notieren, wofür es gut ist, oder es mit etwas Schönem verbinden), <em>die Fähigkeit</em> (in Schritte teilen, nur 10 Minuten anfangen oder erst etwas besorgen) oder <em>der richtige Moment</em> ({V} meldet sich, wenn dein Kalender gerade lang genug frei ist). „Nichts – einfach nicht heute“ ändert nichts.</p>
     <p><strong>Passt heute nicht:</strong> Eine Aufgabe, die länger ist als jede freie Zeit, die heute noch bleibt, oder eine fällige, die gar keine Zeit mehr findet, steht mit ihrer Dauer unter „Passt heute nicht“ – so geht nichts einfach verloren. Tipp darauf, um sie in Schritte zu teilen oder trotzdem einen kürzeren Block einzuplanen.</p>
 ''')
@@ -146,7 +150,8 @@ P[('en', 'lookahead')] = dict(
     <ul>
       <li><strong>Four sections:</strong> tomorrow, in 1 week, in 2 weeks and in 4 weeks, each with that day’s appointments.</li>
       <li><strong>Due by then:</strong> open tasks whose deadline falls on or before a section’s day (and after the previous one) show up there, so every task appears once, where it matters.</li>
-      <li><strong>Preparation:</strong> the + next to an appointment adds a prep task (“Prepare: …”) with that day as its deadline, so it competes in your morning suggestions in time. “Task for this day” adds any other task due that day.</li>
+      <li><strong>Doing something about it:</strong> the button next to an appointment offers a prep task (“Prepare: …”, with that day as its deadline, so it competes in your morning suggestions in time), a <strong>buffer</strong> before or after it (15 minutes to 2 hours in your calendar, for getting there or getting ready), or a <strong>lighter day</strong> before or after it: that day starts with half the usual suggestions. “Task for this day” adds any other task due that day.</li>
+      <li><strong>Earlier is easier:</strong> a task due by a coming day can go into today right there (“Today”), in the first free time where it fits.</li>
       <li><strong>One quick question:</strong> at the end, “When is …?” about one of the appointments, answered with Tomorrow / In 1, 2 or 4 weeks.</li>
       <li><strong>No score, no streak:</strong> a wrong answer simply brings a different appointment. Without an appointment to ask about, scrolling to the end is enough.</li>
     </ul>
@@ -176,7 +181,8 @@ P[('de', 'lookahead')] = dict(
     <ul>
       <li><strong>Vier Abschnitte:</strong> morgen, in 1 Woche, in 2 Wochen und in 4 Wochen, jeweils mit den Terminen dieses Tages.</li>
       <li><strong>Bis dahin fällig:</strong> Offene Aufgaben, deren Frist auf den Tag eines Abschnitts oder davor fällt (und nach dem vorigen), stehen dort – so taucht jede Aufgabe einmal auf, an der Stelle, an der sie zählt.</li>
-      <li><strong>Vorbereitung:</strong> Das + neben einem Termin legt eine Vorbereitungsaufgabe an („Vorbereiten: …“) mit diesem Tag als Frist, sodass sie rechtzeitig in deinen Morgenvorschlägen mitläuft. „Aufgabe für diesen Tag“ legt jede andere Aufgabe an, die an diesem Tag fällig ist.</li>
+      <li><strong>Etwas tun:</strong> Der Knopf neben einem Termin bietet eine Vorbereitungsaufgabe an („Vorbereiten: …“, mit diesem Tag als Frist, sodass sie rechtzeitig in deinen Morgenvorschlägen mitläuft), einen <strong>Puffer</strong> davor oder danach (15 Minuten bis 2 Stunden im Kalender, für den Weg oder zum Ankommen) oder einen <strong>leichteren Tag</strong> davor oder danach: Dieser Tag beginnt mit halb so vielen Vorschlägen. „Aufgabe für diesen Tag“ legt jede andere Aufgabe an, die an diesem Tag fällig ist.</li>
+      <li><strong>Früher ist leichter:</strong> Eine Aufgabe, die bis zu einem kommenden Tag fällig ist, kommt direkt dort in den heutigen Tag („Heute“) – in die erste freie Zeit, in die sie passt.</li>
       <li><strong>Eine kurze Frage:</strong> Zum Schluss „Wann ist …?“ zu einem der Termine, mit den Antworten Morgen / In 1, 2 oder 4 Wochen.</li>
       <li><strong>Keine Punkte, keine Serie:</strong> Eine falsche Antwort bringt einfach einen anderen Termin. Gibt es keinen Termin zum Fragen, reicht es, bis zum Ende zu scrollen.</li>
     </ul>
@@ -350,7 +356,7 @@ P[('en', 'evening')] = dict(
     <h2>How {V} does it.</h2>
     <ul>
       <li><strong>The reminder:</strong> one notification in the evening, “Plan tomorrow now?”, with Plan tomorrow, In 30 min and Dismiss. “In 30 min” asks once more, and that’s it. If tomorrow is already planned, there’s no reminder at all.</li>
-      <li><strong>Its time:</strong> {V} notes when you start planning tomorrow in the evening, however you start it. The reminder comes at the median of your last 7 start times, so one late night doesn’t move it much.</li>
+      <li><strong>Its time:</strong> {V} notes when you start planning tomorrow in the evening, however you start it. The reminder comes at the median of your last 7 start times, so one late night doesn’t move it much. A start after midnight counts as a late evening, and “Plan tomorrow” then still means the coming morning.</li>
       <li><strong>Its limits:</strong> always between 17:00 and 23:00; at 20:00 until there are 3 evenings to go on.</li>
       <li><strong>Your control:</strong> Settings → Planning shows the current time and whether it’s learned; you can reset it there.</li>
       <li><strong>The morning after:</strong> instead of a whole planning session, a short re-check (has anything changed overnight?), then the look ahead, and you’re done.</li>
@@ -378,7 +384,7 @@ P[('de', 'evening')] = dict(
     <h2>So macht es {V}.</h2>
     <ul>
       <li><strong>Die Erinnerung:</strong> eine Benachrichtigung am Abend, „Morgen jetzt planen?“, mit Morgen planen, In 30 Min. und Schließen. „In 30 Min.“ fragt noch ein einziges Mal, mehr nicht. Ist morgen schon geplant, kommt gar keine Erinnerung.</li>
-      <li><strong>Ihre Uhrzeit:</strong> {V} merkt sich, wann du abends mit der Planung für morgen anfängst – egal wie. Die Erinnerung kommt zum Median deiner letzten 7 Startzeiten; ein einzelner später Abend verschiebt sie also kaum.</li>
+      <li><strong>Ihre Uhrzeit:</strong> {V} merkt sich, wann du abends mit der Planung für morgen anfängst – egal wie. Die Erinnerung kommt zum Median deiner letzten 7 Startzeiten; ein einzelner später Abend verschiebt sie also kaum. Ein Start nach Mitternacht zählt als später Abend, und „Morgen planen“ meint dann immer noch den kommenden Morgen.</li>
       <li><strong>Ihre Grenzen:</strong> immer zwischen 17 und 23 Uhr; um 20 Uhr, solange es noch keine 3 Abende gibt.</li>
       <li><strong>Deine Kontrolle:</strong> Unter Einstellungen → Planung siehst du die aktuelle Uhrzeit und ob sie gelernt ist; dort kannst du sie auch zurücksetzen.</li>
       <li><strong>Am Morgen danach:</strong> statt einer ganzen Planung ein kurzer Abgleich (hat sich über Nacht etwas geändert?), dann der Blick voraus, und fertig.</li>
@@ -456,6 +462,106 @@ P[('de', 'resolutions')] = dict(
     </ul>
 ''')
 
+# ------------------------------------------------------------------ mental load (D-131)
+ML_CITE_1 = '<p class="cite">Daminger, A. (2019). The cognitive dimension of household labor. <i>American Sociological Review, 84</i>(4), 609–633. <a href="https://doi.org/10.1177/0003122419859007">doi:10.1177/0003122419859007</a> · Dean, L., Churchill, B., &amp; Ruppanner, L. (2022). The mental load: Building a deeper theoretical understanding of how cognitive and emotional labor over-load women and mothers. <i>Community, Work &amp; Family, 25</i>(1), 13–29. <a href="https://doi.org/10.1080/13668803.2021.2002813">doi:10.1080/13668803.2021.2002813</a></p>'
+ML_CITE_2 = '<p class="cite">Reich-Stiebert, N., Froehlich, L., &amp; Voltmer, J.-B. (2023). Gendered mental labor: A systematic literature review on the cognitive dimension of unpaid work within the household and childcare. <i>Sex Roles, 88</i>(11–12), 475–494. <a href="https://doi.org/10.1007/s11199-023-01362-0">doi:10.1007/s11199-023-01362-0</a> · Weeks, A. C., Kowalewska, H., &amp; Ruppanner, L. (2025). Take a load off? Not for mothers: Gender, cognitive labor, and the limits of time and money. <i>Socius, 11</i>. <a href="https://doi.org/10.1177/23780231251384527">doi:10.1177/23780231251384527</a> · Daminger, A. (2020). De-gendered processes, gendered outcomes: How egalitarian couples make sense of non-egalitarian household practices. <i>American Sociological Review, 85</i>(5), 806–829. <a href="https://doi.org/10.1177/0003122420950208">doi:10.1177/0003122420950208</a> · Ahn, J. N., Haines, E. L., &amp; Mason, M. F. (2017). Gender stereotypes and the coordination of mnemonic work within heterosexual couples: Romantic partners manage their daily to-dos. <i>Sex Roles, 77</i>, 435–452. <a href="https://doi.org/10.1007/s11199-017-0743-1">doi:10.1007/s11199-017-0743-1</a> · Haupt, A., &amp; Gelbgiser, D. (2024). The gendered division of cognitive household labor, mental load, and family–work conflict in European countries. <i>European Societies, 26</i>(3), 828–854. <a href="https://doi.org/10.1080/14616696.2023.2271963">doi:10.1080/14616696.2023.2271963</a> · Ciciolla, L., &amp; Luthar, S. S. (2019). Invisible household labor and ramifications for adjustment: Mothers as captains of households. <i>Sex Roles, 81</i>(7–8), 467–486. <a href="https://doi.org/10.1007/s11199-018-1001-x">doi:10.1007/s11199-018-1001-x</a> · Coltrane, S. (1989). Household labor and the routine production of gender. <i>Social Problems, 36</i>(5), 473–490. <a href="https://doi.org/10.2307/3096813">doi:10.2307/3096813</a></p>'
+ML_CITE_3 = '<p class="cite">Masicampo, E. J., &amp; Baumeister, R. F. (2011). Consider it done! Plan making can eliminate the cognitive effects of unfulfilled goals. <i>Journal of Personality and Social Psychology, 101</i>(4), 667–683. <a href="https://doi.org/10.1037/a0024192">doi:10.1037/a0024192</a> · Gilbert, S. J., Boldt, A., Sachdeva, C., Scarampi, C., &amp; Tsai, P.-C. (2023). Outsourcing memory to external tools: A review of “intention offloading”. <i>Psychonomic Bulletin &amp; Review, 30</i>(1), 60–76. <a href="https://doi.org/10.3758/s13423-022-02139-4">doi:10.3758/s13423-022-02139-4</a> · Rode, J. A., &amp; Poole, E. S. (2018). Putting the gender back in digital housekeeping. <i>Proceedings of the 4th Conference on Gender &amp; IT</i>, 79–90. <a href="https://doi.org/10.1145/3196839.3196845">doi:10.1145/3196839.3196845</a></p>'
+
+P[('en', 'mentalload')] = dict(
+ title='Mental load: planning ahead so others don’t have to think for you',
+ h1='Mental load: planning ahead, so the people around you don’t have to think for you.',
+ desc='The mental load is the invisible work of thinking ahead, and it falls mostly on women. What research says about why, why “just tell me what to do” isn’t sharing, what actually helps, and what a planning app can and can’t do about it.',
+ lead='Someone has to remember the dentist, the birthday present, the form that’s due on Friday. If planning ahead doesn’t come easily to you, that thinking doesn’t disappear. It moves to the people around you, and in most heterosexual couples, that means women. That invisible work has a name: the <em>mental load</em>.',
+ strategy=f"""
+    <h2>What the mental load is.</h2>
+    <p>Housework is more than cooking and cleaning. In interviews with 35 couples, sociologist Allison Daminger found a separate, mostly invisible part she called <em>cognitive labour</em>: anticipating what will be needed, identifying the options, deciding, and keeping track until it’s done. Because this work is taxing but often invisible to both partners, it was a frequent source of conflict.</p>
+    <p>A later review describes the mental load as cognitive and emotional work together, with three traits: it’s <strong>invisible</strong> (it happens in someone’s head), <strong>boundaryless</strong> (it follows you to work, into your free time and into the night) and <strong>enduring</strong> (it’s never finished).</p>
+    {ML_CITE_1}
+
+    <h2>Why it lands on women.</h2>
+    <p>A systematic review of 31 studies comes to a clear result: women do the larger part of this thinking work, especially for children, and they bear more of its costs: stress, lower satisfaction with life and with the relationship, and setbacks at work. In Daminger’s couples, women did more of the anticipating and the keeping track; decisions were shared about equally. In ten European countries, a large share of the thinking work went along with more family–work conflict for women, but not for men.</p>
+    <p>It isn’t a question of ability. The review traces it to expectations: in a series of studies, men were expected less to remind their partners of things, and relied more on their partners to remind them. And it sticks. In a survey of over 2,000 US parents, women’s jobs and earnings reduced their share of the physical housework, but not of the thinking work. Even couples who believe in equality tend to explain the imbalance away as the result of practical compromises, which keeps it in place.</p>
+
+    <h2>Helping isn’t sharing.</h2>
+    <p>“Just tell me what to do” sounds generous. But whoever has to tell is still doing the anticipating, the deciding and the keeping track. Already in the 1980s, sociologist Scott Coltrane described this as a <em>manager–helper</em> pattern: the “helping” husbands waited to be told what to do, when and how. Sharing the mental load means taking over whole things, all four steps: noticing that the present is due, choosing it, buying it and making sure it arrives, without a reminder.</p>
+    {ML_CITE_2}
+
+    <h2>What helps.</h2>
+    <ol>
+      <li><strong>Take over whole areas, not single tasks.</strong> Birthdays, the car, the doctor’s appointments: from noticing to done. Agree on it out loud; unspoken, the load tends to slide back.</li>
+      <li><strong>Make a plan, even before you can act.</strong> Unfinished goals keep coming back to mind. In a series of experiments, making a specific plan for them was enough to stop those intrusions and free up attention, before anything was done.</li>
+      <li><strong>Look ahead yourself.</strong> Tomorrow, and the same day in one, two and four weeks: short enough to do daily, far enough to catch what needs preparing (see <a href="{{lookahead}}">a look-ahead against time blindness</a>).</li>
+      <li><strong>Let a tool remind you, not a person.</strong> Calendars, lists and phone alerts are very effective at keeping intentions: a review of the research on “intention offloading” calls it highly effective. If your phone reminds you, nobody else has to.</li>
+      <li><strong>Make the plan visible.</strong> If the people it affects can see it, they don’t have to keep track of it for you.</li>
+      <li><strong>Leave room around big days.</strong> A trip, a move or a family event needs more than its own hours: time to get there, and often a lighter day before or after.</li>
+    </ol>
+    {ML_CITE_3}
+""",
+ how=f'''
+    <h2>Could {V} help? What’s known, and what isn’t.</h2>
+    <p>I built {V} partly for this reason: the people close to me wanted things planned further ahead than I managed on my own, and I needed something that would do the thinking ahead with me, every day. Whether it actually takes load off the people around you hasn’t been studied: not for {V}, and as far as I could find, not for any planning app. What the research does suggest:</p>
+    <ul>
+      <li><strong>It works on your own part of the thinking.</strong> The four steps of cognitive labour map onto the daily plan: the look-ahead is for <em>anticipating</em>, a prep task, a buffer or a lighter day for <em>identifying and deciding</em>, and the check-in after each block for <em>keeping track</em> of your own plans. Plan-making frees attention, and reminders from a tool are known to work.</li>
+      <li><strong>It can’t move responsibility for you.</strong> Research on how the mental load “sticks” suggests that more time or better tools alone don’t shift it. That takes an agreement about who owns what. {V} can help you keep it.</li>
+      <li><strong>It mustn’t become new work for someone else.</strong> Research on technology at home shows that looking after devices and apps is itself gendered work. If your partner ends up entering your tasks into {V}, nothing has changed. The tasks have to be yours: you notice them, you add them.</li>
+    </ul>
+    <p>{V} doesn’t divide chores between people or keep score of who does what. In practice:</p>
+    <ul>
+      <li><strong>A daily moment to plan.</strong> Every morning, before the apps that pull you away, {V} suggests tasks from your list in the free time between your appointments (see <a href="{{suggestions}}">planning your day from your to-do list</a>). Evening planning works too (see <a href="{{evening}}">plan tomorrow tonight</a>).</li>
+      <li><strong>A look-ahead with something to do.</strong> Tomorrow and the same weekday in 1, 2 and 4 weeks. Next to each appointment: a prep task with that day as its deadline, a buffer before or after it in your calendar, or a lighter day before or after it, which starts with fewer suggestions.</li>
+      <li><strong>Deadlines weigh by your real time.</strong> A task due Friday moves up when Wednesday and Thursday are full, and something added today for tomorrow moves up too.</li>
+      <li><strong>Plans where others can see them.</strong> Planned blocks go into the calendar you choose. If that’s a calendar you share, the people around you see the plan without asking. {V} itself never shares anything.</li>
+    </ul>
+    <p>If you try it for this, I’d like to hear whether it changed anything at home, for you and for the people around you.</p>
+''')
+P[('de', 'mentalload')] = dict(
+ title='Mental Load: vorausplanen, damit andere nicht für dich mitdenken müssen',
+ h1='Mental Load: vorausplanen, damit die Menschen um dich herum nicht für dich mitdenken müssen.',
+ desc='Mental Load ist die unsichtbare Arbeit des Vorausdenkens – und sie liegt meist bei Frauen. Was die Forschung über die Gründe weiß, warum „Sag mir einfach, was ich tun soll“ kein Teilen ist, was wirklich hilft und was eine Planungs-App dabei kann und was nicht.',
+ lead='Irgendwer muss an den Zahnarzttermin denken, an das Geburtstagsgeschenk, an das Formular, das bis Freitag weg muss. Fällt dir das Vorausplanen schwer, verschwindet dieses Mitdenken nicht – es wandert zu den Menschen um dich herum. In den meisten heterosexuellen Paaren heißt das: zu Frauen. Für diese unsichtbare Arbeit gibt es einen Namen: <em>Mental Load</em>.',
+ strategy=f"""
+    <h2>Was Mental Load ist.</h2>
+    <p>Hausarbeit ist mehr als Kochen und Putzen. In Interviews mit 35 Paaren stieß die Soziologin Allison Daminger auf einen eigenen, meist unsichtbaren Teil, den sie <em>kognitive Arbeit</em> nennt: vorhersehen, was gebraucht wird, Möglichkeiten finden, entscheiden – und dranbleiben, bis es erledigt ist. Weil diese Arbeit anstrengt, aber oft für beide unsichtbar bleibt, war sie ein häufiger Grund für Streit.</p>
+    <p>Eine spätere Übersichtsarbeit beschreibt die Mental Load als kognitive und emotionale Arbeit zugleich, mit drei Merkmalen: Sie ist <strong>unsichtbar</strong> (sie passiert im Kopf), <strong>grenzenlos</strong> (sie geht mit zur Arbeit, in die Freizeit und in die Nacht) und <strong>dauerhaft</strong> (sie ist nie fertig).</p>
+    {ML_CITE_1}
+
+    <h2>Warum sie bei Frauen landet.</h2>
+    <p>Eine systematische Übersicht über 31 Studien kommt zu einem klaren Ergebnis: Frauen leisten den größeren Teil dieser Denkarbeit, vor allem rund um Kinder – und sie tragen mehr von den Folgen: Stress, weniger Zufriedenheit mit dem Leben und mit der Beziehung, Nachteile im Beruf. Bei Damingers Paaren übernahmen Frauen mehr vom Vorhersehen und vom Im-Blick-Behalten; Entscheidungen trafen beide etwa gleich oft. In zehn europäischen Ländern ging ein großer Anteil an der Denkarbeit für Frauen mit mehr Konflikten zwischen Familie und Beruf einher – für Männer nicht.</p>
+    <p>Mit Fähigkeiten hat das nichts zu tun. Die Übersicht führt es auf Erwartungen zurück: In einer Reihe von Studien wurde von Männern seltener erwartet, ihre Partnerin an etwas zu erinnern – und sie verließen sich öfter darauf, selbst erinnert zu werden. Und es hält sich hartnäckig: In einer Befragung von über 2.000 Eltern in den USA senkten Beruf und Einkommen von Frauen ihren Anteil an der körperlichen Hausarbeit, nicht aber an der Denkarbeit. Selbst Paare, die an Gleichberechtigung glauben, erklären die Schieflage gern als Ergebnis praktischer Kompromisse – und genau das hält sie aufrecht.</p>
+
+    <h2>Helfen ist nicht Teilen.</h2>
+    <p>„Sag mir einfach, was ich tun soll“ klingt großzügig. Aber wer sagen muss, was zu tun ist, übernimmt weiterhin das Vorhersehen, das Entscheiden und das Im-Blick-Behalten. Schon in den 1980er-Jahren beschrieb der Soziologe Scott Coltrane dieses Muster als <em>Manager und Helfer</em>: Die „helfenden“ Ehemänner warteten darauf, gesagt zu bekommen, was, wann und wie. Die Mental Load zu teilen heißt, ganze Dinge zu übernehmen, mit allen vier Schritten: merken, dass das Geschenk fällig ist, es aussuchen, kaufen und dafür sorgen, dass es ankommt – ohne Erinnerung.</p>
+    {ML_CITE_2}
+
+    <h2>Was hilft.</h2>
+    <ol>
+      <li><strong>Übernimm ganze Bereiche, nicht einzelne Aufgaben.</strong> Geburtstage, das Auto, die Arzttermine: vom Merken bis zum Erledigen. Sprecht es laut aus – unausgesprochen rutscht die Last gern zurück.</li>
+      <li><strong>Mach einen Plan, auch bevor du loslegen kannst.</strong> Unerledigtes kommt einem immer wieder in den Sinn. In einer Reihe von Experimenten reichte ein konkreter Plan dafür, damit diese Gedanken aufhörten und wieder Aufmerksamkeit frei wurde – bevor überhaupt etwas erledigt war.</li>
+      <li><strong>Schau selbst voraus.</strong> Morgen und derselbe Tag in einer, zwei und vier Wochen: kurz genug für jeden Tag, weit genug, um zu sehen, was Vorbereitung braucht (siehe <a href="{{lookahead}}">Vorausschauen gegen Zeitblindheit</a>).</li>
+      <li><strong>Lass dich von einem Werkzeug erinnern, nicht von einem Menschen.</strong> Kalender, Listen und Erinnerungen auf dem Handy helfen sehr zuverlässig, Vorhaben nicht zu vergessen – eine Übersicht zum „Auslagern von Absichten“ nennt das hoch wirksam. Erinnert dich dein Handy, muss es niemand sonst tun.</li>
+      <li><strong>Mach den Plan sichtbar.</strong> Wenn die Menschen, die er betrifft, ihn sehen können, müssen sie ihn nicht für dich im Blick behalten.</li>
+      <li><strong>Lass Luft um große Tage.</strong> Eine Reise, ein Umzug oder ein Familienfest braucht mehr als die eigenen Stunden: Zeit für den Weg, und oft einen leichteren Tag davor oder danach.</li>
+    </ol>
+    {ML_CITE_3}
+""",
+ how=f'''
+    <h2>Kann {V} helfen? Was man weiß – und was nicht.</h2>
+    <p>Ich habe {V} auch aus diesem Grund gebaut: Die Menschen, die mir nahestehen, wollten Dinge weiter im Voraus geplant haben, als ich es allein geschafft habe – und ich brauchte etwas, das jeden Tag mit mir vorausdenkt. Ob es den Menschen um dich herum tatsächlich etwas abnimmt, ist nicht untersucht: nicht für {V} und, soweit ich finden konnte, für keine Planungs-App. Was die Forschung nahelegt:</p>
+    <ul>
+      <li><strong>Es setzt bei deinem eigenen Teil des Denkens an.</strong> Die vier Schritte kognitiver Arbeit finden sich im Tagesplan wieder: Der Blick voraus ist fürs <em>Vorhersehen</em>, eine Vorbereitungsaufgabe, ein Puffer oder ein leichterer Tag fürs <em>Finden und Entscheiden</em>, und die kurze Nachfrage nach jedem Block fürs <em>Im-Blick-Behalten</em> deiner eigenen Pläne. Ein Plan macht den Kopf frei, und Erinnerungen von einem Werkzeug wirken nachweislich.</li>
+      <li><strong>Verantwortung verschiebt es nicht für dich.</strong> Die Forschung dazu, wie hartnäckig die Mental Load „kleben“ bleibt, legt nahe: Mehr Zeit oder bessere Werkzeuge allein ändern daran wenig. Dafür braucht es eine Absprache, wer wofür zuständig ist. {V} kann dir helfen, sie einzuhalten.</li>
+      <li><strong>Es darf nicht zur neuen Arbeit für jemand anderen werden.</strong> Forschung zu Technik im Haushalt zeigt: Sich um Geräte und Apps zu kümmern, ist selbst geschlechtsspezifisch verteilte Arbeit. Trägt am Ende deine Partnerin oder dein Partner deine Aufgaben in {V} ein, hat sich nichts geändert. Die Aufgaben müssen deine sein: Du bemerkst sie, du legst sie an.</li>
+    </ul>
+    <p>{V} verteilt keine Aufgaben zwischen Menschen und zählt nicht, wer was macht. Im Alltag:</p>
+    <ul>
+      <li><strong>Ein fester Moment zum Planen.</strong> Jeden Morgen, bevor die Apps dich ablenken, schlägt {V} Aufgaben aus deiner Liste in der freien Zeit zwischen deinen Terminen vor (siehe <a href="{{suggestions}}">den Tag aus der To-do-Liste planen</a>). Abends geht es auch (siehe <a href="{{evening}}">morgen schon heute Abend planen</a>).</li>
+      <li><strong>Ein Blick voraus, mit dem du etwas anfangen kannst.</strong> Morgen und derselbe Wochentag in 1, 2 und 4 Wochen. Neben jedem Termin: eine Vorbereitungsaufgabe mit diesem Tag als Frist, ein Puffer davor oder danach im Kalender oder ein leichterer Tag davor oder danach, der mit weniger Vorschlägen beginnt.</li>
+      <li><strong>Fristen zählen nach deiner echten Zeit.</strong> Eine Aufgabe, die Freitag fällig ist, rückt nach vorn, wenn Mittwoch und Donnerstag voll sind – und was du heute für morgen anlegst, ebenfalls.</li>
+      <li><strong>Pläne, die andere sehen können.</strong> Geplante Blöcke landen in dem Kalender, den du wählst. Teilst du ihn, sehen die Menschen um dich herum den Plan, ohne nachfragen zu müssen. {V} selbst teilt nie etwas.</li>
+    </ul>
+    <p>Wenn du es dafür ausprobierst, würde ich gern hören, ob sich zu Hause etwas verändert hat – für dich und für die Menschen um dich herum.</p>
+''')
+
 SUMMARY = {
  ('en', 'suggestions'): ['A to-do list says what, not when. A time and a place make starting far more likely.', 'Plan from real free time, pick by urgency, and give each task its own block.', 'If something doesn’t fit today, break it down or plan a shorter block.'],
  ('de', 'suggestions'): ['Eine To-do-Liste sagt, was – nicht, wann. Uhrzeit und Ort machen das Anfangen viel wahrscheinlicher.', 'Plane von echter freier Zeit aus, wähl nach Dringlichkeit und gib jeder Aufgabe einen eigenen Block.', 'Passt etwas heute nicht, teil es auf oder plan einen kürzeren Block.'],
@@ -468,6 +574,8 @@ SUMMARY = {
  ('en', 'evening'): ['Plan tomorrow in the evening, and the morning starts with doing, not deciding.', 'Keep it to about five minutes, at a time that fits your rhythm.', 'One reminder at most; in the morning, just a quick check.'],
  ('en', 'resolutions'): ['Resolutions rarely fail for lack of willpower, but between deciding and doing.', 'Turn the goal into a small action with a time and a place, phrased as something to do.', 'Expect misses and carry on: any Monday is a fresh start.'],
  ('de', 'resolutions'): ['Neujahrsvorsätze scheitern selten an mangelnder Willenskraft, sondern am Schritt vom Entscheiden zum Tun.', 'Mach aus dem Ziel eine kleine Handlung mit Uhrzeit und Ort – formuliert als etwas, das du tust.', 'Rechne mit Aussetzern und mach weiter: Jeder Montag ist ein Neuanfang.'],
+ ('en', 'mentalload'): ['The mental load is the invisible work of thinking ahead: noticing, deciding, keeping track. It falls mostly on women.', '“Just tell me what to do” isn’t sharing: sharing means taking over whole things, from noticing to done.', 'A daily plan with a look-ahead can carry your own part of the thinking. Whether it takes load off others hasn’t been studied.'],
+ ('de', 'mentalload'): ['Mental Load ist die unsichtbare Arbeit des Vorausdenkens: merken, entscheiden, im Blick behalten. Sie liegt meist bei Frauen.', '„Sag mir einfach, was ich tun soll“ ist kein Teilen: Teilen heißt, ganze Dinge zu übernehmen – vom Merken bis zum Erledigen.', 'Ein täglicher Plan mit Blick voraus kann deinen eigenen Teil des Denkens tragen. Ob er anderen etwas abnimmt, ist nicht untersucht.'],
  ('de', 'evening'): ['Plan morgen schon am Abend, dann beginnt der Morgen mit Tun statt mit Entscheiden.', 'Halt es bei etwa fünf Minuten, zu einer Uhrzeit, die zu deinem Rhythmus passt.', 'Höchstens eine Erinnerung; am Morgen nur ein kurzer Abgleich.'],
 }
 
@@ -535,8 +643,9 @@ def page(lang, topic):
     root = rel(path, '')
     home = rel(path, '' if lang == 'en' else 'de/')
     links = {k: rel(path, SLUG[lang][k]) for k in TOPICS}
+    links['adhd'] = rel(path, 'adhd/' if lang == 'en' else 'de/adhs/')     # hand-written page, not an explainer
     fill = lambda s: re.sub(r'\{(\w+)\}', lambda m: links.get(m.group(1), m.group(0)), s)
-    strategy, how = enhance(lang, topic, p['strategy'], fill(p['how']), root)
+    strategy, how = enhance(lang, topic, fill(p['strategy']), fill(p['how']), root)
     short = 'In short.' if lang == 'en' else 'Kurz gesagt.'
     summary = '\n'.join(f'        <li>{x}</li>' for x in SUMMARY[(lang, topic)])
     nav = '\n'.join(f'      <li><a href="{links[k]}">{NAV[lang][k]}</a></li>' for k in TOPICS if k != topic)

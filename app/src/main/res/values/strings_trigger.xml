@@ -11,6 +11,10 @@
     <string name="evening_card_title">Plan tomorrow tonight?</string>
     <string name="evening_card_body">Then the morning only needs a quick check.</string>
     <string name="evening_card_done">Tomorrow is planned</string>
+    <!-- D-128: after midnight, before the day has begun, the card names the coming day (%1$s = weekday) -->
+    <string name="evening_plan_day">Plan %1$s</string>
+    <string name="evening_card_title_day">Plan %1$s now?</string>
+    <string name="evening_card_done_day">%1$s is planned</string>
     <string name="evening_card_done_body">The morning will be a quick check.</string>
     <string name="evening_card_change">Plan again</string>
 

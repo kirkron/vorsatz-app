@@ -231,4 +231,44 @@ class EngineTest {
         val cand = Engine.candidates(listOf(t), day, emptySet(), emptySet(), c).single()
         assertEquals(30, cand.durationMin)
     }
+
+    // ---------- D-125 .. D-127 ----------
+    @Test fun recurringTaskIgnoresItsOldDeadline() {
+        val t = task(1, "dishes", est = 15, recurringDueIn = 2, deadlineIn = -20)
+        assertNull(Engine.score(t, day, c))                       // not due yet: the stale deadline doesn't make it a candidate
+        assertTrue(!Engine.isDue(t, day, c))
+    }
+
+    @Test fun recurringOverduePointsAreCapped() {
+        val s5 = Engine.score(task(1, "a", est = 15, recurringDueIn = -5), day, c)!!
+        val s30 = Engine.score(task(2, "b", est = 15, recurringDueIn = -30), day, c)!!
+        assertEquals(s5, s30, 0.001)
+        assertEquals(100.0, s5, 0.001)                            // 50 due + 5 × 10, capped
+    }
+
+    @Test fun deadlinePressureFollowsFreeTime() {
+        val t = task(1, "report", est = 60, deadlineIn = 3)
+        val roomy = Engine.score(t, day, c)!!
+        val full = Engine.score(t, day, c.copy(freeByDay = (0L..2L).associate { day.plusDays(it) to 30L }))!!
+        assertEquals(20.0 + 60.0 / 3 / 2, roomy, 0.001)           // no calendar data: same as the old rule
+        assertEquals(90.0, full, 0.001)                           // 60 min of work in 90 free minutes: capped
+    }
+
+    @Test fun recentlyAddedShortDeadlineGetsBonusThatFades() {
+        val now = at("08:00")
+        val fresh = task(1, "fresh", est = 15, deadlineIn = 1).copy(createdAt = now.minusSeconds(3600))
+        val older = fresh.copy(id = 2, createdAt = now.minusSeconds(3 * 86400))
+        val far = fresh.copy(id = 3, deadline = day.plusDays(5))
+        val cn = c.copy(now = now)
+        val bonus = Engine.score(fresh, day, cn)!! - Engine.score(fresh, day, c)!!
+        assertTrue(bonus > 55 && bonus <= 60)
+        assertEquals(Engine.score(older, day, c)!!, Engine.score(older, day, cn)!!, 0.001)
+        assertEquals(Engine.score(far, day, c)!!, Engine.score(far, day, cn)!!, 0.001)
+    }
+
+    @Test fun focusedTaskComesFirst() {
+        val tasks = listOf(task(1, "overdue chore", est = 15, recurringDueIn = -9), task(2, "small", est = 10))
+        val cands = Engine.candidates(tasks, day, emptySet(), emptySet(), c.copy(focusTaskId = 2))
+        assertEquals(2L, cands.first().taskId)
+    }
 }

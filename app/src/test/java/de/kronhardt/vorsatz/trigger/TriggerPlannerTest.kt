@@ -100,4 +100,24 @@ class TriggerPlannerTest {
         val old = List(10) { LocalTime.of(17, 0) } + List(7) { LocalTime.of(21, 0) }
         assertEquals(LocalTime.of(21, 0), TriggerPlanner.eveningReminder(old))
     }
+
+    @Test fun eveningStartsAfterMidnightCountAsLate() {
+        // the backup's starts: the median is 23:08, not 22:34
+        val starts = listOf("22:34", "23:27", "00:25", "23:09", "00:03", "23:08", "21:26").map(LocalTime::parse)
+        assertEquals(LocalTime.of(23, 0), TriggerPlanner.eveningReminder(starts))       // 23:10, clamped to 23:00
+        assertEquals(LocalTime.of(22, 0), TriggerPlanner.eveningReminder(listOf("21:30", "22:00", "00:30").map(LocalTime::parse)))
+    }
+
+    @Test fun nightBelongsToTheDayBefore() {
+        val z = java.time.ZoneId.of("Europe/Berlin")
+        val d = java.time.LocalDate.of(2026, 12, 23)
+        fun at(h: Int, m: Int) = java.time.ZonedDateTime.of(d, LocalTime.of(h, m), z)
+        val lock = at(7, 0)
+        assertEquals(d.minusDays(1), TriggerPlanner.planningDay(at(0, 25), lock, null, null))   // "Plan tomorrow" → the 23rd
+        assertEquals(d, TriggerPlanner.planningDay(at(4, 0), lock, null, null))
+        assertEquals(d, TriggerPlanner.planningDay(at(2, 0), at(1, 30), null, null))           // the lock came first
+        assertEquals(d, TriggerPlanner.planningDay(at(0, 25), lock, d, null))                  // already fired
+        assertEquals(d, TriggerPlanner.planningDay(at(0, 25), lock, null, d))                  // already planned
+        assertEquals(d, TriggerPlanner.planningDay(at(17, 0), null, null, null))
+    }
 }

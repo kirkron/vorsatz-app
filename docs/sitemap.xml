@@ -96,4 +96,16 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://kirkron.github.io/vorsatz-app/how-it-works/keeping-resolutions/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://kirkron.github.io/vorsatz-app/de/so-funktionierts/gute-vorsaetze/"/>
   </url>
+  <url>
+    <loc>https://kirkron.github.io/vorsatz-app/how-it-works/mental-load/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kirkron.github.io/vorsatz-app/how-it-works/mental-load/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://kirkron.github.io/vorsatz-app/de/so-funktionierts/mental-load/"/>
+  </url>
+  <url>
+    <loc>https://kirkron.github.io/vorsatz-app/de/so-funktionierts/mental-load/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kirkron.github.io/vorsatz-app/how-it-works/mental-load/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://kirkron.github.io/vorsatz-app/de/so-funktionierts/mental-load/"/>
+  </url>
 </urlset>

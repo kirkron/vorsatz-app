@@ -59,15 +59,20 @@ class TaskRepository(private val db: VorsatzDatabase, private val clock: Clock =
         val rec = d.toRecurrence()
         val estimate = if (d.needsPlanning == true) null else d.estimateMin
         val interval = (rec as? Recurrence.AfterCompletion)?.days
+        // D-125: a recurring task has no deadline of its own: a date given for it is when it is due next
+        val recurring = rec != Recurrence.None
+        val deadline = if (recurring) null else d.deadline
+        val deadlineTime = if (recurring) null else d.deadlineTime
+        fun firstDue() = if (recurring && d.deadline != null) Schedule.firstDue(rec, d.deadline) else Schedule.firstDue(rec, today)
         val id = if (editId == null) {
             dao.insert(
                 TaskEntity(
                     title = d.title.trim(), notes = d.notes.trim(), estimateMin = estimate,
-                    deadline = d.deadline, deadlineTime = d.deadlineTime, needsPlanning = d.needsPlanning == true,
+                    deadline = deadline, deadlineTime = deadlineTime, needsPlanning = d.needsPlanning == true,
                     firstStep = d.firstStep.trim(), prepForEventId = d.prepForEventId,
                     recurrenceKind = rec.kind(), rrule = (rec as? Recurrence.Fixed)?.rule?.toRRule(), intervalDays = interval,
                     baselineEstimateMin = estimate, baselineIntervalDays = interval,
-                    createdAt = Instant.now(clock), nextDueDate = Schedule.firstDue(rec, today),
+                    createdAt = Instant.now(clock), nextDueDate = firstDue(),
                 ),
             )
         } else {
@@ -78,10 +83,10 @@ class TaskRepository(private val db: VorsatzDatabase, private val clock: Clock =
             dao.update(
                 old.copy(
                     title = d.title.trim(), notes = d.notes.trim(), estimateMin = estimate,
-                    deadline = d.deadline, deadlineTime = d.deadlineTime, needsPlanning = d.needsPlanning == true,
+                    deadline = deadline, deadlineTime = deadlineTime, needsPlanning = d.needsPlanning == true,
                     firstStep = d.firstStep.trim(),
                     recurrenceKind = rec.kind(), rrule = (rec as? Recurrence.Fixed)?.rule?.toRRule(), intervalDays = interval,
-                    nextDueDate = if (recurrenceChanged) Schedule.firstDue(rec, today) else old.nextDueDate,
+                    nextDueDate = when { recurrenceChanged -> firstDue(); recurring && d.deadline != null -> d.deadline; else -> old.nextDueDate },
                     leadDays = if (recurrenceChanged) 0 else old.leadDays,
                     baselineEstimateMin = if (manualChange) estimate else old.baselineEstimateMin,
                     baselineIntervalDays = if (manualChange || recurrenceChanged) interval else old.baselineIntervalDays,
@@ -124,6 +129,29 @@ class TaskRepository(private val db: VorsatzDatabase, private val clock: Clock =
             val before = occ.dropLast(1).lastOrNull()?.completedOn?.atStartOfDay(clock.zone)?.toInstant()
             dao.update(t.copy(nextDueDate = last.dueDate, lastCompletedAt = before))
         }
+    }
+
+    /**
+     * D-130: takes back a completion from Today's ✓ entry, like [reopen], and returns what Undo needs to complete it again.
+     */
+    suspend fun uncomplete(id: Long): UndoSnapshot? = db.withTransaction {
+        val t = dao.get(id) ?: return@withTransaction null
+        val parent = t.parentId?.let { dao.get(it) }?.takeIf { it.status == TaskStatus.DONE }
+        val lastOcc = if (t.recurrence() != Recurrence.None) dao.occurrences(id).lastOrNull() else null
+        reopen(id)
+        UndoSnapshot(tasksBefore = listOfNotNull(t, parent), occurrencesBefore = listOfNotNull(lastOcc))
+    }
+
+    /** D-130: done today without a block of today that's marked done: Today shows them at their completion time. */
+    suspend fun doneWithoutBlock(day: LocalDate, blocks: List<de.kronhardt.vorsatz.data.PlannedBlockEntity>): List<TaskEntity> {
+        val from = day.atStartOfDay(clock.zone).toInstant()
+        val doneBlocks = blocks.filter { it.outcome == de.kronhardt.vorsatz.data.BlockOutcome.DONE }.map { it.taskId }.toSet()
+        // a parent closed by its last subtask isn't an entry of its own
+        // D-128: after midnight the day isn't over yet, so what's done since midnight still belongs to it
+        val to = maxOf(day.plusDays(1).atStartOfDay(clock.zone).toInstant(), Instant.now(clock).plusSeconds(1))
+        return dao.completedBetween(from, to)
+            .filter { it.id !in doneBlocks && (it.recurrence() != Recurrence.None || it.status == TaskStatus.DONE) }
+            .filterNot { t -> t.parentId == null && dao.children(t.id).isNotEmpty() }
     }
 
     /**
@@ -307,7 +335,9 @@ fun TaskDraft.toRecurrence(): Recurrence = when (repeat) {
 fun TaskEntity.toDraft(): TaskDraft {
     val r = recurrence()
     return TaskDraft(
-        title = title, needsPlanning = needsPlanning, estimateMin = estimateMin, deadline = deadline, deadlineTime = deadlineTime,
+        // D-125: for a recurring task the date shown and edited is when it is due next
+        title = title, needsPlanning = needsPlanning, estimateMin = estimateMin,
+        deadline = if (r != Recurrence.None) nextDueDate else deadline, deadlineTime = if (r != Recurrence.None) null else deadlineTime,
         repeat = when (r) { Recurrence.None -> RepeatKind.NONE; is Recurrence.Fixed -> RepeatKind.FIXED; is Recurrence.AfterCompletion -> RepeatKind.AFTER },
         fixedRule = (r as? Recurrence.Fixed)?.rule, afterDays = (r as? Recurrence.AfterCompletion)?.days ?: 3,
         firstStep = firstStep, notes = notes, prepForEventId = prepForEventId,

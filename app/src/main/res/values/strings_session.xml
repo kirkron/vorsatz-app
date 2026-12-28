@@ -112,7 +112,7 @@
         <item quantity="one">%d week after tomorrow</item>
         <item quantity="other">%d weeks after tomorrow</item>
     </plurals>
-    <string name="foresight_sub">Anything to prepare? Use the + next to an event to add a prep task.</string>
+    <string name="foresight_sub">Anything to prepare? The button next to an event adds a prep task, a buffer, or a lighter day.</string>
     <plurals name="in_weeks">
         <item quantity="one">In %d week</item>
         <item quantity="other">In %d weeks</item>
@@ -120,6 +120,27 @@
     <string name="due_by_then">Due by then</string>
     <string name="task_for_day">Task for this day</string>
     <string name="prep_cd">Add a prep task for %1$s</string>
+    <!-- D-129: look-ahead actions -->
+    <string name="foresight_actions_cd">What to do about %1$s</string>
+    <string name="foresight_prep">Prep task</string>
+    <string name="foresight_buffer">Buffer before or after…</string>
+    <string name="foresight_light_before">Lighter day before</string>
+    <string name="foresight_light_after">Lighter day after</string>
+    <string name="buffer_dialog_title">Buffer for %1$s</string>
+    <string name="buffer_before">Before</string>
+    <string name="buffer_after">After</string>
+    <string name="buffer_add">Add to calendar</string>
+    <string name="buffer_title">Buffer: %1$s</string>
+    <string name="buffer_added_before">Buffer before “%1$s” is in the calendar.</string>
+    <string name="buffer_added_after">Buffer after “%1$s” is in the calendar.</string>
+    <string name="light_day_added">%1$s will be a lighter day (%2$s).</string>
+    <string name="light_day_mark">Lighter day: %1$s</string>
+    <string name="light_day_line">A lighter day around “%1$s”: fewer suggestions.</string>
+    <string name="bring_forward">Today</string>
+    <string name="bring_forward_tomorrow">Tomorrow</string>
+    <string name="bring_forward_done">“%1$s” is planned for %2$s.</string>
+    <string name="bring_forward_no_room">No free time left for “%1$s”.</string>
+    <string name="no_calendar_short">no calendar chosen</string>
     <string name="prep_title">Prepare: %1$s</string>
     <string name="foresight_nothing">Nothing in your calendars.</string>
     <string name="scroll_to_finish">Scroll to the end to finish</string>

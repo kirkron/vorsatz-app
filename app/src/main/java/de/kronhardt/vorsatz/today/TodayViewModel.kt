@@ -42,12 +42,18 @@ data class TodayState(
     /** Evening (from 17:00, FR-PLN-10): offer to plan tomorrow. */
     val eveningOffer: Boolean = false,
     val tomorrowPlanned: Boolean = false,
+    /** D-128: the date has changed, but [day] (the day before) hasn't ended yet. */
+    val afterMidnight: Boolean = false,
     /** Vorsatz's blocks of today by calendar event id: tappable to the task, completable here. */
     val blocks: Map<Long, de.kronhardt.vorsatz.data.PlannedBlockEntity> = emptyMap(),
     /** FR-MON-3: a calibration factor to offer, if any. */
     val calibration: de.kronhardt.vorsatz.monitor.Calibration.Offer? = null,
     /** D-87: the lock isn't set up yet, or set up but the blocker isn't running (e.g. after a reinstall / import). */
     val lockHint: LockHint = LockHint.NONE,
+    /** D-130: tasks done today without a block marked done, shown as ✓ at their completion time. */
+    val doneWithoutBlock: List<de.kronhardt.vorsatz.data.TaskEntity> = emptyList(),
+    /** D-127: a task due today (or tomorrow, once tomorrow is pre-planned) that isn't in the plan: offer to plan it in. */
+    val due: DueOffer? = null,
 ) {
     private val byId by lazy { calendars.associateBy { it.id } }
     fun calendarOf(e: EventInstance): DeviceCalendar? = byId[e.calendarId]
@@ -217,6 +223,20 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
         watching = viewModelScope.launch {
             repo.changes().collect { reload() }
         }
+        // D-130: a task completed in Tasks, a check-in answered from the notification or a re-plan shows here at once
+        viewModelScope.launch {
+            getApplication<VorsatzApp>().database.invalidationTracker
+                .createFlow("tasks", "planned_blocks", "planning_sessions", "occurrences", emitInitialState = false)
+                .collect { reload() }
+        }
+    }
+
+    /** D-130: the ✓ of a task done without a block: takes the completion back (Undo completes it again). */
+    fun uncomplete(task: de.kronhardt.vorsatz.data.TaskEntity) = viewModelScope.launch {
+        val app = getApplication<VorsatzApp>()
+        val snap = app.tasks.uncomplete(task.id) ?: return@launch
+        reload()
+        _events.emit(Event.Snack(app.getString(R.string.snack_uncompleted, task.title)) { viewModelScope.launch { app.tasks.undo(snap); reload() } })
     }
 
     /** Called on every resume: picks up a new day after midnight and any time-zone change. */
@@ -226,12 +246,13 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
 
     suspend fun reload() {
         val zone = ZoneId.systemDefault()
-        val day = LocalDate.now(zone)
+        val day = getApplication<VorsatzApp>().trigger.planningDay()     // D-128: after midnight still the day before
         runCatching {
             val (from, to) = DayWindow.queryRange(day, zone)
             repo.calendars() to DayWindow.forDay(repo.instances(from, to), day, zone)
         }.onSuccess { (cals, events) ->
             val durations = planning.recentDurations(14)
+            val blocks = planning.blocksOn(day)
             _state.value = TodayState(
                 loading = false, day = day, zone = zone, calendars = cals, events = events,
                 plannedToday = planning.observeCompletedFor(day).first(),
@@ -239,9 +260,12 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
                 plannedEventIds = planning.observeScheduledEventIds().first().toSet(),
                 locked = (getApplication<VorsatzApp>()).lock.isBlocking(),
                 nextLock = (getApplication<VorsatzApp>()).trigger.scheduled,
-                eveningOffer = !java.time.LocalTime.now(zone).isBefore(EVENING_FROM),
+                eveningOffer = !java.time.LocalTime.now(zone).isBefore(EVENING_FROM) || LocalDate.now(zone) != day,
+                afterMidnight = LocalDate.now(zone) != day,
                 tomorrowPlanned = (getApplication<VorsatzApp>()).trigger.isPreplanned(day.plusDays(1)),
-                blocks = planning.blocksOn(day).associateBy { it.eventId },
+                blocks = blocks.associateBy { it.eventId },
+                doneWithoutBlock = getApplication<VorsatzApp>().tasks.doneWithoutBlock(day, blocks),
+                due = dueOffer(day, blocks),
                 calibration = (getApplication<VorsatzApp>()).calibration.offer(),
                 serviceOffSince = _state.value.serviceOffSince ?: (getApplication<VorsatzApp>()).lock.takeServiceOffNotice(),
                 lockHint = lockHint(),
@@ -249,6 +273,29 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
         }.onFailure { e ->
             _state.value = _state.value.copy(loading = false, error = e.message ?: e.javaClass.simpleName)
         }
+    }
+
+    /**
+     * D-127: only once the day (or the next one) has a plan, so the plan misses it; before that the session ranks it
+     * first anyway. One-off tasks without a block on that day; "Not now" hides a task for that day.
+     */
+    private suspend fun dueOffer(day: LocalDate, blocks: List<de.kronhardt.vorsatz.data.PlannedBlockEntity>): DueOffer? {
+        val app = getApplication<VorsatzApp>()
+        val open = app.tasks.observeOpen().first().filter { it.recurrence() == de.kronhardt.vorsatz.tasks.Recurrence.None && !it.needsPlanning }
+        val hidden = prefs().getStringSet(KEY_DUE_HIDDEN, emptySet()).orEmpty()
+        fun pick(d: LocalDate, inPlan: Set<Long>) = open.firstOrNull { it.deadline == d && it.id !in inPlan && "$d:${it.id}" !in hidden }
+        if (planning.observeCompletedFor(day).first() != null) pick(day, blocks.mapTo(HashSet()) { it.taskId })?.let { return DueOffer(it, false) }
+        val next = day.plusDays(1)
+        if (app.trigger.isPreplanned(next)) pick(next, planning.blocksOn(next).mapTo(HashSet()) { it.taskId })?.let { return DueOffer(it, true) }
+        return null
+    }
+
+    fun dismissDue(d: DueOffer) = viewModelScope.launch {
+        val key = "${d.task.deadline}:${d.task.id}"
+        // only this and later days are kept, so the set doesn't grow
+        val keep = prefs().getStringSet(KEY_DUE_HIDDEN, emptySet()).orEmpty().filter { runCatching { !LocalDate.parse(it.substringBefore(':')).isBefore(_state.value.day) }.getOrDefault(false) }
+        prefs().edit().putStringSet(KEY_DUE_HIDDEN, (keep + key).toSet()).apply()
+        reload()
     }
 
     private fun prefs() = getApplication<VorsatzApp>().getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
@@ -278,8 +325,13 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
         const val KEY_BLOCKER_HINT_DISMISSED = "blocker_hint_dismissed"
         /** D-87: the lock setup was opened once on first run; it isn't forced again. */
         const val KEY_SETUP_OFFERED = "lock_setup_offered"
+        /** D-127: due-today offers set aside with "Not now" ("date:taskId"). */
+        const val KEY_DUE_HIDDEN = "due_offer_hidden"
     }
 }
+
+/** D-127: "‘X’ is due today: plan it in"; [tomorrow] = due on the pre-planned next day. */
+data class DueOffer(val task: de.kronhardt.vorsatz.data.TaskEntity, val tomorrow: Boolean)
 
 /** D-87: what Today says about the lock. */
 enum class LockHint { NONE, SET_UP, BLOCKER_OFF }
