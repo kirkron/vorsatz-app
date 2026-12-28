@@ -6,7 +6,7 @@ one appointment tomorrow. Emulator only (wipes app data). Run with PYTHONIOENCOD
 """
 import re, time
 from datetime import datetime, timedelta
-from ui import adb, tap, expect, expect_absent, nodes, shot, swipe, finish_foresight
+from ui import adb, tap, expect, expect_absent, nodes, shot, swipe, finish_foresight, type_text
 
 PKG = "de.kronhardt.vorsatz"
 ACC = "vorsatz.e2e"
@@ -118,4 +118,24 @@ expect("Day planned", timeout=10); time.sleep(1)
 expect_absent("is due today")
 rows = sh("content query --uri content://com.android.calendar/events --projection title --where " + '"calendar_id=' + cid + '"')
 assert "Buffer: E2E_Dentist" in rows, rows
+
+step("D-132: a task added for today on a planned day asks at once; Plan it in skips the re-check")
+tap("Tasks")
+tap("New task")
+type_text("E2E_JustCameUp")
+tap("Next")
+tap("Yes, I know what to do")
+tap("15 min")
+expect("Is there a deadline?")
+tap("Today", exact=True)
+tap("Any time that day")
+tap("No, just once")
+tap("Skip")
+tap("Save")
+expect("“E2E_JustCameUp” is due today", timeout=10)
+shot("deadlines_04_ask_after_save")
+tap("Plan it in")
+expect("Your day", timeout=20)
+expect_absent("Still fine", wait=0.5)
+expect("E2E_JustCameUp")
 print("deadlines flow OK")

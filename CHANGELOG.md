@@ -4,6 +4,11 @@ All notable changes to Vorsatz. Versions follow [semantic versioning](https://se
 
 ## [Unreleased]
 
+## [0.14.1] – 2026-12-28
+
+- A task you add with a deadline today, on a day you've already planned, now asks right away whether to plan it in, instead of waiting on Today. The same for tomorrow, if tomorrow is already planned (D-132).
+- “Plan it in” goes straight to the suggestions: it skips the morning “Still fine?” question, since you're already changing the plan (D-132).
+
 ## [0.14.0] – 2026-12-28
 
 - Recurring tasks no longer carry an old deadline, and their overdue points stop growing after five days, so one-off tasks with a later deadline get suggested again (D-125). Deadline pressure now counts the free time in your calendar before the deadline, not just the days (D-126).
@@ -132,7 +137,8 @@ Milestones M0–M7.
 - M6: trigger at the real alarm, fallback time, catch-up, evening pre-planning, morning re-check.
 - M7: check-ins after blocks, "Yesterday" review, breakdown of big tasks, estimate calibration.
 
-[Unreleased]: https://github.com/kirkron/vorsatz-app/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/kirkron/vorsatz-app/compare/v0.14.1...HEAD
+[0.14.1]: https://github.com/kirkron/vorsatz-app/releases/tag/v0.14.1
 [0.14.0]: https://github.com/kirkron/vorsatz-app/releases/tag/v0.14.0
 [0.13.0]: https://github.com/kirkron/vorsatz-app/releases/tag/v0.13.0
 [0.12.5]: https://github.com/kirkron/vorsatz-app/releases/tag/v0.12.5
