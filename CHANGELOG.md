@@ -9,6 +9,7 @@ All notable changes to Vorsatz. Versions follow [semantic versioning](https://se
 - Something came up: a task added in the last two days with a deadline today or tomorrow moves up. If the day is already planned, Today shows “‘X’ is due today: Plan it in”, and the same for a pre-planned tomorrow (D-127).
 - The day starts with its morning: after midnight “Plan tomorrow” plans the coming morning, not the day after, Today keeps showing the evening’s day, and the button names the day. Starts after midnight count as late for the evening reminder (D-128).
 - The look-ahead offers what to do about an appointment: a prep task, a buffer before or after it, or a lighter day before or after it (fewer suggestions that day). Tasks due by a coming day can be planned for today right there (D-129).
+- Website: a page on mental load (EN/DE): the invisible work of thinking ahead, why it lands on the people around you when you don’t plan ahead, what helps, and how _Vorsatz_ does it (D-131).
 - Today shows everything done today: tasks completed without a block appear at the time you finished them, and a tap on ✓ takes it back. Today updates at once when a task is completed elsewhere (D-130).
 
 ## [0.13.0] – 2026-12-11
